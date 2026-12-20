@@ -64,6 +64,7 @@ const safePreloadImage = (() => {
 <!DOCTYPE html>
 <html lang="en" data-market={market} data-currency={currency}>
   <head>
+    {Astro.url.pathname === '/' && <meta name="impact-site-verification" {...{ value: '8fee6069-e8a6-425c-a7bd-e2a13b0e9459' }} />}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>

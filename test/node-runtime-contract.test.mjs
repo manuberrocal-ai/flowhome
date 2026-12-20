@@ -21,6 +21,6 @@ test('declared Node support fits locked engines for Windows x64 and Linux x64', 
 });
 
 test('Node runtime contract retains compatible lines and rejects unsupported older minors', () => {
-  for (const version of ['22.22.3', '24.16.0', '26.3.0']) assert.ok(satisfies(version, manifest.engines.node), version);
-  for (const version of ['22.12.0', '22.19.0', '24.15.0', '25.0.0', '26.2.0']) assert.equal(satisfies(version, manifest.engines.node), false, version);
+  for (const version of ['22.23.4', '24.16.0', '26.3.0']) assert.ok(satisfies(version, manifest.engines.node), version);
+  for (const version of ['22.12.0', '22.19.0', '22.22.3', '22.23.3', '24.15.0', '25.0.0', '26.2.0']) assert.equal(satisfies(version, manifest.engines.node), false, version);
 });
