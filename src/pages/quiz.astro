@@ -198,7 +198,12 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       }).join('');
       cards.querySelectorAll<HTMLButtonElement>('[data-quiz-save]').forEach((button) => button.addEventListener('click', () => {
         const product = recommendations.find((item) => item.slug === button.dataset.slug);
-        if (product) store.toggle({ asin: product.asin, slug: product.slug, name: product.name, image: product.image, url: `/product/${product.slug}/` });
+        if (!product) return;
+        const wasSaved = store.hasItem(product.slug);
+        store.toggle({ asin: product.asin, slug: product.slug, name: product.name, image: product.image, url: `/product/${product.slug}/` });
+        if (!wasSaved && store.hasItem(product.slug)) {
+          trackEvent('list_add', { page_type: 'quiz', product_slug: product.slug, category: product.category, cta_position: 'quiz_result' });
+        }
       }));
     }
     function renderResults(trackCompletion = true, moveFocus = true) {

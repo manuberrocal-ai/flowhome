@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 const source = await readFile(new URL('../src/lib/quiz-analytics.ts', import.meta.url), 'utf8');
@@ -29,4 +30,29 @@ test('quiz completion queues once per exposure/session until the explicit restar
   quizAnalytics.resetQuizCompletionDedupe(store);
   assert.equal(quizAnalytics.queueQuizCompletion(parameters, store), true);
   assert.equal(calls.length, 2);
+});
+
+test('quiz saves report only a confirmed addition and never an attempted save or removal', async () => {
+  const page = await readFile(new URL('../src/pages/quiz.astro', import.meta.url), 'utf8');
+  const handler = page.match(/cards\.querySelectorAll<HTMLButtonElement>\('\[data-quiz-save\]'\)[\s\S]*?\n\s*\}\)\);/);
+  assert.ok(handler);
+  const events = [];
+  const product = { slug: 'demo-vacuum', category: 'cleaning', name: 'Demo', asin: 'B012345678' };
+  let saved = false, writable = false, press;
+  const button = { dataset: { slug: product.slug }, addEventListener: (type, fn) => { if (type === 'click') press = fn; } };
+  runInNewContext(ts.transpileModule(handler[0], { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, {
+    cards: { querySelectorAll: () => [button] }, recommendations: [product],
+    store: { hasItem: () => saved, toggle: () => { if (writable) saved = !saved; } },
+    trackEvent: (name, details) => events.push([name, { ...details }]),
+  });
+  press();
+  assert.equal(events.length, 0);
+  writable = true;
+  press();
+  press();
+  assert.equal(saved, false);
+  assert.deepEqual(events, [['list_add', { page_type: 'quiz', product_slug: product.slug, category: 'cleaning', cta_position: 'quiz_result' }]]);
+  button.dataset.slug = 'missing';
+  press();
+  assert.equal(events.length, 1);
 });
