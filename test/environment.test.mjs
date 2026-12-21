@@ -115,13 +115,20 @@ test('the build uses Vite mode-specific dotenv precedence and only injects valid
   const load = () => JSON.parse(plugin.config({ root }, { mode: 'staging' }).define.__FLOWHOME_PUBLIC_CONFIG__);
   const previous = process.env.PUBLIC_APP_ENV;
   const previousRelease = process.env.RELEASE_DEPLOY_PRODUCTION;
+  // This fixture boots staging before production, even on an analytics-enabled release runner.
+  const previousAnalytics = process.env.PUBLIC_ANALYTICS_ENABLED;
+  delete process.env.PUBLIC_ANALYTICS_ENABLED;
   delete process.env.PUBLIC_APP_ENV;
   delete process.env.RELEASE_DEPLOY_PRODUCTION;
   t.after(() => {
+    if (previousAnalytics === undefined) delete process.env.PUBLIC_ANALYTICS_ENABLED; else process.env.PUBLIC_ANALYTICS_ENABLED = previousAnalytics;
     if (previous === undefined) delete process.env.PUBLIC_APP_ENV; else process.env.PUBLIC_APP_ENV = previous;
     if (previousRelease === undefined) delete process.env.RELEASE_DEPLOY_PRODUCTION; else process.env.RELEASE_DEPLOY_PRODUCTION = previousRelease;
   });
   assert.equal(load().environment, 'staging');
+  process.env.PUBLIC_ANALYTICS_ENABLED = 'true';
+  assert.throws(load, /only permitted in production/);
+  delete process.env.PUBLIC_ANALYTICS_ENABLED;
   process.env.RELEASE_DEPLOY_PRODUCTION = 'true';
   assert.throws(load, /must be production for a production release/);
   process.env.PUBLIC_APP_ENV = 'production';
