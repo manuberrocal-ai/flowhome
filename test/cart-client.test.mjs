@@ -132,12 +132,15 @@ test('saved legacy prices never become a current subtotal while selected ASINs s
   const count = { textContent: '' };
   const buy = new Anchor();
   const transfer = {hidden:true};
+  const empty = {hidden:false};
+  const help = {hidden:true};
   const feedback = {textContent:''};
   const document = { querySelector: (selector) => ({
     '#saved-comparison':{dataset:{briefs:JSON.stringify([{slug:'legacy',asin:'B012345678',name:'Legacy',pack:'Pack size unconfirmed'}])}},
     '[data-cart-page-items]': list, '[data-cart-page-total]': total,
     '[data-cart-page-count]': count, '[data-cart-page-buy]': buy,
     '[data-cart-page-transfer]': transfer, '[data-cart-page-feedback]': feedback,
+    '[data-cart-page-empty]': empty, '[data-transfer-help]': help,
   })[selector] ?? null };
   const previous = { document: globalThis.document, window: globalThis.window, HTMLAnchorElement: globalThis.HTMLAnchorElement };
   Object.assign(globalThis, { document, window, HTMLAnchorElement: Anchor });
@@ -146,6 +149,8 @@ test('saved legacy prices never become a current subtotal while selected ASINs s
     cleanup = setupCartPage();
     assert.equal(count.textContent,'0');
     assert.equal(transfer.hidden,false);
+    assert.equal(help.hidden,false);
+    assert.equal(empty.hidden,true);
     assert.equal(buy.attrs.get('aria-disabled'),'true');
     change({target:{closest:()=>({dataset:{asin:'B012345678'},querySelector:s=>s==='select'?{value:'1'}:{checked:true}})}});
     assert.equal(count.textContent, '1');
@@ -161,6 +166,14 @@ test('saved legacy prices never become a current subtotal while selected ASINs s
     store.clear();
     assert.equal(transfer.hidden,true);
     assert.equal(feedback.textContent,'');
+    assert.equal(empty.hidden,false);
+    store.add({asin:'B000000000',slug:'retired-model',name:'Old model'});
+    assert.equal(empty.hidden,true);
+    assert.equal(transfer.hidden,true);
+    assert.equal(help.hidden,true);
+    assert.match(list.innerHTML,/Model unavailable/);
+    assert.match(list.innerHTML,/data-cart-page-remove/);
+    assert.doesNotMatch(list.innerHTML,/data-select-transfer/);
   } finally {
     cleanup?.();
     for (const [key, value] of Object.entries(previous)) {

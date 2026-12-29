@@ -28,14 +28,14 @@ export function auditQuiz(html,catalog){
 
 export function auditPage(html,path,catalog){
   const seen=new Set();
-  let buttons=0, sources=0, transfers=0;
+  let buttons=0, transfers=0;
+  const sources=[...html.matchAll(/<span\b[^>]*\sdata-amazon-reference="[A-Z0-9]{10}"[^>]*>/g)].length;
   for(const [opening] of html.matchAll(/<(?:a|button)\b[^>]*>/gi)){
+    assert.ok(!/\/\/(?:amzn\.to|a\.co)\/+/i.test(opening),path+' opaque shopping link');
     if(!/\bdata-fh-amazon-cta\b|\bdata-cart-page-buy\b|\/\/(?:www\.)?amazon\.com\b/i.test(opening))continue;
     const [cta]=scanSourceCtas(opening,path);
     assert.ok(cta,path+' unreadable Amazon link');
-    if(!cta.amazonCta && cta.elementType==='a' && cta.rel==='noopener noreferrer' && !cta.target &&
-      !/\bdata-(?:fh-|cart-|cta-|asin|product-slug)/i.test(opening) &&
-      /^https:\/\/www\.amazon\.com\/dp\/[A-Z0-9]{10}$/.test(cta.href)){sources++;continue;}
+    // Every product anchor, including one in a bibliography, must meet the same contract.
     const errors=validateCtaContract(cta,path);
     assert.equal(errors.length,0,path+' '+errors.map(x=>x.reason).join(', '));
     if(cta.hrefKind==='dynamic'){

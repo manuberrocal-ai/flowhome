@@ -1,4 +1,4 @@
-import { buildAmazonCartUrl, getUniqueItemCount, getCartStore } from './cart-store.js';
+import { canTransferAmazonAsin, completeAmazonSelection, getUniqueItemCount, getCartStore } from './cart-store.js';
 import { getProductThumbnailSet } from './product-thumbnails.js';
 
 import { getLocalProductIllustration, getIllustrationCaption, getIllustrationAlt } from './product-image-policy.js';
@@ -114,6 +114,7 @@ export function setupCartPage() {
   const total = document.querySelector('[data-cart-page-total]');
   const buy = document.querySelector('[data-cart-page-buy]');
   const transfer = document.querySelector('[data-cart-page-transfer]');
+  const help = document.querySelector('[data-transfer-help]');
   const clear = document.querySelector('[data-cart-page-clear]');
   const feedback = document.querySelector('[data-cart-page-feedback]');
   const recovery = document.querySelector('[data-cart-page-recovery]');
@@ -123,7 +124,7 @@ export function setupCartPage() {
   const briefs = new Map(JSON.parse(comparison?.dataset?.briefs || '[]').map(b=>[b.asin,b]));
   const paths = JSON.parse(comparison?.dataset?.paths || '[]');
   const choice = new Map();
-  const valid = i => briefs.get(i.asin)?.slug === i.slug && briefs.has(i.asin);
+  const valid = i => canTransferAmazonAsin(i.asin) && briefs.has(i.asin) && briefs.get(i.asin).slug === i.slug;
   const updateTransfer = (items) => {
     const selected = items.filter(i=> valid(i) && choice.has(i.asin));
     const units = selected.reduce((n,i)=>n+choice.get(i.asin),0);
@@ -133,7 +134,7 @@ export function setupCartPage() {
       ? selected.map(i=>choice.get(i.asin)+' × '+briefs.get(i.asin).name).join(' · ')
       : items.length ? 'Select a model and quantity to continue.' : '';
     if (buy instanceof HTMLAnchorElement) {
-      const destination = buildAmazonCartUrl(selected, undefined, choice);
+      const destination = completeAmazonSelection(selected.map(i=>({asin:i.asin,count:choice.get(i.asin)})));
       if (destination) {
         buy.href = destination;
         buy.removeAttribute('aria-disabled');
@@ -162,7 +163,9 @@ export function setupCartPage() {
   list?.addEventListener('change',updateChoice);
   const render = (items) => {
     if (empty) empty.hidden = items.length > 0;
-    if (transfer) transfer.hidden = items.length === 0;
+    const hasSelection = items.some(valid);
+    if (transfer) transfer.hidden = !hasSelection;
+    if (help) help.hidden = !hasSelection;
     if (clear) clear.hidden = items.length === 0;
     if (recovery) recovery.hidden = !store.getRecoveryState().hasCorruptSavedList;
     for(const key of choice.keys()) if(!items.some(i=>valid(i) && i.asin===key)) choice.delete(key);

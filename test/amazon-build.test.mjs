@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { auditPage, auditBuild, auditQuiz } from '../scripts/qa/amazon-build.mjs';
+import { citedAmazonAsin } from '../src/lib/editorial.ts';
 
 const asin='B012345678';
 const slug='test-model';
@@ -11,7 +12,18 @@ const base='https://www.amazon.com/dp/'+asin;
 const cta='<a data-product-slug="test-model" data-fh-amazon-cta data-cta-position="buy" href="'+base+'?tag=flowhomedev-20" target="_blank" rel="nofollow sponsored noopener noreferrer">View</a>';
 const cart='<a data-cart-page-buy aria-disabled="true" data-fh-amazon-cta data-cta-position="cart_transfer" target="_blank" rel="nofollow sponsored noopener noreferrer">Cart</a>';
 const source='<a href="'+base+'" rel="noopener noreferrer">Reference</a>';
+const citation='<span data-amazon-reference="'+asin+'">Listing (ASIN '+asin+')</span>';
 const audit=html=>auditPage(html,'index.html',new Map([[slug,asin]]));
+test('Editorial references keep the ASIN of the cited listing, never the current replacement',()=>{
+  for (const url of [base, base+'?tag=flowhomedev-20', base.replace('/dp/', '/title/dp/'),
+    base.replace('www.amazon.com/dp/','amazon.com/gp/product/'),base.toLowerCase()+'/ref=abc']) {
+    assert.equal(citedAmazonAsin(url),asin);
+  }
+  for (const url of [base+'0',base.replace('amazon.com','example.com'),
+    'https://developer.amazon.com/docs/alexaplus/smarthome/matter-support.html',
+    'https://digprjsurvey.amazon.com/csad/help/node/GHRYQ6GHE4A5TUD2',
+    'https://m.media-amazon.com/images/manual.pdf']) assert.equal(citedAmazonAsin(url),undefined);
+});
 test('Quiz payload never loses or swaps an active model or its tracking tag',()=>{
   const link=base+'?tag=flowhomedev-20';
   const model={slug,asin,amazonUrl:link,affiliateUrl:link};
@@ -21,8 +33,15 @@ test('Quiz payload never loses or swaps an active model or its tracking tag',()=
     assert.throws(()=>run(rows));
   }
 });
-test('Amazon release guard keeps documentary citations separate from paid buttons',()=>{
-  const page=audit(cta+source);
+test('A duplicate product URL in the sources cannot bypass tracking, even next to a valid button',()=>{
+  for (const link of [source, source.replace('www.', ''), source.replace('/dp/', '/gp/product/'),
+    source.replace(base,base+'?tag=flowhomedev-20'), source.replace(base,'https://amzn.to/example'),
+    source.replace(base,'https://a.co/d/example'), cta.replace('?tag=', '?tag=flowhomedev-20&tag=')]) {
+    assert.throws(()=>audit(cta+link),link);
+  }
+});
+test('Amazon release guard keeps non-clickable citations separate from paid buttons and manuals',()=>{
+  const page=audit(cta+citation+'<a href="https://developer.amazon.com/docs/alexaplus/smarthome/matter-support.html">Manual</a>');
   assert.equal(page.buttons,1);
   assert.equal(page.sources,1);
   for(const broken of [cta.replace('flowhomedev-20','flowhome-20'),cta.replace('?tag=flowhomedev-20',''),
@@ -38,7 +57,7 @@ test('A retired ID in client JavaScript or an unmonetized detail page aborts the
   await mkdir(page,{recursive:true});
   await mkdir(join(dir,'cart'));
   await writeFile(join(dir,'cart','index.html'),cart);
-  await writeFile(join(page,'index.html'),source);
+  await writeFile(join(page,'index.html'),citation);
   const check=()=>auditBuild(dir,[{slug,asin}]);
   await assert.rejects(check,/Missing Amazon/);
   await writeFile(join(page,'index.html'),cta);

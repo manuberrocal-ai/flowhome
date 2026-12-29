@@ -5,59 +5,57 @@ import { getProductImage, getProductImageAlt, getProductImageSourceLabel } from 
 interface Props { products: CollectionEntry<'products'>['data'][]; comparison?: boolean; }
 const { products, comparison = false } = Astro.props;
 const choices = [
-  { slug: 'echo-dot-5th-gen', label: 'I want voice control', reason: 'Start here if you want Alexa in a room without adding a screen.', check: 'You need Wi-Fi, an Amazon account and the Alexa app. Check support for the commands and accessories you want.', skip: 'Skip it if an Echo already covers this room, or you need a screen. Thread accessories may need a separate border router.' },
-  { slug: 'echo-show-8-3rd-gen', label: 'I want a screen', reason: 'Consider this alternative if a stationary Alexa display is useful to you.', check: 'Allow space near power and Wi-Fi. Check the exact camera, calling or smart-home functions you plan to use.', skip: 'Skip it if voice is enough, you want a camera-free device, or you need cloud-free operation.' },
+  { slug: 'echo-dot-5th-gen', label: 'I want voice control', reason: 'Start here if you want Alexa in a room without adding a screen.', check: 'You need Wi-Fi, an Amazon account and the Alexa app. Check support for the commands and accessories you want.', skip: 'If your Echo covers the room, consider an accessory first. Thread devices may need a separate border router.' },
+  { slug: 'echo-show-8-3rd-gen', label: 'I want a screen', reason: 'Choose a display for a kitchen counter or bedside table.', check: 'Allow space near power and Wi-Fi. Check the exact camera, calling or smart-home functions you plan to use.', skip: 'Skip it if voice is enough, you want a camera-free device, or you need cloud-free operation.' },
 ].map((choice) => ({ ...choice, product: products.find((product) => product.slug === choice.slug) }));
 ---
 <section class="alexa-decision" aria-labelledby="alexa-choice-heading" data-alexa-decision>
   <div class="decision-heading">
-    <div><p class="eyebrow">Start with your room · US buying guide</p><h2 id="alexa-choice-heading">What do you need Alexa to do?</h2></div>
+    <div><p class="eyebrow">Choosing an Echo</p><h2 id="alexa-choice-heading">Echo Dot or Echo Show 8?</h2></div>
     {!comparison && <a class="decision-link" href="/compare/echo-dot-5th-gen-vs-echo-show-8-3rd-gen/" data-fh-track="compare_open" data-cta-position="alexa_decision">Compare voice vs. screen <span aria-hidden="true">→</span></a>}
   </div>
-  <p class="decision-disclosure">Research-based suggestions, not hands-on tests or a compatibility guarantee. As an Amazon Associate, FlowHome earns from qualifying purchases.</p>
-  <p class="decision-disclosure">These are specific generations from our catalog, not a claim to the latest models. Current availability has not been verified.</p>
-  <a class="decision-link existing-shortcut" href="#existing-echo">Already have an Echo? Start here ↓</a>
+  <p class="decision-disclosure">We compared manufacturer documentation for these generations. We haven’t tested them hands-on or checked current stock. Confirm the exact model before buying.</p>
+  <p class="decision-disclosure">As an Amazon Associate, FlowHome earns from qualifying purchases.</p>
   <div class="decision-options">
-    {choices.map(({ product, label, reason, check, skip }) => product && <article class="decision-option" id={product.slug === 'echo-dot-5th-gen' ? 'alexa-voice' : 'alexa-screen'}>
+    {choices.map(({ product, label, reason, check, skip }) => product && <article class="decision-option" tabindex="-1" id={product.slug === 'echo-dot-5th-gen' ? 'alexa-voice' : 'alexa-screen'}>
       <p class="choice-label">{label}</p>
       <div class="choice-product"><img src={getProductImage(product)} alt={getProductImageAlt(product)} width="112" height="112" loading="lazy" decoding="async" /><div><h3>{product.name}</h3><p>{reason}</p></div></div>
       <p class="image-note">{getProductImageSourceLabel(product)}</p>
-      <p class="choice-check"><strong>Before you buy:</strong> {check}</p>
-      <p class="choice-skip"><strong>When not to buy:</strong> {skip}</p>
+      <p class="choice-check"><strong>Before you buy.</strong> {check}</p>
+      <p class="choice-skip"><strong>When to skip it.</strong> {skip}</p>
       <a class="decision-link" href={`/product/${product.slug}/#installation-checks`}>Check this model’s setup &amp; sources</a>
       <p class="pack-note" data-package>{packageNote(product)}</p><a class="decision-buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-asin={product.asin} data-product-slug={product.slug} data-category={product.category} data-cta-position="alexa_guide_decision" aria-label={`Check ${product.name} on Amazon`}>Check {product.name} on Amazon <span aria-hidden="true">↗</span></a>
-      <p class="choice-price">Confirm the model, current price and package on Amazon.</p>
+      <p class="choice-price">We may earn a commission on purchases.</p>
+      <a class="decision-link" href="#alexa-start">Change my choice ↑</a>
     </article>)}
   </div>
-  <aside class="existing-echo" id="existing-echo"><h3>Already have an Echo?</h3><p>You may not need another one. Choose the accessory for the task first, then verify its exact model, Alexa support and setup requirements.</p><a class="decision-link" href="/product/tp-link-kasa-smart-plug-mini/#installation-checks">Want to control a plug-in device? Check the Kasa EP10 requirements →</a><p class="existing-note">Confirm the appliance’s load and behavior when power is restored. Do not assume a smart plug can safely automate every appliance.</p></aside>
 </section>
 <style>
   .alexa-decision { margin-block: 1.5rem 2rem; color: #12304f; }
   .decision-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .5rem 2rem; }
   .eyebrow, .choice-label { font-size: .8rem; font-weight: 800; color: #0f766e; }
   h2 { margin-top: .35rem; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; line-height: 1.2; }
-  #alexa-choice-heading, #existing-echo, .decision-option { scroll-margin-top: 7rem; }
-  .existing-shortcut { margin-bottom: .75rem; }
+  #alexa-choice-heading, .decision-option { scroll-margin-top: 92px; }
+  .decision-option:target,.decision-option:focus-visible{outline:3px solid #007269;outline-offset:4px}
   .decision-disclosure { margin: .75rem 0 1rem; max-width: 75ch; font-size: .875rem; line-height: 1.6; color: #475569; }
   .decision-options { display: grid; gap: 1rem; }
   .decision-option { display: flex; flex-direction: column; padding: 1.25rem; border: 1px solid #cbd5e1; border-top: 4px solid #0f766e; border-radius: 1rem; background: white; }
   .choice-product { display: flex; gap: 1rem; align-items: center; margin-top: .75rem; }
   .choice-product img { width: 5rem; height: 5rem; object-fit: contain; flex-shrink: 0; }
   h3 { font-weight: 800; font-size: 1.125rem; }
-  .choice-product p, .choice-check, .choice-skip, .existing-echo p { font-size: .9375rem; line-height: 1.6; }
+  .choice-product p, .choice-check, .choice-skip { font-size: .9375rem; line-height: 1.6; }
   .choice-product p { margin-top: .35rem; }
   .image-note, .choice-price { color: #475569; font-size: .75rem; line-height: 1.5; margin-top: .5rem; }
   .choice-check { margin-top: 1rem; }
   .choice-skip { margin: .75rem 0; padding: .75rem; background: #f1f5f9; border-radius: .5rem; }
   .decision-link { display: inline-flex; align-items: center; min-height: 44px; color: #12304f; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; line-height: 1.5; }
-  .decision-option > .decision-link { margin-top: auto; margin-bottom: .5rem; font-size: .875rem; }
+  .decision-option > .decision-link { margin-top: .25rem; margin-bottom: .5rem; font-size: .875rem; }
+  .decision-option > .choice-skip + .decision-link {margin-top:auto}
   .decision-buy { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 48px; padding: .75rem; border-radius: .6rem; background: #b84308; color: white; font-weight: 800; text-align: center; font-size: .875rem; transition: background .15s ease, transform .15s ease; }
   .decision-buy:hover { background: #923307; transform: translateY(-2px); }
   .decision-buy:active { transform: translateY(0); }
   a:focus-visible { outline: 3px solid #0f766e; outline-offset: 4px; }
-  .existing-echo { margin-top: 1rem; padding: 1.25rem; background: #edf7f5; border-left: 4px solid #0f766e; border-radius: .5rem; }
-  .existing-echo p { margin-top: .4rem; max-width: 80ch; }
-  .existing-echo .existing-note { font-size: .8125rem; color: #475569; }
+  @media (max-width: 420px) { .decision-option{padding:1rem} .decision-link{min-height:44px;display:flex;align-items:center} }
   @media (min-width: 768px) { .decision-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } .choice-product img { width: 7rem; height: 7rem; } }
   @media (prefers-reduced-motion: reduce) { .decision-buy { transition: none; } .decision-buy:hover { transform: none; } }
 </style>

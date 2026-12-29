@@ -6,7 +6,7 @@ import { budget, checkBudget, budgetOption, formatSum, systemNames, modes, planF
   roomNames, needsFit, needsBridge, needsMeasure, measureText, publicPlanFragment, readPlanFragment, readWindowLink } from './setup-plan';
 import { savedPlans,storeRoom,units,undoRoomChange } from './home-plans';
 import { trackEvent } from './analytics';
-import { initViewer } from './scene-gestures';
+import { initViewer, previewModel } from './scene-gestures';
 import { initScene } from './studio-scene';
 import { bindRoomChoice } from './room-motion';
 import { sceneRoom,switchTask } from './setup-plan';
@@ -36,7 +36,11 @@ export function initStudio(root:HTMLElement) {
   function start() {
     if(!started) started=trackEvent('setup_start',{page_type:'home'});
   }
-  root.addEventListener('click',start,{capture:true});
+  // A 3D preview (including its close button) isn't a configuration choice.
+  root.addEventListener('click',e=>{
+    if(e.target instanceof Element && e.target.closest('.studio-viewer,[data-inspect]'))return;
+    start();
+  },{capture:true});
   function persist() {
     hasDraft=true;
     root.dataset.planFragment=publicPlanFragment(state);
@@ -61,7 +65,12 @@ export function initStudio(root:HTMLElement) {
   const message=el('.studio-feedback');
   const fit=el<HTMLSelectElement>('[data-fit]');
   const scene=initScene(root,state,persist);
-  initViewer(root);
+  const inspect=initViewer(root);
+  const viewer=el<HTMLDialogElement>('.studio-viewer');
+  viewer.addEventListener('close',()=>{
+    if(!viewer.open && previewModel(location.hash))
+      history.replaceState(history.state,'','#studio');
+  });
   let undo:{before:Setup;after:Setup}|undefined;
   const keepLabel=el('[data-keep] span');
   const undoButton=el<HTMLButtonElement>('[data-undo]');
@@ -499,6 +508,19 @@ export function initStudio(root:HTMLElement) {
   render();
   root.hidden=false;
   function fromHash() {
+    const preview=previewModel(location.hash);
+    if(preview) {
+      // Keep a returning shopper's task, budget and measurements intact. New
+      // visitors can start with the window picker after closing the preview.
+      if(!hasDraft && !viewer.open) {
+        Object.assign(state,switchTask(state,'blinds',drafts));
+        render();
+      }
+      show();
+      inspect(preview);
+      return;
+    }
+    if(viewer.open)viewer.close();
     if(location.hash.startsWith('#studio-')||location.hash.startsWith('#room-plan-'))width.value='';
     const preset=roomPreset(location.hash);
     if(preset){
@@ -530,11 +552,6 @@ export function initStudio(root:HTMLElement) {
         el('[data-fit-prompt]').textContent='That room is no longer saved in this browser. Start a new plan here.';
       }
     } else if(location.hash==='#studio') show();
-    else if(location.hash==='#studio-hub' || location.hash==='#studio-motor') {
-      const model=location.hash==='#studio-hub'?'hub':'blinds';
-      show('blinds');
-      el<HTMLButtonElement>('.studio-inspect[data-inspect='+model+']').click();
-    }
     else if(location.hash.startsWith('#studio-')) {
       const mode=location.hash.slice(8);
       if(modes.includes(mode as Mode)) {

@@ -1,6 +1,6 @@
 import { devices, needsFit, planFor, readSetup, type Setup } from './setup-plan.ts';
 import { roomRecords,roomsKey } from './room-index.ts';
-import { buildAmazonCartUrl } from './cart-store.js';
+import { canTransferAmazonAsin, completeAmazonSelection } from './cart-store.js';
 import { offerFor,storeLinkFor } from './local-offers.ts';
 import { switchBotSlug } from './cj-switchbot-link.ts';
 import { extrasFor } from './room-choices.ts';
@@ -65,7 +65,7 @@ export function shoppingPlan(raw:Setup,models:PlanModel[]) {
     const model=profile ?? (Object.hasOwn(accessories,key)?{...accessories[key as keyof typeof accessories],brand:'SwitchBot'}:undefined);
     const candidate=model && offerFor(model);
     const offer=candidate?.currency==='USD' && Number.isFinite(candidate.price) && candidate.price>0?candidate:undefined;
-    const amazon=profile && /^[A-Z0-9]{10}$/.test(profile.asin) &&
+    const amazon=profile && canTransferAmazonAsin(profile.asin) &&
       profile.affiliateUrl==='https://www.amazon.com/dp/'+profile.asin+'?tag=flowhomedev-20'?profile:undefined;
     const check=!offer&&model?.brand==='SwitchBot'?storeLinkFor(model.slug):undefined;
     const destination=offer?.url || check?.url || amazon?.affiliateUrl;
@@ -77,9 +77,8 @@ export function shoppingPlan(raw:Setup,models:PlanModel[]) {
   // Only one complete all-Amazon selection may transfer. Keep mixed plans
   // grouped by retailer and never drop an accessory or replace a live offer.
   const eligible=lines.flatMap(row=>row.shop==='Amazon' && row.amazon?[{asin:row.amazon.asin,count:row.count}]:[]);
-  const counts=new Map(eligible.map(row=>[row.asin,row.count]));
-  const cartHref=prices.length>1 && counts.size===lines.length?
-    buildAmazonCartUrl(eligible,undefined,counts):null;
+  const cartHref=prices.length>1 && eligible.length===lines.length?
+    completeAmazonSelection(eligible):null;
   return {lines,prices,cartHref};
 }
 

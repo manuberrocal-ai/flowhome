@@ -202,8 +202,12 @@ export function getUniqueItemCount(items) {
   return normalizeCartItems(items).length;
 }
 
+export function canTransferAmazonAsin(asin) {
+  return typeof asin === 'string' && ASIN_PATTERN.test(asin);
+}
+
 export function buildAmazonCartUrl(items, associateTag = 'flowhomedev-20', units = new Map()) {
-  const normalizedItems = normalizeCartItems(items).filter((item) => Boolean(cleanAsin(item.asin)));
+  const normalizedItems = normalizeCartItems(items).filter((item) => canTransferAmazonAsin(item.asin));
   if (!normalizedItems.length) return null;
   if (associateTag !== 'flowhomedev-20') return null;
   const params = new URLSearchParams({ AssociateTag: associateTag });
@@ -214,6 +218,19 @@ export function buildAmazonCartUrl(items, associateTag = 'flowhomedev-20', units
     params.set(`Quantity.${position}`, String(Number.isInteger(amount) && amount >= 1 && amount <= 9 ? amount : 1));
   });
   return `https://www.amazon.com/gp/aws/cart/add.html?${params.toString()}`;
+}
+
+// The button promises exactly these units. Reject the whole transfer if any
+// line would be dropped, merged, replaced or silently reset to one unit.
+export function completeAmazonSelection(lines) {
+  if (!Array.isArray(lines) || !lines.length) return null;
+  const units = new Map();
+  for (const line of lines) {
+    if (!canTransferAmazonAsin(line?.asin) || units.has(line.asin) ||
+        !Number.isInteger(line.count) || line.count < 1 || line.count > 9) return null;
+    units.set(line.asin, line.count);
+  }
+  return buildAmazonCartUrl([...units.keys()].map(asin => ({asin})), undefined, units);
 }
 
 function getBrowserStorage() {

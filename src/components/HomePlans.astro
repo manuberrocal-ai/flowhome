@@ -79,7 +79,7 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
           badge.textContent='Optional';
           item.append(' ',badge);
         }
-        if(profile) {
+        if(profile && destination) {
           const details=document.createElement('a');
           details.className='room-model';
           details.href='/product/'+profile.slug+'/';
@@ -118,7 +118,8 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
           row.append(a);
         } else {
           const missing=document.createElement('small');
-          missing.textContent='Price and availability unverified. Check the exact model before ordering.';
+          missing.textContent=profile?'We couldn’t verify this US listing. Check the model before buying.':
+            'Price and availability unverified. Check the exact model before ordering.';
           row.append(missing);
           if(model && 'url' in model) {
             const specs=document.createElement('a');
@@ -161,6 +162,12 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
       top.className='plan-top';
       top.append(title,open);
       card.append(top,sum);
+      if(!cartHref && lines.length>1 && lines.some(row=>!row.destination) && lines.some(row=>row.destination)){
+        const note=document.createElement('p');
+        note.className='plan-incomplete';
+        note.textContent='Only part of this plan is available to check. Each store link below opens one item. Your full plan stays saved.';
+        card.append(note);
+      }
       if(plan.mode==='camera'){
         const kit=cameraKit(plan);
         const note=document.createElement('p');
@@ -222,6 +229,7 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
   #my-home :global(.plan-top){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-bottom:5px}
   #my-home :global(h3){font-weight:780;font-size:1.1rem}
   #my-home :global(article p){margin-bottom:8px}
+  #my-home :global(.plan-incomplete){padding:10px 12px;border-left:3px solid #08857d;border-radius:6px;background:#e8f6f4;color:#104a4b}
   #my-home :global([data-budget]){padding:10px;background:#fff1df;color:#743812;border-radius:10px;font-weight:650}
   #my-home :global([data-budget="within"]){background:#ddf7ec;color:#075343}
   #my-home :global(a),#my-home :global(button){min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#00655c;text-decoration:underline;text-underline-offset:3px}
