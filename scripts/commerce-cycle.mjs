@@ -21,7 +21,13 @@ import { storeChanges, switchBotReport } from './lib/switchbot-sync.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 async function readJSON(path, fallback) { try { return JSON.parse(await readFile(path, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return fallback; throw Error('invalid_local_json', { cause: e }); } }
-const decode = text => text.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/<[^>]*>/g, '').trim().slice(0, 240);
+const rssEntities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
+// Decode XML once. CDATA is literal text and the output is never trusted as markup.
+function decode(text) {
+  const plain = text.replace(/<!\[CDATA\[([\s\S]*?)\]\]>|&(amp|lt|gt|quot|apos|#39);/g,
+    (_, literal, entity) => literal ?? rssEntities[entity]);
+  return plain.replace(/<[^<>]*>|[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240);
+}
 export function parseDiscovery(body, source, now) {
   if (source.kind === 'energy-star') {
     const rows = JSON.parse(body);

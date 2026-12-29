@@ -103,7 +103,7 @@ test('failures and partial paths do not invent conversions or replace totals wit
   assert.equal(result.sequences.studio,null);
   assert.equal(result.byEvent.page_view.events,350);
   const writes=[];
-  await assert.rejects(runPrivate(env,now,(url,opts)=>url.includes('googleapis.com')?Response.json({}, {status:403}):fake(writes)(url,opts)));
+  await assert.rejects(runPrivate(env,now,(url,opts)=>new URL(url).origin==='https://analyticsdata.googleapis.com'?Response.json({}, {status:403}):fake(writes)(url,opts)));
   assert.equal(writes[0].per100,null);
   assert.equal(writes[0].journey,null);
 });

@@ -41,7 +41,7 @@ test('reader visits just four fixed first-party pages, with no script, redirect,
   }
   assert.deepEqual(result.observations.map(r=>[r.buttons,r.models]),[[2,0],[1,0],[1,0],[0,2]]);
   assert.equal(result.expected,active);
-  assert.ok(!JSON.stringify(result).includes('www.amazon.com'));
+  assert.doesNotMatch(JSON.stringify(result), /www\.amazon\.com/i);
 });
 
 test('observing the former ID or a mixed launch cannot certify the new one',async()=>{

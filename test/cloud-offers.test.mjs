@@ -172,7 +172,11 @@ test('Windows scheduler blocks SwitchBot storefront before DNS. Other stores sti
   const hits=[];
   const fetcher=async ({url})=>{hits.push(url);return 'User-agent: *\nDisallow: /';};
   const data=await collectMarket(registry,{skipSwitchBotStore:true},now,fetcher);
-  assert.ok(hits.length>0 && !hits.some(u=>u.includes('switch-bot.com')));
+  assert.ok(hits.length>0);
+  for(const hit of hits) {
+    const host=new URL(hit).hostname;
+    assert.ok(host!=='switch-bot.com' && !host.endsWith('.switch-bot.com'));
+  }
   assert.ok(data.issues.find(i=>i.part==='switchbot_written_exception_required'));
   await assert.rejects(fetchSource({url:'https://us.switch-bot.com/robots.txt'},{},fetcher),/written_exception/);
 });

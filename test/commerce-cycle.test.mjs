@@ -104,6 +104,17 @@ test('price changes, out-of-stock and expiry never revive older offers or disclo
   next.offers[0].availability = 'out-of-stock';
   assert.equal(publicCatalog(ingestEnvelope(next, f.config, now), f.config, now).products.length, 0);
 });
+test('RSS discovery decodes entities once and keeps CDATA literal in text fields', () => {
+  const source = { kind: 'trends-rss', id: 'daily', url: 'https://example.org/feed' };
+  const parse = title => parseDiscovery('<rss><item><title>' + title +
+    '</title><pubDate>Tue, 15 Dec 2026 12:00:00 GMT</pubDate>' +
+    '<link>https://example.org/?one=1&amp;two=2</link></item></rss>', source, now)[0];
+  const record = parse('Tapo &amp;lt; &amp; Kasa &lt;b&gt;Doorbell&lt;/b&gt;');
+  assert.equal(record.title, 'Tapo &lt; & Kasa Doorbell');
+  assert.equal(record.sourceUrl, 'https://example.org/?one=1&two=2');
+  assert.equal(parse('<![CDATA[Echo &amp; Hue]]>').title, 'Echo &amp; Hue');
+  assert.doesNotMatch(parse('Tapo <b<em>> and &lt;unfinished').title, /[<>]/);
+});
 test('unknown providers, Amazon content, malformed RSS and conflicting observations fail closed', () => {
   const f = fixture(); const data = evaluate(f).state;
   const changed = structuredClone(data); changed.offers[0].price++;

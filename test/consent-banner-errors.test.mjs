@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/components/ConsentBanner.astro', import.meta.url), 'utf8');
-const script = source.replaceAll("import { publicConfig } from '../lib/public-config';", '').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/import .* from '\.\.\/lib\/consent';/, '');
+const script = source.replaceAll("import { publicConfig } from '../lib/public-config';", '').match(/<script>([\s\S]*?)<\/script>/i)[1].replace(/import .* from '\.\.\/lib\/consent';/, '');
 const code = ts.transpileModule(script, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
 for (const action of ['accepted', 'rejected', 'revoke']) {
