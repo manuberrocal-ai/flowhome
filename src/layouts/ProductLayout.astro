@@ -2,7 +2,7 @@
 import {packageNote} from '../lib/buying-fit';
 import {garage,isGarageKit} from '../lib/garage-fit';
 import {lampFit,wyzeGuide} from '../lib/lamp-fit';
-import {c120Model} from '../lib/c120';
+import {c120Model, c120Models, cameraCards} from '../lib/c120';
 import BaseLayout from './BaseLayout.astro';
 import { generateProductSchema, generateBreadcrumbSchema, profileSchema } from '../lib/seo';
 import { serializeJsonLd } from '../lib/json-ld.js';
@@ -51,6 +51,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
   title={cameraPage?.title ?? (forWyze ? wyzeGuide.title : forGarage ? garage.title : `${product.name} - Specs & Setup | FlowHome`)}
   description={cameraPage?.description ?? (forWyze ? wyzeGuide.description : forGarage ? garage.description : `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`)}
   image={productImage}
+  shareCard={cameraPage === c120Models.tapo ? cameraCards.nest : undefined}
   type="product"
   hasPageAffiliateDisclosure={true}
   canonicalURL={`https://flowhome.dev/product/${product.slug}/`}

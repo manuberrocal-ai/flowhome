@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import CompareTable from '../components/CompareTable.astro';
 import C120Choice from '../components/C120Choice.astro';
-import {c120Pair, c120Path} from '../lib/c120';
+import {c120Pair, c120Path, cameraCards} from '../lib/c120';
 import {buyingBrief} from '../lib/buying-fit';
 import {getProductThumbnailSet} from '../lib/product-thumbnails.js';
 import {getProductImage, getProductImageAlt} from '../lib/product-art';
@@ -29,7 +29,17 @@ const itemListSchema = generateItemListSchema(orderedProducts, canonicalURL);
 const breadcrumbItems = [{ name: 'Home', href: '/', url: 'https://flowhome.dev/' }, { name: 'Comparisons', href: '/compare/', url: 'https://flowhome.dev/compare/' }, { name: title, url: canonicalURL }];
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, url }) => ({ name, url })));
 ---
-<BaseLayout title={`${title} | FlowHome`} description={description} canonicalURL={canonicalURL}>
+<BaseLayout title={`${title} | FlowHome`} description={description} canonicalURL={canonicalURL}
+  shareCard={pair ? cameraCards.porch : undefined}>
+  <script>
+    // An explicit porch link sets the initial view only. The native controls
+    // remain usable without scripts and retain the reader's subsequent choice.
+    if (location.hash === '#porch') {
+      const group = document.querySelector('#camera-choice fieldset');
+      const outside = group?.querySelector<HTMLInputElement>('#camera-outside');
+      if (outside && group?.querySelector('input:checked:default') && !group.matches(':focus-within')) outside.checked = true;
+    }
+  </script>
   <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />

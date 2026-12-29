@@ -5,6 +5,8 @@ import {getProductImage,getProductImageAlt} from '../../lib/product-art';
 import {thumbnailPath} from '../../lib/product-thumbnails';
 import {cameras, cameraLink} from '../../lib/camera-kit';
 import RoomIcon from '../../components/RoomIcon.astro';
+import PlanPrice from '../../components/PlanPrice.astro';
+import {planOffer,wandGuide} from '../../lib/plan-offer';
 
 export function getStaticPaths() {
   return [
@@ -34,15 +36,43 @@ export function getStaticPaths() {
 const {p}=Astro.props;
 const catalog=await getCollection('products');
 const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catalogActive)!.data);
+const wand = p.mode==='blinds' && planOffer(picks[0])==='wand' ? picks[0] : undefined;
+const choices = p.mode==='camera'
+  ? [['battery','Battery power'],['cable','Plug-in power']]
+  : p.mode==='lighting' ? [['plug','On and off'],['bulb','Dim or change color']]
+  : [...(wand ? [['wand','Twist wand']] : []),['window-types','Other blinds']];
 ---
 <BaseLayout title={p.title+' | FlowHome'} description={p.intro}>
   <article class="plan">
     <header>
-      <div><a href="/products/">Explore devices</a><h1>{p.title}</h1><p>{p.intro}</p>
-        <a class="go" href={p.mode==='camera'?'#camera-power':'/#studio-'+p.mode}>{p.mode==='camera'?'Compare recording kits':'Try it in a room →'}</a>
+      <div><h1>{p.title}</h1><p>{p.mode==='camera'?'Choose how to power your camera, then check what you need to save clips.':p.intro}</p>
+        <nav class="shortcuts" aria-label="Jump to your setup">
+          {choices.map(([key,label])=><a class="go" href={'#'+key}>
+            <RoomIcon name={key==='window-types'?'compare':key==='wand'?'blinds':key==='bulb'?'lighting':key}/>{label}
+          </a>)}
+        </nav>
+        <a class="explore" href={p.mode==='camera'?'#camera-power':'/#studio-'+p.mode}>{p.mode==='camera'?'Compare recording kits':'Try it in a room →'}</a>
       </div>
       <img src={'/images/editorial/'+p.image+'-1200.webp'} alt="Illustrative room for planning a setup" width="1200" height="800" srcset={'/images/editorial/'+p.image+'-640.webp 640w, /images/editorial/'+p.image+'-1200.webp 1200w'} sizes="(max-width:760px) 100vw, 560px" fetchpriority="high"/>
     </header>
+    {wand && <section id="wand" class="choice wand" tabindex="-1" aria-labelledby="wand-title">
+      <div>
+        <h2 id="wand-title">Will SwitchBot Blind Tilt fit?</h2>
+        <p>Use it to tilt horizontal slats with a twist wand. It won’t lift the blinds. For cords, fabric or vertical slats, <a href="#window-types">check the other options</a>.</p>
+        <p>Measure straight across the center of the wand. SwitchBot lists diameters of 6.2–10.2 mm or exactly 12 mm.</p>
+        <a href={wandGuide} target="_blank" rel="noopener noreferrer">SwitchBot fitting guide ↗</a>
+      </div>
+      <div>
+        <div data-wand-input hidden>
+          <label for="diameter">Twist wand diameter (mm)</label>
+          <input id="diameter" type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="fit-result" placeholder="e.g. 8.5"/>
+          <p id="fit-result" role="status" aria-live="polite"></p>
+        </div>
+        <PlanPrice model={wand} choice="wand"/>
+        <a href="/product/switchbot-blind-tilt/#measure-wand">See how to measure the wand →</a>
+        <a href="/#studio-window-wand">Plan motors and a hub →</a>
+      </div>
+    </section>}
     {p.mode==='blinds' && <section class="blind-options" id="window-types" aria-label="Match your window">
       <h2>What moves when you adjust the window?</h2>
       <div class="motion-choices">
@@ -60,13 +90,36 @@ const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catal
           const profile=i===0?cameras.camera:cameras.tapo;
           const href=cameraLink(model);
           if(!href || profile.slug!==model.slug)throw new Error('Review front door camera pairing');
-          return <section>
-            <h3><RoomIcon name={i===0?'battery':'cable'}/>{profile.power}</h3>
-            <h4>{profile.model}</h4>
+          const choice=i===0?'battery':'cable';
+          return <section id={choice} class="choice" tabindex="-1" aria-labelledby={choice+'-name'}>
+            <h3><RoomIcon name={choice}/>{profile.power}</h3>
+            <h4 id={choice+'-name'}>{profile.model}</h4>
             <p>{i===0?'A battery camera keeps the cable off your porch. You still need a compatible Sync Module indoors.':'The camera can go outside. Keep the adapter indoors and check that 2.4 GHz Wi-Fi reaches the door.'}</p>
             <p><strong>Local clips. </strong>{i===0?'Look for Sync Module 2 with USB storage or XR with a microSD card. Core cannot record locally.':'Add a compatible microSD card to the camera. Check the pack before ordering a card.'}</p>
-            <a class="power-go" href={href}>Plan my {profile.model} setup</a>
+            <PlanPrice model={model} choice={choice}/>
+            <a href={href}>Plan my {profile.model} setup</a>
             <div><a href={profile.spec}>Specifications</a><a href={profile.storage}>{i===0?'Storage guide':'Setup guide (PDF)'}</a></div>
+          </section>;
+        })}
+      </div>
+    </section>}
+    {p.mode==='lighting' && <section id="lamp-control" aria-labelledby="lamp-title">
+      <h2 id="lamp-title">What should the lamp do?</h2>
+      <div class="power-options">
+        {picks.map((model,i)=>{
+          const choice = i===0?'plug':'bulb';
+          return <section class="choice" id={choice} tabindex="-1" aria-labelledby={choice+'-name'}>
+            <h3><RoomIcon name={i===0?'plug':'lighting'}/>{i===0?'Keep your bulb':'Replace the bulb'}</h3>
+            <h4 id={choice+'-name'}>{model.name}</h4>
+            {i===0 ? <>
+              <p>Unplug your lamp while it’s on, then plug it back in. If it stays off, a smart plug won’t switch it on for you.</p>
+              <p>For on/off schedules, check the EP10 load limit and 2.4 GHz Wi-Fi. This plug can’t dim the light.</p>
+            </> : <>
+              <p>For dimming or color, check for an open, ventilated E26 lamp rated for 120 V, 60 Hz. Skip this bulb if the lamp or wall has a dimmer.</p>
+              <p>Keep the switch on and use 2.4 GHz Wi-Fi. Check for model WLPA19C.</p>
+            </>}
+            <PlanPrice model={model} choice={choice}/>
+            <a href={'/product/'+model.slug+'/#installation-checks'}>Check setup requirements →</a>
           </section>;
         })}
       </div>
@@ -77,9 +130,33 @@ const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catal
       {model.slug==='switchbot-hub-2' && <span>Optional bridge for remote access. Check your control system.</span>}
       {model.slug==='switchbot-blind-tilt' && <span>Motor for supported twist wands. Count each wand separately.</span>}
       <small>Check fit and price →</small></div></a>)}</div>
-    <nav><a href={p.compare}>{p.cta} →</a>{p.mode==='lighting' && <a href="/calculator/">Estimate electricity savings →</a>}<a href={p.source}>{p.ref} ↗</a></nav>
+    <nav aria-label="More guides and devices"><a href={p.compare}>{p.cta} →</a>{p.mode==='lighting' && <a href="/calculator/">Estimate electricity savings →</a>}<a href={p.source}>{p.ref} ↗</a><a href="/products/">Explore devices</a></nav>
   </article>
 </BaseLayout>
+<script>
+  import {wandResult} from '../product/_buying-path';
+  const input=document.querySelector<HTMLInputElement>('#diameter');
+  const result=document.getElementById('fit-result');
+  const offer=document.querySelector<HTMLElement>('#wand [data-plan-price="wand"]');
+  if(input && result && offer){
+    const messages={
+      empty:'Check the diameter before choosing a motor.',
+      invalid:'Enter a positive number in millimeters, for example 8.5.',
+      unlisted:'This size isn’t listed. Check the fitting guide before buying.',
+      listed:'This diameter is listed. Check mounting space on each blind. Remote or voice control needs a separate compatible hub.',
+    };
+    const update=()=>{
+      const status=wandResult(input.value);
+      offer.hidden=status!=='listed';
+      result.textContent=messages[status];
+      input.setAttribute('aria-invalid',String(status==='invalid'||status==='unlisted'));
+    };
+    input.closest<HTMLElement>('[data-wand-input]')!.hidden=false;
+    input.addEventListener('input',update);
+    window.addEventListener('pageshow',update);
+    update();
+  }
+</script>
 <style>
   #window-types{scroll-margin-top:92px}
   .blind-options .size-guide{color:#00655f;margin-bottom:8px}
@@ -92,8 +169,8 @@ const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catal
   .motion-choices strong{font-weight:760;font-size:1.17rem}.motion-choices b{margin-top:auto;color:#00655f}
   .motion-choices svg{width:58px;fill:none;stroke:#017c78;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .plan{max-width:1140px;margin:auto;color:#0c304e}
-  #camera-power{scroll-margin-top:92px;margin-top:32px}
-  #power-title{font-size:clamp(1.44rem,3vw,2rem);letter-spacing:-.025em;margin-bottom:18px}
+  #camera-power,#lamp-control,.wand{scroll-margin-top:92px;margin-top:32px}
+  #power-title,#lamp-title,.wand h2{font-size:clamp(1.44rem,3vw,2rem);letter-spacing:-.025em;margin:0 0 18px}
   .power-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:22px}
   .power-options section{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(16px,3vw,30px);
     border-top:4px solid #008d82;box-shadow:0 8px 24px #0b354710;background:#edf6f7;border-radius:0 0 18px 18px}
@@ -101,20 +178,31 @@ const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catal
   .power-options h3,.power-options section div{display:flex;gap:12px;align-items:center;font-weight:700;flex-wrap:wrap}
   .power-options h4{font-size:1.52rem;letter-spacing:-.03em;font-weight:740;margin:9px 0}
   .power-options p{margin-bottom:14px}
-  .power-options a{font-size:.89rem;color:#005e58;text-underline-offset:4px}
-  .power-options .power-go{justify-content:center;text-align:center;margin-top:auto;background:#00655e;color:white;
-    width:100%;min-height:48px;padding:9px;border-radius:10px;text-decoration:none;font-size:1rem}
-  .power-options a:focus-visible{outline:3px solid #0f4165;outline-offset:3px}
-  .power-options .power-go:hover{background:#084b49}
+  .choice{scroll-margin-top:92px;min-width:0}
+  .choice a{font-size:.92rem;color:#005e58;text-underline-offset:4px}
+  .choice:target,.choice:focus-visible,.choice a:focus-visible,.choice input:focus-visible{outline:3px solid #00655e;outline-offset:3px}
+  .wand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;
+    gap:clamp(14px,3vw,42px);padding:clamp(16px,3vw,30px);background:#edf6f7;border-radius:16px}
+  .wand p{margin-bottom:10px}
+  .wand p a{display:inline;min-height:auto}
+  .wand label{font-weight:740}
+  .wand input{display:block;margin:8px 0 12px;width:100%;min-height:48px;border:1px solid #45667e;
+    padding:10px 14px;border-radius:10px;color:#0c304e;background:white;font-size:1rem}
+  .wand [aria-invalid="true"] + p{color:#8d291a}
+  .wand div>a{display:flex}
   header,.pick,ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   header{background:linear-gradient(130deg,#11496e,#071f38);color:white;overflow:hidden;border-radius:22px;box-shadow:0 14px 38px #06294226;gap:0}
   header div{padding:clamp(23px,4vw,58px)}
   header img{height:100%;width:100%;object-fit:cover}
-  h1{font-size:clamp(2rem,3.4vw,3.3rem);line-height:1.07;letter-spacing:-.045em;font-weight:750;margin:16px 0}
-  header div>a:first-child{color:#a7efe6}
+  h1{font-size:clamp(2rem,3.4vw,3.3rem);line-height:1.07;letter-spacing:-.045em;font-weight:750;margin:0 0 16px}
   p{line-height:1.6}
   a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;font-weight:720}
-  .go{padding:13px 22px;background:#88e9d8;color:#052f42;border-radius:11px;text-decoration:none;margin-top:22px}
+  header .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0 4px}
+  .go{justify-content:center;text-align:center;gap:8px;padding:13px 9px;background:#88e9d8;color:#052f42;border-radius:11px;text-decoration:none;line-height:1.22}
+  .go :global(svg){flex:none}
+  .go:hover{background:#b1ffef}
+  header a:focus-visible{outline:3px solid white;outline-offset:3px}
+  .explore{color:#d0f8f5;font-size:.94rem;text-underline-offset:4px}
   ol{grid-template-columns:repeat(3,minmax(0,1fr));margin:36px 0}
   li{padding:16px 15px;border-top:2px solid #5bbeb4}
   ol li>span{display:inline-grid;place-items:center;background:#0b4464;color:#a7fff1;width:32px;height:32px;border-radius:50%}
@@ -122,4 +210,10 @@ const picks=p.slugs.map(slug=>catalog.find(m=>m.data.slug===slug && m.data.catal
   .pick a{border-radius:14px;padding:12px;background:white;box-shadow:0 5px 24px #123d5b15;text-decoration:none;gap:1rem}
   small{display:block;color:#00665e}nav{display:flex;gap:18px;flex-wrap:wrap;margin:20px 0}
   @media(max-width:760px){header,.pick,ol{grid-template-columns:1fr}header img{max-height:205px}ol{gap:0;margin:20px 0}}
+  @media(max-width:490px){.go{font-size:.94rem;flex-direction:column;gap:5px}.power-options h4{font-size:1.32rem}}
+  @media(max-width:360px){header div{padding:16px}.go{font-size:.88rem;padding-inline:5px}}
+  @media(max-width:490px) and (max-height:680px){
+    h1{font-size:1.65rem;margin-bottom:10px}header p{font-size:.95rem;line-height:1.4}
+    header .shortcuts{margin-top:12px}.go{padding-block:9px}
+  }
 </style>

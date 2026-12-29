@@ -1,0 +1,29 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import {packageNote} from '../lib/buying-fit';
+import {planOffer} from '../lib/plan-offer';
+
+interface Props {
+  model: CollectionEntry<'products'>['data'];
+  choice: NonNullable<ReturnType<typeof planOffer>>;
+}
+const {model,choice} = Astro.props;
+const eligible = planOffer(model) === choice;
+---
+{eligible && <div class="price" data-plan-price={choice} hidden={choice==='wand'}>
+  <p class="pack-note" data-package>{packageNote(model)}</p>
+  <a href={model.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+    data-fh-amazon-cta data-asin={model.asin} data-product-slug={model.slug}
+    data-category={model.category} data-cta-position="plan_price"
+    aria-label={'Check price on Amazon for '+model.name}>Check price on Amazon <span aria-hidden="true">↗</span></a>
+  <small>We may earn a commission on purchases.</small>
+</div>}
+<style>
+  .price[hidden]{display:none}
+  .price{margin-top:auto;width:100%;color:#22445a}
+  .price .pack-note,.price small{display:block;font-size:.85rem;line-height:1.45}
+  .price a{display:flex;align-items:center;justify-content:center;gap:.5rem;text-align:center;background:#00655e;color:white;
+    min-height:48px;margin:8px 0 5px;padding:10px;border-radius:10px;text-decoration:none;font-weight:720}
+  .price a:hover{background:#084b49}
+  .price a:focus-visible{outline:3px solid #0f4165;outline-offset:3px}
+</style>
