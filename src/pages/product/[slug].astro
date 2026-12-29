@@ -154,7 +154,7 @@ const verifiedNotices = verifiedCompatibility.notices;
 
       </header>
       {forGarage && <GarageGuide/>}
-      {canShowNest && <C120Nest cameraPage={tapo}/>}
+      {canShowNest && <C120Nest camera={tapo ? data : undefined}/>}
       <div class="grid gap-0 md:grid-cols-[0.8fr_1.2fr] md:items-start">
         <div class="relative flex flex-col justify-center bg-slate-50 p-5 pt-14 md:pt-16" data-image-fallback-scope>
           <span class="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm ring-1 ring-slate-200">{categoryLabel}</span>
