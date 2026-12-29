@@ -1,5 +1,6 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
+import { feedGuides } from '../lib/feed-guides.js';
 
 export async function GET(context) {
   // Feed readers retain entries past their expiry. Keep retailer offers on /deals/.
@@ -8,6 +9,7 @@ export async function GET(context) {
     getCollection('best-of'),
   ]);
   const items = [
+    ...feedGuides,
     ...reviews.map((item) => ({
       type: 'review', title: item.data.title, description: item.data.description,
       pubDate: item.data.pubDate, link: `/review/${item.id}/`,
