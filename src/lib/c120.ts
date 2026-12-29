@@ -23,6 +23,17 @@ export const c120Models = {
 } as const;
 
 export const c120Path = '/compare/' + c120Models.eufy.slug + '-vs-' + c120Models.tapo.slug + '/';
+
+export const cameraCards = {
+  porch: {
+    path: '/images/share/c120-porch.png',
+    alt: 'Camera illustrations. Tapo C120 works outdoors with its power adapter indoors. The eufy Indoor Cam C120 is for indoor use only.',
+  },
+  nest: {
+    path: '/images/share/c120-nest.png',
+    alt: 'Tapo C120 and Nest Hub illustrations. Google Assistant stops the live view after 10 minutes. Ask again to restart it.',
+  },
+} as const;
 export const c120Sources = {
   eufyFamily: 'https://service.eufy.com/article-description/eufy-Security-Complete-HomeBase-Compatibility-Guide',
   eufySpecs: 'https://service.eufy.com/article-description/Differences-Between-eufy-Indoor-Cams',

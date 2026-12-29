@@ -18,6 +18,7 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  shareCard?: { path: string; alt: string };
   type?: 'website' | 'article' | 'product';
   canonicalURL?: string;
   noindex?: boolean;
@@ -37,6 +38,7 @@ const {
     '/plans/smart-lamp/': 'lighting', '/quiz/': 'quiz',
   } as Record<string, string>)[Astro.url.pathname] ?? 'living-room') + '.jpg',
   type = 'website',
+  shareCard,
   canonicalURL = Astro.url.href,
   noindex = false,
   hasPageAffiliateDisclosure = false,
@@ -47,7 +49,8 @@ const {
   currency = 'USD',
 } = Astro.props;
 
-const absoluteImage = image.startsWith('http') ? image : new URL(image, Astro.site || Astro.url.origin).href;
+const absoluteImage = new URL(shareCard?.path ?? image, Astro.site || Astro.url.origin).href;
+const socialAlt = shareCard?.alt ?? (image.includes('/images/product-art/') ? getArtworkCaption(image) : undefined);
 const orgSchema = generateOrganizationSchema();
 const websiteSchema = generateWebSiteSchema();
 const GTM_ID = publicConfig.gtmId;
@@ -98,13 +101,13 @@ const safePreloadImage = (() => {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={absoluteImage} />
-    {image.includes('/images/product-art/') && <meta property="og:image:alt" content={getArtworkCaption(image)} />}
+    {socialAlt && <meta property="og:image:alt" content={socialAlt} />}
     <meta property="og:site_name" content="FlowHome" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteImage} />
-    {image.includes('/images/product-art/') && <meta name="twitter:image:alt" content={getArtworkCaption(image)} />}
+    {socialAlt && <meta name="twitter:image:alt" content={socialAlt} />}
     <script is:inline set:html={CONSENT_PREPAINT_SCRIPT}></script>
     <style is:inline>
 html[data-flowhome-consent="accepted"] [data-consent-banner]:not([data-consent-banner-open="true"]), html[data-flowhome-consent="rejected"] [data-consent-banner]:not([data-consent-banner-open="true"]) { display: none; }

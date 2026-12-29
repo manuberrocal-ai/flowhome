@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {parse} from 'yaml';
-import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay} from '../src/lib/c120.ts';
+import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay, cameraCards} from '../src/lib/c120.ts';
 import {comparisonConfigs} from '../src/lib/comparison-content.ts';
 
 const read = path => readFileSync(new URL('../src/'+path, import.meta.url), 'utf8');
@@ -10,6 +10,17 @@ const load = slug => parse(read('content/products/'+slug+'.yaml'));
 const tapo = load('tapo-c120-security-camera');
 const eufy = load('eufy-security-indoor-cam-c120');
 const display = load('google-nest-hub-2nd-gen');
+
+test('camera links have distinct 1200 by 630 share cards with the buying constraints in text',()=>{
+  assert.notEqual(cameraCards.nest.path,cameraCards.porch.path);
+  assert.match(cameraCards.porch.alt,/power adapter indoors.*indoor use only/);
+  assert.match(cameraCards.nest.alt,/10 minutes.*restart/);
+  for(const {path} of Object.values(cameraCards)){
+    const file=readFileSync(new URL('../public'+path,import.meta.url));
+    assert.equal(file.subarray(1,4).toString(),'PNG');
+    assert.deepEqual([file.readUInt32BE(16),file.readUInt32BE(20)],[1200,630]);
+  }
+});
 
 test('the original C120 comparison URL keeps both products in a consistent display order',()=>{
   const config = comparisonConfigs.find(c => '/compare/'+c.slugs.join('-vs-')+'/' === c120Path);
