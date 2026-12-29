@@ -4,12 +4,41 @@ import test from 'node:test';
 import {parse} from 'yaml';
 import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay, cameraCards} from '../src/lib/c120.ts';
 import {comparisonConfigs} from '../src/lib/comparison-content.ts';
+import {cameraView} from '../src/lib/camera-view.ts';
 
 const read = path => readFileSync(new URL('../src/'+path, import.meta.url), 'utf8');
 const load = slug => parse(read('content/products/'+slug+'.yaml'));
 const tapo = load('tapo-c120-security-camera');
 const eufy = load('eufy-security-indoor-cam-c120');
 const display = load('google-nest-hub-2nd-gen');
+
+test('explicit camera navigation tolerates a lost anchor and never guesses from analytics',()=>{
+  for (const value of ['porch','nest-view']) {
+    assert.equal(cameraView('#'+value,''),value);
+    assert.equal(cameraView('','?view='+value+'&utm_source=pinterest'),value);
+    assert.equal(cameraView('#other','?view='+value),null);
+    assert.equal(cameraView('','?utm_content='+value),null);
+  }
+  assert.equal(cameraView('#porch','?view=nest-view'),'porch');
+  for(const query of ['','?view=','?view=outside','?view=porch&view=nest-view','?view=porch&view=porch'])
+    assert.equal(cameraView('',query),null);
+});
+
+test('only a verified Tapo gets a direct, disclosed purchase option next to the Nest limit',()=>{
+  const nest=read('components/C120Nest.astro');
+  assert.match(nest,/c120Model\(camera\) === c120Models\.tapo/);
+  assert.match(nest,/href=\{offer\.affiliateUrl\}/);
+  assert.match(nest,/rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(nest,/aria-describedby="nest-commission"/);
+  assert.match(nest,/may earn a commission/);
+  assert.match(nest,/data-cta-position="c120_nest"/);
+  assert.match(nest,/data-product-slug=\{offer\.slug\}/);
+  assert.match(nest,/href="\/product\/tapo-c120-security-camera\/#nest-view"/);
+  assert.match(nest,/\[data-local-offer\]:not\(\[hidden\]\) a\[href\]/);
+  assert.match(nest,/<summary>How do I connect it\?<\/summary>/);
+  assert.match(nest,/@media \(min-width:64rem\)[\s\S]*a\[data-fh-amazon-cta\] \{display:none\}/);
+  assert.doesNotMatch(nest,/\$\d|in stock/i);
+});
 
 test('camera links have distinct 1200 by 630 share cards with the buying constraints in text',()=>{
   assert.notEqual(cameraCards.nest.path,cameraCards.porch.path);

@@ -32,9 +32,10 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
 <BaseLayout title={`${title} | FlowHome`} description={description} canonicalURL={canonicalURL}
   shareCard={pair ? cameraCards.porch : undefined}>
   <script>
+    import {cameraView} from '../lib/camera-view';
     // An explicit porch link sets the initial view only. The native controls
     // remain usable without scripts and retain the reader's subsequent choice.
-    if (location.hash === '#porch') {
+    if (document.getElementById('camera-choice') && cameraView(location.hash, location.search) === 'porch') {
       const group = document.querySelector('#camera-choice fieldset');
       const outside = group?.querySelector<HTMLInputElement>('#camera-outside');
       if (outside && group?.querySelector('input:checked:default') && !group.matches(':focus-within')) outside.checked = true;
