@@ -15,7 +15,7 @@ test('Q5 product and expired deal share the corrected destination, without renew
   const deal = parse(readFileSync(new URL('../src/content/deals/roborock-q5-plus-deal.yaml',import.meta.url),'utf8'));
   for(const record of [product,deal]) {
     assert.equal(record.asin,asin);
-    assert.equal(record.affiliateUrl,`https://www.amazon.com/dp/${asin}?tag=flowhome-20`);
+    assert.equal(record.affiliateUrl,`https://www.amazon.com/dp/${asin}?tag=flowhomedev-20`);
   }
   assert.equal(product.slug,slug);
   assert.equal(product.priceLastChecked,'2026-07-18');

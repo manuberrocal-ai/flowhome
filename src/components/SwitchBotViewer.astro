@@ -1,0 +1,89 @@
+---
+import RoomIcon from './RoomIcon.astro';
+---
+<dialog class="studio-viewer" aria-labelledby="viewer-name">
+  <div class="viewer-heading">
+    <h3 id="viewer-name">SwitchBot Blind Tilt</h3>
+    <form method="dialog"><button aria-label="Close 3D view" autofocus>×</button></form>
+  </div>
+  <div class="viewer-scene">
+    <div class="viewer-shadow"></div>
+    <div class="viewer-rig" aria-hidden="true">
+      <div class="viewer-motor">
+        <div class="viewer-stem"></div>
+        <div class="viewer-drum"></div>
+        <div class="viewer-mount"></div>
+      </div>
+      <div class="viewer-hub">
+        <div class="viewer-shell">
+          <div class="viewer-screen"><span>52<small>%</small></span><b>72<small>°F</small></b><div>OFF　 ON</div></div>
+        </div>
+        <div class="viewer-stand"></div>
+      </div>
+    </div>
+  </div>
+  <div class="viewer-tools">
+    <label for="viewer-angle">Drag to rotate <output for="viewer-angle"></output></label>
+    <button type="button" data-explode aria-pressed="false"><RoomIcon name="cube"/><span>Separate parts</span></button>
+  </div>
+  <input id="viewer-angle" aria-label="Rotate device" type="range" min="-180" max="180" step="1" value="-25" />
+  <p data-viewer-note></p>
+  <slot/>
+  <a href="/product/switchbot-blind-tilt/" class="studio-review">Check installation →</a>
+  <small>Illustrative 3D model. Dimensions, readings and parts are examples.</small>
+</dialog>
+
+<style>
+  .studio-viewer { margin:auto; width:min(470px,94vw); max-height:92dvh; overflow:auto; overscroll-behavior:contain; border:0; border-radius:22px; background:white; color:#0b2e49; padding:0 22px 20px; box-shadow:0 16px 80px #03162060; }
+  .studio-viewer::backdrop { background:#031428b8; }
+  :global(html:has(.studio-viewer[open])) { overflow:hidden; }
+  .viewer-heading { display:flex; justify-content:space-between; align-items:center; padding:8px 0; position:sticky; top:0; background:white; z-index:2; }
+  .viewer-heading h3 { font-size:1.2rem; font-weight:800; }
+  .viewer-heading button { width:44px; height:44px; font-size:1.65rem; border-radius:50%; }
+  .viewer-scene { perspective:850px; position:relative; isolation:isolate; overflow:clip; border-radius:15px; height:clamp(248px,40dvh,350px); background:radial-gradient(ellipse at 58% 77%,#38768a,#123859 60%,#071832); touch-action:pan-y pinch-zoom; user-select:none; cursor:grab; }
+  .viewer-scene:active { cursor:grabbing; }
+  .viewer-scene::before { content:""; position:absolute; inset:0; background:repeating-radial-gradient(ellipse at center,transparent 0 28px,#a2f9ed22 29px,transparent 30px); }
+  .viewer-shadow { position:absolute; left:19%; width:62%; bottom:8%; height:16%; background:radial-gradient(closest-side,#001426a6,transparent); }
+  .viewer-rig,.viewer-rig div { transform-style:preserve-3d; position:absolute; }
+  .viewer-rig { top:53%; left:50%; pointer-events:none; }
+  .viewer-hub { transform:rotateX(-12deg); }
+  [data-model=blinds] .viewer-hub,[data-model=hub] .viewer-motor { display:none; }
+  .viewer-drum::after,.viewer-drum::before,.viewer-stem::before { content:''; position:absolute; inset:-39px; background:radial-gradient(circle at 37% 20%,#fff,#d4dbe2 70%); border-radius:50%; transform:translateY(-93px) rotateX(90deg); }
+  .viewer-drum::after { background:#99a7b3; transform:translateY(93px) rotateX(-90deg); }
+  .viewer-drum :global(i), .viewer-stem :global(i) { position:absolute; backface-visibility:hidden; }
+  .viewer-stem { transform:translateY(-108px); }
+  .viewer-stem::before { inset:-17px; background:radial-gradient(#071d34,#7d909c 48%,#f5fafb 50%,#d6dade 72%); transform:translateY(-15px) rotateX(90deg); }
+  .viewer-mount { transform:translate3d(0,-28px,-47px); }
+  .viewer-shell :global(i),.viewer-mount :global(i),.viewer-stand :global(i),.viewer-screen { position:absolute; background:#d2dbe0; border:1px solid #bac7d0; border-radius:16%; }
+  .viewer-stand { transform:translate3d(0,20px,-49px) rotateX(21deg); }
+  .viewer-screen { width:166px; height:166px; inset:-83px; transform:translateZ(16px); background:linear-gradient(120deg,#eef5f7,#b5c5d3); box-shadow:inset 0 0 0 4px #f8ffff; color:white; font:600 22px/1 monospace; text-align:center; padding-top:25px; text-shadow:0 0 4px white; }
+  .viewer-screen b { display:block; font-size:52px; margin:6px 0 12px; }
+  .viewer-screen small { font-size:.56em; vertical-align:top; }
+  .viewer-screen div { inset:auto 0; font-size:14px; }
+  .studio-viewer:has([aria-pressed=true]) .viewer-stem { transform:translateY(-151px); }
+  .studio-viewer:has([aria-pressed=true]) .viewer-mount { transform:translate3d(0,-28px,-126px); }
+  .studio-viewer:has([aria-pressed=true]) .viewer-stand { transform:translate3d(0,18px,-116px) rotateX(21deg); }
+  .viewer-tools { display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:10px; }
+  [data-explode] { min-height:44px; padding:0 10px; display:flex; gap:6px; align-items:center; background:#0a233c; border:1px solid #ffffff75; color:white; font-size:.8rem; font-weight:700; border-radius:12px; }
+  [data-explode][aria-pressed=true] { color:#0c3049; background:#93efde; }
+  .studio-viewer label { font-weight:700; font-size:.88rem; }
+  .studio-viewer output { display:inline-block; min-width:46px; color:#00675f; font-variant-numeric:tabular-nums; }
+  @media(max-width:410px) { .studio-viewer output { display:block; } [data-explode] { padding:0 7px; } }
+  .studio-viewer input { width:100%; height:44px; accent-color:#00786e; }
+  .studio-viewer p { font-size:.9rem; line-height:1.5; }
+  .studio-viewer > small { display:block; color:#476074; font-size:.73rem; line-height:1.45; }
+  .studio-viewer .studio-review { margin:10px 0; }
+  .studio-viewer :global(.verified-offer) {margin:8px 0 0;gap:6px}
+  .studio-viewer :global(.editorial-button) {width:100%;min-height:46px}
+  .studio-viewer :global(.offer-date) {font-size:.8rem;line-height:1.35}
+  .studio-viewer:has(:global([data-viewer-store]:not([hidden]) [data-local-offer]:not([hidden]) a)) .studio-review {
+    margin:3px 0; min-height:44px; color:#075973; background:transparent; text-decoration:underline; text-underline-offset:3px;
+  }
+  @media(max-height:890px) {
+    .viewer-scene {height:clamp(190px,calc(92dvh - 443px),320px)}
+    .studio-viewer p {font-size:.86rem;line-height:1.4}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .studio-viewer[data-pointer] :is(.viewer-stem,.viewer-mount,.viewer-stand) { transition:transform 235ms cubic-bezier(.23,1,.32,1); }
+  }
+</style>

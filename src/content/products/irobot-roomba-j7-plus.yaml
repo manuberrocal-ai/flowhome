@@ -2,14 +2,11 @@ slug: irobot-roomba-j7-plus
 asin: B094NYHTMF
 name: "iRobot Roomba j7+"
 brand: "iRobot"
-price: 499.99
-originalPrice: 799.99
-discountPct: 38
 category: robot-vacuum
-affiliateUrl: "https://www.amazon.com/dp/B094NYHTMF?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B094NYHTMF?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/robot-vacuum.png"
-ownerRating: 4.3
-ownerRatingCount: 9000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-07-18"
 catalogActive: true

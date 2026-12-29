@@ -143,10 +143,10 @@ export function inspectPageMetadata(html, route) {
   };
 }
 
-export function requiredSchemaTypes(route, { hasProducts = false, hasReviewProduct = false } = {}) {
+export function requiredSchemaTypes(route, { hasProducts = false, hasReviewProduct = false, hasProductOffer = false } = {}) {
   if (/^\/(?:category|best)\/[^/]+\/$/.test(route)) return ['BreadcrumbList', ...(hasProducts ? ['ItemList'] : [])];
-  if (/^\/product\/[^/]+\/$/.test(route)) return ['BreadcrumbList', 'Product'];
-  if (/^\/review\/[^/]+\/$/.test(route)) return ['BreadcrumbList', ...(hasReviewProduct ? ['Review'] : [])];
+  if (/^\/product\/[^/]+\/$/.test(route)) return ['BreadcrumbList', hasProductOffer ? 'Product' : 'ItemPage'];
+  if (/^\/review\/[^/]+\/$/.test(route)) return ['BreadcrumbList', ...(hasReviewProduct ? ['Product', 'Review'] : [])];
   return [];
 }
 
@@ -204,6 +204,17 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
   const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
   const contentFiles = htmlFiles.filter((file) => !isVerificationHtml(file));
   const pagesByRoute = new Map(contentFiles.map((file) => [routeForHtml(file, dist), file]));
+  const feed=join(dist,'rss.xml');
+  if (allFiles.includes(feed)) {
+    const xml=await readFile(feed,'utf8');
+    const entries=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+    if (!entries.length) addError('/rss.xml','No editorial items found.');
+    for (const [,item] of entries) {
+      const url=item.match(/<link>([^<]+)<\/link>/i)?.[1];
+      if (!url?.startsWith(SITE+'/') || !/^\/(?:best|review)\/[a-z0-9-]+\/$/.test(url.slice(SITE.length)) ||
+        !pagesByRoute.has(url.slice(SITE.length))) addError('/rss.xml','Each RSS item must point to a built review or guide.');
+    }
+  }
   const indexableRoutes = new Set();
   const canonicalRoutes = new Map();
   const titleRoutes = new Map();
@@ -218,24 +229,50 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
   }
 
   function validateSchema(route, schema, text) {
-    const allowed = new Set(['Organization', 'WebSite', 'BreadcrumbList', 'ItemList', 'Product', 'Offer', 'Review', 'Article', 'HowTo', 'FAQPage', 'Question', 'Answer', 'HowToStep', 'ListItem']);
-    const validate = (node) => {
+    const allowed = new Set(['Organization', 'WebSite', 'BreadcrumbList', 'ItemList', 'ItemPage', 'Product', 'Offer', 'Review', 'Article', 'HowTo', 'FAQPage', 'Question', 'Answer', 'HowToStep', 'ListItem']);
+    const visible = value => typeof value === 'string' && !!value.trim() && text.includes(value.replace(/\s+/g, ' ').trim());
+    const validate = (node, parent) => {
       if (!node || typeof node !== 'object') return;
       const type = node['@type'];
       if (!allowed.has(type)) addError(route, `Unsupported JSON-LD type: ${String(type)}.`);
       if (type === 'Organization' && node.sameAs) addError(route, 'Organization sameAs requires verified public profiles and must be omitted when unverified.');
+      if (type === 'ItemPage') {
+        if (!visible(node.name) || node.url !== SITE + route || !node.image?.url) addError(route, 'ItemPage must identify the visible model, canonical URL and image.');
+        if (node.mainEntity?.['@type'] === 'Product') validate(node.mainEntity, type);
+      }
       if (type === 'Product') {
         if (!node.name || !text.includes(String(node.name))) addError(route, 'Product schema name is absent from visible content.');
         if (node.aggregateRating) addError(route, 'Product aggregateRating is unsupported by the source model.');
-        for (const offer of Array.isArray(node.offers) ? node.offers : [node.offers]) validate(offer);
+        const offers = Array.isArray(node.offers) ? node.offers : node.offers ? [node.offers] : [];
+        if (!offers.length && node.review?.['@type'] !== 'Review') addError(route, 'Bare Product lacks a supported offer or nested editorial review.');
+        if (route.startsWith('/product/') && node.review) addError(route, 'Editorial notes belong on the review page.');
+        for (const offer of offers) {
+          if (offer?.['@type'] !== 'Offer') addError(route, 'Product offer requires a typed Offer.');
+          else validate(offer, type);
+        }
+        if (node.review) validate(node.review, type);
       }
       if (type === 'Offer') {
         for (const field of ['price', 'priceCurrency', 'url']) if (node[field] === undefined) addError(route, `Offer schema lacks ${field}.`);
-        if (node.price !== undefined && !text.includes(String(node.price))) addError(route, 'Offer price is absent from visible content.');
+        if (!(Number(node.price) > 0) || !Number.isFinite(Number(node.price)) || node.priceCurrency !== 'USD' ||
+          !/^https:\/\//.test(node.url ?? '') || !text.includes(String(node.price))) addError(route, 'Offer must show a positive USD price and link to an HTTPS destination.');
       }
       if (type === 'Review') {
         if (node.reviewRating && !text.includes(String(node.reviewRating.ratingValue))) addError(route, 'Review rating is absent from visible content.');
-        validate(node.itemReviewed);
+        if (parent !== 'Product' || node.itemReviewed) addError(route, 'Review must be nested once under the reviewed Product.');
+        if (!visible(node.name) || !visible(node.author?.name) || !['Person','Organization'].includes(node.author?.['@type'])) addError(route, 'Review requires a visible title and author.');
+        const notes = [];
+        for (const list of [node.positiveNotes, node.negativeNotes]) {
+          if (list?.['@type'] !== 'ItemList' || !Array.isArray(list.itemListElement) || !list.itemListElement.length) {
+            addError(route, 'Review requires positive and negative editorial notes.');
+            continue;
+          }
+          for (const [i, item] of list.itemListElement.entries()) {
+            if (item?.['@type'] !== 'ListItem' || item.position !== i + 1 || !visible(item.name)) addError(route, 'Review note must be ordered and visible.');
+            else notes.push(item.name);
+          }
+        }
+        if (new Set(notes).size < 2 || node.reviewBody !== notes.join(' ')) addError(route, 'Review body must match distinct visible buying notes.');
       }
       if (type === 'BreadcrumbList') for (const item of node.itemListElement || []) if (!item.name || !text.includes(String(item.name))) addError(route, 'Breadcrumb schema item is absent from visible content.');
       if (type === 'ItemList') for (const item of node.itemListElement || []) {
@@ -325,13 +362,24 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
       }
       if (destination.search && !isPermittedUtilityQuery(noindex, target)) addError(route, `Crawl-trap query link is not permitted: ${href}.`);
     }
+    let hasProductOffer = false;
     for (const match of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script\b[^>]*type=(?:"application\/ld\+json"|'application\/ld\+json')[^>]*>([\s\S]*?)<\/script>/gi)) {
-      try { const schema = JSON.parse(match[1]); page.schemas.push(...schemaNodes(schema).map((node) => node?.['@type'] ?? 'unknown')); validateSchema(route, schema, text); } catch (error) { addError(route, `Invalid JSON-LD: ${error.message}`); }
+      try {
+        const schema = JSON.parse(match[1]);
+        for (const node of schemaNodes(schema)) {
+          page.schemas.push(node?.['@type'] ?? 'unknown');
+          if (node?.['@type'] === 'Product') {
+            if (node.offers) hasProductOffer = true;
+            if (node.review?.['@type'] === 'Review') page.schemas.push('Review');
+          }
+        }
+        validateSchema(route, schema, text);
+      } catch (error) { addError(route, `Invalid JSON-LD: ${error.message}`); }
     }
     page.schemas = [...new Set(page.schemas)].sort();
     const hasProducts = [...markup.matchAll(/<article\b[^>]*>/gi)].some((match) => (attributes(match[0]).get('class') || '').split(/\s+/).includes('product-card'));
-    const hasReviewProduct = /\bdata-cta-position=(?:"review_summary"|'review_summary')/i.test(markup);
-    page.requiredSchemas = requiredSchemaTypes(route, { hasProducts, hasReviewProduct });
+    const hasReviewProduct = /\bdata-cta-position=(?:"review_summary"|'review_summary')|\bdata-review-benefit\b/i.test(markup);
+    page.requiredSchemas = requiredSchemaTypes(route, { hasProducts, hasReviewProduct, hasProductOffer });
     for (const required of page.requiredSchemas) if (!page.schemas.includes(required)) addError(route, `Required ${required} schema is missing for this rendered page family.`);
   }
 

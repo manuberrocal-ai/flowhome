@@ -1,5 +1,55 @@
 {
-  "generatedAt": "2026-07-30T17:42:15.576Z",
+  "generatedAt": "2026-12-17T02:42:54.424Z",
   "active": 0,
-  "expiring": []
+  "expiring": [],
+  "archived": 5,
+  "expired": 5,
+  "review": 0,
+  "records": [
+    {
+      "slug": "blink-outdoor-4-deal",
+      "productSlug": "blink-outdoor-4",
+      "linkValid": true,
+      "state": "archived",
+      "window": "expired",
+      "start": "2026-06-28T00:00:00.000Z",
+      "end": "2026-07-15T00:00:00.000Z"
+    },
+    {
+      "slug": "irobot-j7-plus-deal",
+      "productSlug": "irobot-roomba-j7-plus",
+      "linkValid": true,
+      "state": "archived",
+      "window": "expired",
+      "start": "2026-06-28T00:00:00.000Z",
+      "end": "2026-07-15T00:00:00.000Z"
+    },
+    {
+      "slug": "philips-hue-starter-kit-deal",
+      "productSlug": "philips-hue-white-color-starter-kit",
+      "linkValid": true,
+      "state": "archived",
+      "window": "expired",
+      "start": "2026-06-28T00:00:00.000Z",
+      "end": "2026-07-15T00:00:00.000Z"
+    },
+    {
+      "slug": "roborock-q5-plus-deal",
+      "productSlug": "roborock-q5-plus",
+      "linkValid": true,
+      "state": "archived",
+      "window": "expired",
+      "start": "2026-06-28T00:00:00.000Z",
+      "end": "2026-07-15T00:00:00.000Z"
+    },
+    {
+      "slug": "tp-link-kasa-mini-deal",
+      "productSlug": "tp-link-kasa-smart-plug-mini",
+      "linkValid": true,
+      "state": "archived",
+      "window": "expired",
+      "start": "2026-06-28T00:00:00.000Z",
+      "end": "2026-07-15T00:00:00.000Z"
+    }
+  ]
 }

@@ -25,8 +25,7 @@ test('all optimized illustrations preserve decoded pixels and reduce bytes', asy
 });
 
 test('model-specific WebP artwork preserves its original generated pixels', async () => {
-  const home = await readFile(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
-  const descriptor = Number(home.match(/\$\{product\.image\} (\d+)w/)[1]);
+  const descriptor = 1254; // Original model-art dimensions, independent of page composition.
   for (const model of modelIllustrations) {
     const optimized = new URL('../public' + model.image, import.meta.url);
     const source = new URL(optimized.href.replace(/\.webp$/, '.png'));

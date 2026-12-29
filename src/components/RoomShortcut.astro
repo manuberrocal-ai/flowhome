@@ -1,0 +1,25 @@
+---
+import RoomIcon from './RoomIcon.astro';
+import {roomDestination} from '../lib/room-routes';
+interface Props {slug:string; name:string}
+const {slug,name}=Astro.props;
+const hub=slug==='switchbot-hub-2';
+const blinds=slug==='switchbot-blind-tilt';
+const href=hub?'/#studio-hub':blinds?'/#studio-window-wand':roomDestination(slug);
+const label=hub?'Explore Hub 2 in 3D':blinds?'Check your blinds':slug==='tp-link-kasa-smart-plug-mini'?'Try a plug with your lamp':
+  slug==='irobot-roomba-j7-plus'||slug==='roborock-q5-plus'?'Plan your cleaning route':
+  slug==='google-nest-hub-2nd-gen'?'Plan a Google Home setup':'Check fit in your room';
+---
+{href&&<a class="fit-entry" href={href} aria-label={label+' · '+name}>
+  <RoomIcon name={hub?'cube':blinds?'blinds':'studio'}/><span>{label}</span>
+  <span aria-hidden="true">→</span>
+</a>}
+<style>
+  .fit-entry {display:flex;align-items:center;gap:10px;max-width:27rem;min-height:48px;
+    border-radius:12px;padding:10px 14px;margin-top:12px;background:#e4f7f4;color:#005954;
+    border:1px solid #a2d8d3;font-size:.95rem;line-height:1.32;font-weight:730;text-decoration:none}
+  .fit-entry :global(svg){width:22px;height:22px;flex:none}
+  .fit-entry span:last-child{margin-left:auto;font-size:1.15rem}
+  .fit-entry:focus-visible{outline:3px solid #0b5786;outline-offset:3px}
+  @media(hover:hover) and (pointer:fine){.fit-entry:hover{background:#cdf2ec}}
+</style>

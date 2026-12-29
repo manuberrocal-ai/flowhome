@@ -1,0 +1,158 @@
+[
+  {
+    "id": "living-room",
+    "name": "Living room",
+    "alt": "Illustrative living room with a table lamp, speaker and robot vacuum.",
+    "items": [
+      {
+        "key": "cleaning",
+        "label": "Cleaning",
+        "slug": "roborock-q5-plus",
+        "model": "Roborock Q5+",
+        "x": 68,
+        "y": 79,
+        "tx": 79,
+        "ty": 83,
+        "title": "Room for the dock?",
+        "tip": "Measure the space by an outlet. Check that the robot can cross your thresholds.",
+        "action": "Compare vacuums",
+        "guide": "/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/",
+        "quiz": "cleaning"
+      },
+      {
+        "key": "voice",
+        "label": "Voice",
+        "slug": "echo-dot-5th-gen",
+        "model": "Echo Dot · 5th Gen",
+        "x": 70,
+        "y": 40,
+        "tx": 61,
+        "ty": 44,
+        "title": "Voice or a screen?",
+        "tip": "For timers and music, start with a speaker. A display adds video and visual reminders.",
+        "action": "Compare Echo models",
+        "guide": "/compare/echo-dot-5th-gen-vs-echo-show-8-3rd-gen/",
+        "quiz": "entertainment&ecosystem=alexa"
+      },
+      {
+        "key": "lighting",
+        "label": "Lighting",
+        "slug": "wyze-bulb-color",
+        "model": "Wyze Bulb Color",
+        "x": 40,
+        "y": 24,
+        "tx": 50,
+        "ty": 18,
+        "title": "Keep your lamp",
+        "tip": "Use a plug for on and off. For color or dimming, check the socket and bulb fit.",
+        "action": "Compare lighting",
+        "guide": "/compare/smart-plug-vs-smart-bulb/",
+        "quiz": "comfort&space=lamp"
+      }
+    ]
+  },
+  {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "alt": "Illustrative bedroom with a bedside lamp, horizontal blinds and an air purifier.",
+    "items": [
+      {
+        "key": "blinds",
+        "label": "Blinds",
+        "slug": "switchbot-blind-tilt",
+        "model": "SwitchBot Blind Tilt",
+        "x": 71,
+        "y": 28,
+        "tx": 82,
+        "ty": 23,
+        "title": "Check the tilt wand",
+        "tip": "Look for a twist wand on horizontal blinds. A tilt motor changes the angle of the slats.",
+        "action": "Check blind fit",
+        "guide": "/product/switchbot-blind-tilt/#installation-checks",
+        "quiz": "comfort&space=blinds"
+      },
+      {
+        "key": "bedside",
+        "label": "Bedside",
+        "slug": "philips-hue-white-color-starter-kit",
+        "model": "Philips Hue starter kit",
+        "x": 38,
+        "y": 28,
+        "tx": 49,
+        "ty": 30,
+        "title": "A softer bedside light",
+        "tip": "Check the bulb base and the space under the shade. Compare a single bulb with a starter kit.",
+        "action": "Compare lights",
+        "guide": "/compare/philips-hue-white-color-starter-kit-vs-govee-rgbic-led-strip-lights-vs-wyze-bulb-color/",
+        "quiz": "comfort&space=bedside"
+      },
+      {
+        "key": "air",
+        "label": "Air care",
+        "slug": "levoit-core-300s-air-purifier",
+        "model": "Levoit Core 300S",
+        "x": 64,
+        "y": 73,
+        "tx": 76,
+        "ty": 71,
+        "title": "Leave space for air",
+        "tip": "Check room size, filter cost and clearance around the intake before placing it by the bed.",
+        "action": "Check placement",
+        "guide": "/product/levoit-core-300s-air-purifier/#installation-checks",
+        "quiz": "comfort&space=air"
+      }
+    ]
+  },
+  {
+    "id": "entryway",
+    "name": "Entryway",
+    "alt": "Illustrative front porch with a keypad deadbolt, video doorbell and outdoor camera.",
+    "items": [
+      {
+        "key": "lock",
+        "label": "Door lock",
+        "slug": "yale-assure-lock-2-wifi",
+        "model": "Yale Assure Lock 2 Wi-Fi",
+        "x": 21,
+        "y": 46,
+        "tx": 32,
+        "ty": 49,
+        "title": "Will the lock fit?",
+        "tip": "Measure door thickness and backset. Check that the deadbolt slides freely with the door closed.",
+        "action": "Compare locks",
+        "guide": "/compare/august-wifi-smart-lock-vs-schlage-encode-smart-wifi-deadbolt-vs-yale-assure-lock-2-wifi/",
+        "quiz": "security&space=lock"
+      },
+      {
+        "key": "doorbell",
+        "label": "Doorbell",
+        "slug": "ring-video-doorbell-wired",
+        "model": "Ring Video Doorbell Wired",
+        "x": 73,
+        "y": 57,
+        "tx": 63,
+        "ty": 55,
+        "title": "Check the wiring",
+        "tip": "Identify your transformer and chime. Compare their ratings with the exact wired model.",
+        "action": "Check wiring",
+        "guide": "/product/ring-video-doorbell-wired/#installation-checks",
+        "quiz": "security&space=doorbell"
+      },
+      {
+        "key": "camera",
+        "label": "Camera",
+        "slug": "blink-outdoor-4",
+        "model": "Blink Outdoor 4",
+        "x": 75,
+        "y": 31,
+        "tx": 87,
+        "ty": 14,
+        "title": "Frame the entrance",
+        "tip": "Check Wi-Fi at the mounting spot and decide where you want recordings stored.",
+        "action": "Compare cameras",
+        "guide": "/compare/blink-outdoor-4-vs-arlo-essential-outdoor-camera/",
+        "quiz": "security&space=camera"
+      }
+    ]
+  }
+]

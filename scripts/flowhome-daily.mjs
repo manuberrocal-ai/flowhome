@@ -256,7 +256,7 @@ export async function runDaily({ project = PROJECT, outputRoot = join(project, '
       }
       providerStatus = anomalies.some((item) => ['amazon_request_failed', 'partial_amazon_response', 'invalid_provider_asin', 'unexpected_provider_asin'].includes(item.code)) ? 'partial_failure' : 'collected_for_review';
     }
-    const expired = deals.map((deal) => ({ file: deal.file, productSlug: deal.productSlug, ...getDealStatus({ start: deal.startDate, end: deal.endDate }, now) }))
+    const expired = deals.filter(deal=>deal.archived!==true).map((deal) => ({ file: deal.file, productSlug: deal.productSlug, ...getDealStatus({ start: deal.startDate, end: deal.endDate }, now) }))
       .filter((deal) => deal.status !== 'active').map(({ msToNext: _unused, ...deal }) => deal);
     let checks;
     try { checks = await checkRunner({ project, reportDir, profile, browserProfile, env }); }

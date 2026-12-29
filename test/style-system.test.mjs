@@ -4,14 +4,11 @@ import test from 'node:test';
 
 const cssPath = new URL('../src/styles/global.css', import.meta.url);
 const homePath = new URL('../src/pages/index.astro', import.meta.url);
-const heroCarouselPath = new URL('../src/lib/hero-carousel.js', import.meta.url);
 const headerPath = new URL('../src/components/Header.astro', import.meta.url);
 const accountPath = new URL('../src/pages/account.astro', import.meta.url);
 const cartClientPath = new URL('../src/lib/cart-client.js', import.meta.url);
 const baseLayoutPath = new URL('../src/layouts/BaseLayout.astro', import.meta.url);
 const footerPath = new URL('../src/components/Footer.astro', import.meta.url);
-const newsletterPath = new URL('../src/components/Newsletter.astro', import.meta.url);
-const dealCardPath = new URL('../src/components/DealCard.astro', import.meta.url);
 const responsiveLogoPath = new URL('../public/images/flowhome-logo-430.png', import.meta.url);
 const seoPath = new URL('../src/lib/seo.ts', import.meta.url);
 const packagePath = new URL('../package.json', import.meta.url);
@@ -61,30 +58,13 @@ test('brand restoration preloads swapped Latin-only self-hosted fonts and preser
   assert.match(seo, /logo:\s*'https:\/\/flowhome\.dev\/images\/flowhome-logo\.png'/);
 });
 
-test('brand aurora and finite sheen are applied to the restored surfaces and primary CTAs', async () => {
-  const [css, home, account, footer, newsletter, dealCard] = await Promise.all([
-    stylesheet(), source(homePath), source(accountPath), source(footerPath), source(newsletterPath), source(dealCardPath),
-  ]);
-  assert.match(css, /\.brand-aurora-surface \{[\s\S]*radial-gradient[\s\S]*linear-gradient/);
-  assert.match(css, /\.brand-aurora-surface--account::before/);
-  assert.match(css, /\.brand-sheen, \.premium-action/);
-  assert.match(css, /\.brand-sheen:hover::after[\s\S]*\.brand-sheen:focus-within::after/);
-  assert.doesNotMatch(css, /\.brand-aurora-surface > \* \{ position: relative; z-index: 1; \}/);
-  assert.match(home, /hero-surface brand-aurora-surface/);
-  assert.match(home, /class="absolute inset-0 -z-10/);
-  assert.match(home, /class="absolute right-0 top-0 -z-10/);
-  assert.match(home, /class="relative z-10 grid min-w-0/);
-  assert.match(home, /home-surface brand-aurora-surface[\s\S]*Deal radar/);
-  assert.match(home, /home-surface brand-aurora-surface[\s\S]*Shortlist confidence/);
-  assert.match(home, /data-fh-home-primary-cta class="brand-sheen/);
-  assert.match(home, /data-hero-amazon[\s\S]*class="brand-sheen/);
-  assert.match(home, /href="\/cart\/" class="brand-sheen/);
-  assert.match(account, /account-hero brand-aurora-surface brand-aurora-surface--account/);
-  assert.match(account, /class="brand-sheen[\s\S]*Continue with email/);
-  assert.match(footer, /footer-surface brand-aurora-surface/);
-  assert.match(newsletter, /brand-aurora-surface/);
-  assert.match(newsletter, /brand-sheen premium-action/);
-  assert.match(dealCard, /class="brand-sheen premium-action/);
+test('editorial surfaces replace saturated hero treatments while retaining shared controls', async () => {
+  const [home, layout, editorial] = await Promise.all([source(homePath), source(baseLayoutPath), source(new URL('../src/styles/editorial.css', import.meta.url))]);
+  assert.ok(layout.indexOf("styles/editorial.css") > layout.indexOf("styles/global.css"));
+  assert.match(home, /v4-room-explorer/);
+  assert.doesNotMatch(home, /brand-aurora|bg-gradient/);
+  assert.match(editorial, /\.brand-aurora-surface[^}]*background-image: none/);
+  assert.match(editorial, /\.premium-action/);
 });
 
 test('responsive header logo derivative is an exact 430x100 PNG', async () => {
@@ -132,15 +112,10 @@ test('cart dock reserves content space only while the dock is visible', async ()
   assert.doesNotMatch(css, /body\[data-flow-cart-dock-visible="true"\] main/);
 });
 
-test('hero carousel and mobile menu retain 44px interaction targets', async () => {
-  const [home, header, heroCarousel] = await Promise.all([source(homePath), source(headerPath), source(heroCarouselPath)]);
-  assert.match(home, /hero-dot group grid h-11 w-11[\s\S]*?<span class:list=\{\["block h-2\.5 rounded-full transition-all group-focus-visible:opacity-80"/);
-  assert.match(home, /hero-prev grid h-11 w-11/);
-  assert.match(home, /hero-next grid h-11 w-11/);
-  assert.match(home, /hero-details-link inline-flex h-11/);
-  assert.match(home, /aria-pressed=\{index === 0 \? 'true' : 'false'\}/);
-  assert.match(heroCarousel, /setAttribute\('aria-pressed', String\(selected\)\)/);
-  assert.doesNotMatch(home, /data-hero-slide=\{index\}/);
+test('need links and mobile menu retain large interaction targets', async () => {
+  const [header, css] = await Promise.all([source(headerPath), source(new URL('../src/styles/editorial.css', import.meta.url))]);
+  assert.match(css, /\.need-links a[^}]*min-height: 70px/);
+  assert.match(css, /\.editorial-button[^}]*min-height: 48px/);
   assert.match(header, /mobile-menu-btn grid h-11 w-11/);
 });
 

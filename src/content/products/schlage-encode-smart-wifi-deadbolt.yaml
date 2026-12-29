@@ -2,14 +2,11 @@ slug: schlage-encode-smart-wifi-deadbolt
 asin: B07HXMLCBT
 name: "Schlage Encode Smart WiFi Deadbolt"
 brand: "Schlage"
-price: 249.99
-originalPrice: 299.99
-discountPct: 17
 category: smart-lock
-affiliateUrl: "https://www.amazon.com/dp/B07HXMLCBT?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B07HXMLCBT?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lock.png"
-ownerRating: 4.5
-ownerRatingCount: 16000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

@@ -1,0 +1,114 @@
+---
+import RoomIcon from './RoomIcon.astro';
+const marks = [
+  {icon:'lighting',x:14,y:35},
+  {icon:'voice',x:58,y:22},
+  {icon:'cleaning',x:88,y:57},
+];
+---
+<figure class="connected-room" aria-hidden="true">
+  <svg viewBox="0 0 480 332" width="480" height="332" fill="none">
+    <defs>
+      <linearGradient id="planLeft" x2=".6" y2=".8"><stop stop-color="#599ec4"/><stop offset="1" stop-color="#30618a"/></linearGradient>
+      <linearGradient id="planRight" x1="1" y1="0" x2=".2" y2=".9"><stop stop-color="#164e78"/><stop offset="1" stop-color="#143552"/></linearGradient>
+      <linearGradient id="planRug" x2=".5" y2="1"><stop stop-color="#71ded0"/><stop offset="1" stop-color="#247b93"/></linearGradient>
+      <radialGradient id="planLamp"><stop stop-color="#fff2b7" stop-opacity=".8"/><stop offset="1" stop-color="#f9e19d" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g class="plan-floor">
+      <path d="m32 215 202-103 211 97-206 112z" fill="#041324" opacity=".4"/>
+      <path d="m42 197 197 101 193-101v13L239 312 42 210z" fill="#164566" stroke="#81c4d7"/>
+      <path d="m42 197 194-94 196 94-193 101z" fill="#81c1d5" stroke="#b6efff" stroke-width="2"/>
+      <path d="m68 204 177-90m-143 108 177-90m-142 108 178-91m-142 109 177-92M210 277l177-93" stroke="#468ead" stroke-width="1.5" opacity=".62"/>
+    </g>
+    <g class="plan-walls" stroke="#b2effc" stroke-width="1.3" stroke-linejoin="round">
+      <path d="M42 197V105L236 10v98z" fill="url(#planLeft)"/>
+      <path d="m236 10 196 95v92l-196-89z" fill="url(#planRight)"/>
+      <path d="m66 114 81-39v49l-81 39z" fill="#a2d9ed"/>
+      <path d="m69 116 75-36v41l-75 37z" fill="#28709a"/>
+      <path d="m106 98 0 42m-37-6 75-36M293 57l52 25v43l-52-24z" />
+      <path d="m301 95 13-12 6 13 7-5 11 23z" stroke="none" fill="#98dbc8"/>
+      <path d="m159 83 47-23m-47 31 47-23" stroke="#88d8ee"/>
+    </g>
+    <g class="plan-furniture" stroke-linejoin="round">
+      <path d="m102 207 135-66 148 68-144 74z" fill="#031f36" opacity=".35"/>
+      <path d="m111 198 122-60 134 66-125 63z" fill="url(#planRug)" stroke="#b5fff3" stroke-width="2"/>
+      <path d="m131 199 101-51 115 56-105 53z" stroke="#acfff3" opacity=".75"/>
+      <g stroke="#d6f2ff" stroke-width="1.25">
+        <path d="M142 163v-39q0-6 7-9l79-39q11-5 19 0l8 5v51l-100 49z" fill="#bce2f4"/>
+        <path d="m156 127 99-46v48l-99 49z" fill="#9bc9e3"/>
+        <path d="m144 164 102-50 46 22-104 51z" fill="#ecf7ff"/>
+        <path d="m188 187 104-51v27l-104 52z" fill="#6199be"/>
+        <path d="m140 158 48 29v28l-48-26z" fill="#3f7fa7"/>
+        <path d="m153 137 43 21v27l-12 6-45-23v-25z" fill="#8fc6dd"/>
+        <path d="m139 143 44 23 13-8m-13 8v25m18-49 47 23" />
+        <path d="m243 93 47 23v22l-11 6-48-23v-21z" fill="#acd6e8"/>
+        <path d="m231 100 48 22 11-6m-11 6v22"/>
+      </g>
+      <path d="m178 134 22-9 11 20-22 11z" fill="#238d91" stroke="#6bede1"/>
+      <path d="m205 120 19-10 10 20-19 9z" fill="#ffe3a2"/>
+      <ellipse cx="115" cy="190" rx="14" ry="6" fill="#16476e"/>
+      <path d="M115 186v-61" stroke="#def6ff" stroke-width="4"/>
+      <circle class="plan-glow" cx="115" cy="122" r="48" fill="url(#planLamp)"/>
+      <path class="plan-glow" fill="#fff0ae" fill-opacity=".35" d="M96 130h38l22 59q-41 16-82 0z"/>
+      <path d="M96 130q19 9 38 0l-8-23h-22z" fill="#ffe6b2" stroke="#fffce6"/>
+      <ellipse cx="115" cy="107" rx="11" ry="4" fill="#fffae4"/>
+      <path d="m284 145 31-16 82 39-33 18z" fill="#e6f5ff"/>
+      <path d="m284 145 80 41v25l-80-41z" fill="#3879a0"/>
+      <path d="m364 186 33-18v26l-33 17z" fill="#1a557b"/>
+      <path d="m324 165 0 24" stroke="#a8ccde"/>
+      <circle cx="314" cy="140" r="12" fill="#082739" />
+      <path class="plan-sound" d="M301 127q13-12 26 0m-32-6q19-18 38 0" stroke="#91ffeb" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M304 146q10 6 20 0" stroke="#70fff3" stroke-width="3"/>
+      <path class="plan-route" d="m328 224-80 43q-11 6-22 0l-42-21" stroke="#e5fff9" stroke-dasharray="5 4" stroke-width="2.5"/>
+      <ellipse cx="328" cy="224" rx="24" ry="11" fill="#0c334e"/>
+      <ellipse cx="328" cy="218" rx="24" ry="11" fill="#194764" stroke="#e8faff" stroke-width="1.6"/>
+      <ellipse cx="326" cy="216" rx="6" ry="3" fill="#65eed6"/>
+      <path d="M260 201v22m-28-14v26m58-26v26" stroke="#174769" stroke-width="5"/>
+      <ellipse cx="261" cy="205" rx="37" ry="17" fill="#d2f2fb" stroke="white" stroke-width="2"/>
+      <ellipse cx="264" cy="205" rx="9" ry="4" fill="#397a95"/>
+    </g>
+    <g class="plan-rails" stroke="#a1f5e8" stroke-width="2" stroke-dasharray="5 5">
+      <path d="M67 116h25m224 11V93l-38-20m70 140 39-24h35" />
+    </g>
+  </svg>
+  {marks.map(mark => <span style={{left:mark.x+'%',top:mark.y+'%'}}><RoomIcon name={mark.icon}/></span>)}
+</figure>
+<style>
+  .connected-room { position:relative; width:44%; margin:0; flex:none; isolation:isolate; }
+  .connected-room > svg { width:100%; height:auto; display:block; overflow:visible; }
+  .connected-room span {
+    position:absolute; display:grid; place-items:center; border-radius:50%; width:10%; aspect-ratio:1;
+    margin:-5%; color:#082943; background:#92eadd; box-shadow:0 0 0 5px #6df6e42b,0 6px 14px #03162970;
+  }
+  .connected-room span :global(svg) { width:53%; height:53%; }
+  @media(max-width:767px) { .connected-room { width:min(100%,345px); margin:10px auto 0; } }
+  @keyframes plan-rise { from { transform:translateY(var(--approach)); opacity:.36; } to {transform:translateY(0);opacity:1;} }
+  @keyframes plan-pin { from { transform:translateY(-18px) scale(.95); opacity:0; } to {transform:translateY(0) scale(1);opacity:1;} }
+  @keyframes activate-device { from { opacity:0; transform:scale(.85); } to { opacity:1; transform:scale(1); } }
+  @supports(animation-timeline:view()) {
+    @media(prefers-reduced-motion:no-preference) {
+      .connected-room { view-timeline-name:--home; }
+      .plan-floor { --approach:18px; }
+      .plan-walls { --approach:-49px; }
+      .plan-furniture { --approach:52px; }
+      .plan-rails { --approach:-20px; }
+      .connected-room g[class], .connected-room span {
+        animation-duration:auto; animation-timing-function:linear; animation-fill-mode:both;
+      }
+      .connected-room g[class] { animation-name:plan-rise; }
+      .connected-room span { animation-name:plan-pin; }
+      .connected-room g[class], .connected-room span { animation-timeline:--home; animation-range:entry 0% cover 32%; }
+      .connected-room span { animation-range:cover 17% cover 35%; }
+      .connected-room span:nth-of-type(2) { animation-range:cover 20% cover 38%; }
+      .connected-room span:nth-of-type(3) { animation-range:cover 23% cover 41%; }
+      .plan-glow,.plan-sound,.plan-route {
+        transform-box:fill-box; transform-origin:center top;
+        animation-name:activate-device; animation-timeline:--home;
+        animation-duration:auto; animation-fill-mode:both; animation-timing-function:linear;
+      }
+      .plan-glow { animation-range:cover 25% cover 34%; }
+      .plan-sound { transform-origin:center bottom; animation-range:cover 30% cover 39%; }
+      .plan-route { transform-origin:right top; animation-range:cover 34% cover 43%; }
+    }
+  }
+</style>

@@ -2,14 +2,11 @@ slug: aqara-motion-sensor-p1
 asin: B09QKVMMTB
 name: "Aqara Motion Sensor P1"
 brand: "Aqara"
-price: 24.99
-originalPrice: 24.99
-discountPct: 0
 category: motion-sensor
-affiliateUrl: "https://www.amazon.com/dp/B09QKVMMTB?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B09QKVMMTB?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/motion-sensor.png"
-ownerRating: 4.4
-ownerRatingCount: 4200
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

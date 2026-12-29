@@ -1,15 +1,12 @@
 slug: meross-smart-garage-door-opener
 asin: B084Z5QZR2
-name: "Meross Smart Garage Door Opener"
+name: "Meross MSG100 Garage Door Opener"
 brand: "Meross"
-price: 49.99
-originalPrice: 59.99
-discountPct: 17
 category: garage-door-opener
-affiliateUrl: "https://www.amazon.com/dp/B084Z5QZR2?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B084Z5QZR2?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/garage-door-opener.png"
-ownerRating: 4.4
-ownerRatingCount: 9200
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

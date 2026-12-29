@@ -3,6 +3,9 @@ title: "Aqara Hub M2 Review: Zigbee Devices and Matter Bridging"
 description: "Document-based Aqara Hub M2 review: Matter bridging for supported Zigbee accessories, power requirements, and firmware limits."
 pubDate: 2026-07-15
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Bring supported Aqara Zigbee devices into a Matter setup over Wi-Fi."
+  tradeoff: "The M2 bridges selected accessories. They still use Zigbee and won’t join a Thread network."
 productSlug: aqara-hub-m2
 category: smart-hub
 tags: ["smart home", "review", "smart-hub", "Zigbee", "Aqara"]
@@ -48,7 +51,7 @@ The tradeoff is conditional support. A product-family badge does not establish e
 
 Compare roles before comparing prices. [SwitchBot Hub 2](/review/switchbot-hub-2-review/) documents a bridge for supported SwitchBot and infrared devices. [Aeotec SmartThings Hub](/review/aeotec-smartthings-hub-review/) documents a SmartThings controller. These are different selection paths, not a verified cheapest-to-most-expensive ranking.
 
-Use [the three-way comparison](/compare/aqara-hub-m2-vs-switchbot-hub-2-vs-aeotec-smartthings-hub) and [smart-hub buying guide](/best/best-smart-hubs-for-matter-zigbee) for navigation, but do not rely on an unqualified catalog boolean when it conflicts with the source notes here. List the actual accessories and desired actions first.
+Use [the three-way comparison](/compare/aqara-hub-m2-vs-switchbot-hub-2-vs-aeotec-smartthings-hub/) and [smart-hub buying guide](/best/best-smart-hubs-for-matter-zigbee/) for navigation, but do not rely on an unqualified catalog boolean when it conflicts with the source notes here. List the actual accessories and desired actions first.
 
 ## FAQ
 

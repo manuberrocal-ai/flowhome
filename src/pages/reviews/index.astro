@@ -8,19 +8,28 @@ import { getProductThumbnailSet } from '../../lib/product-thumbnails.js';
 const reviews = (await getCollection('reviews')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const products = await getCollection('products');
 const guides = await getCollection('best-of');
+const categories = [...new Set(reviews.map(r=>r.data.category))].sort();
 ---
 <BaseLayout title="Smart Home Reviews | FlowHome" description="Read practical FlowHome smart home reviews with setup notes, compatibility context, pros and cons, comparisons, and deal timing." canonicalURL="https://flowhome.dev/reviews/">
   <section class="premium-page-hero">
     <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Reviews</p>
     <h1 class="mt-2 text-4xl font-black text-slate-950 md:text-5xl">Smart home reviews</h1>
-    <p class="mt-4 max-w-3xl text-lg leading-8 text-slate-600">Practical reviews focused on setup, compatibility, daily usefulness, alternatives, and buying timing — built for people who want fewer returns and smarter purchases.</p>
+    <p class="mt-4 max-w-3xl text-lg leading-8 text-slate-600">Check setup requirements, missing accessories and reasons to skip a device. These reviews use published documentation.</p>
     <div class="mt-6 flex flex-wrap gap-3 text-sm font-bold">
       <span class="rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-blue-700">{reviews.length} editorial reviews</span>
       <span class="rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-emerald-700">Compatibility-first</span>
       <span class="rounded-full border border-amber-100 bg-amber-50 px-4 py-2 text-amber-700">Affiliate disclosure included</span>
     </div>
   </section>
-  <section class="mt-8 grid gap-6 md:grid-cols-2">
+  <div class="review-filter mt-6" hidden>
+    <label for="review-category" class="font-bold">Find a device</label>
+    <select id="review-category" class="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 text-base">
+      <option value="">All categories</option>
+      {categories.map(category=><option value={category}>{getCategoryLabel(category)} ({reviews.filter(r=>r.data.category===category).length})</option>)}
+    </select>
+    <span role="status"></span>
+  </div>
+  <section class="mt-6 grid gap-6 md:grid-cols-2">
     {reviews.map((review) => {
       const product = products.find((item) => item.data.slug === review.data.productSlug);
       const productData = product?.data;
@@ -28,7 +37,7 @@ const guides = await getCollection('best-of');
       const imageSource = productData ? getProductImage(productData) : undefined;
       const imageAlt = productData ? getProductImageAlt(productData) : review.data.title;
       const fallbackImage = productData ? getProductFallbackImage(productData) : '/images/product-placeholder.svg';
-      return <article class="premium-card group flex h-full flex-col overflow-hidden p-5 transition duration-200 hover:-translate-y-1 hover:shadow-xl">
+      return <article data-review-category={review.data.category} class="premium-card group flex h-full flex-col overflow-hidden p-5 motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-1 hover:shadow-xl">
         {productData && <div class="flex gap-4" data-image-fallback-scope>
           <div class="grid h-24 w-24 shrink-0 place-items-center rounded-2xl bg-slate-50 p-2">
             <img src={imageSource} srcset={getProductThumbnailSet(productData)} sizes="80px" alt={imageAlt} class="h-full w-full object-contain" loading="lazy" decoding="async" fetchpriority="low" width="320" height="320" data-fallback-src={fallbackImage} />
@@ -44,14 +53,15 @@ const guides = await getCollection('best-of');
           <h2 class="mt-1 font-heading text-xl font-black leading-tight text-slate-950"><a href={'/review/' + review.id + '/'} class="hover:text-blue-700">{review.data.title}</a></h2>
         </>}
         <p class="mt-4 flex-1 leading-7 text-slate-600">{review.data.description}</p>
-        {productData && <div class="mt-5 grid grid-cols-3 gap-2 text-center text-xs font-bold text-slate-600">
-           <span class="rounded-2xl bg-orange-50 px-3 py-2 text-orange-700">{commerce.displayPrice === undefined ? 'Check price on Amazon' : `${commerce.priceLabel}: $${commerce.displayPrice}`}</span>
-           <span class="rounded-2xl bg-blue-50 px-3 py-2 text-blue-700">{commerce.displayRating === undefined ? 'Check ratings on Amazon' : `Amazon customer rating ${commerce.displayRating}/5`}</span>
+        {productData && <div class="mt-4 flex flex-wrap gap-3 text-xs font-bold text-slate-600">
+          {commerce.displayPrice !== undefined && <span>{commerce.priceLabel}: ${commerce.displayPrice}</span>}
+          {commerce.displayRating !== undefined && <span>Amazon customer rating {commerce.displayRating}/5</span>}
           <span class="rounded-2xl bg-slate-50 px-3 py-2">{productData.brand}</span>
         </div>}
            <a href={'/review/' + review.id + '/'} class="premium-secondary-action mt-5 inline-flex min-h-11 items-center justify-center rounded-2xl px-4 py-2 text-sm font-black transition hover:-translate-y-0.5">Read review →</a>
-         {productData && <div class="mt-3 flex flex-wrap gap-2 text-xs font-bold">
-           <a href={`/product/${productData.slug}/`} class="text-blue-700 hover:underline">Product profile</a>
+         {productData && <div class="review-links mt-3 flex flex-wrap gap-x-4 text-sm font-bold">
+           <a href={`/product/${productData.slug}/`} class="text-blue-700 hover:underline">Check fit &amp; price</a>
+           {productData.catalogActive && <a href={'/compare/#pick-'+productData.slug} data-fh-track="compare_open" data-cta-position="review_index" class="text-blue-700 hover:underline">Compare</a>}
            <a href={`/category/${productData.category}/`} class="text-blue-700 hover:underline">Category</a>
            {guides.filter((guide) => guide.data.category === productData.category && guide.data.productSlugs.includes(productData.slug)).slice(0, 2).map((guide) => <a href={`/best/${guide.data.slug}/`} class="text-blue-700 hover:underline">Buying guide</a>)}
          </div>}
@@ -59,3 +69,25 @@ const guides = await getCollection('best-of');
     })}
   </section>
 </BaseLayout>
+<style>
+  .review-filter:not([hidden]){display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+  [data-review-category][hidden]{display:none!important}
+  .review-links a{min-height:44px;display:inline-flex;align-items:center}
+</style>
+<script>
+  const panel=document.querySelector<HTMLElement>('.review-filter')!;
+  const category=panel.querySelector('select')!;
+  const items=document.querySelectorAll<HTMLElement>('[data-review-category]');
+  function showReviews(){
+    let count=0;
+    for(const item of items){
+      item.hidden=!!category.value && category.value!==item.dataset.reviewCategory;
+      if(!item.hidden)count++;
+    }
+    panel.querySelector('[role=status]')!.textContent=count+(count===1?' review':' reviews');
+  }
+  panel.hidden=false;
+  category.addEventListener('change',showReviews);
+  window.addEventListener('pageshow',showReviews);
+  showReviews();
+</script>

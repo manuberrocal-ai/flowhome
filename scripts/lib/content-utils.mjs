@@ -22,13 +22,23 @@ export function parseFlatYaml(text) {
     const [, key, value] = match;
     if (value === '') { out[key] = []; currentArray = key; continue; }
     if (value === 'true' || value === 'false') out[key] = value === 'true';
+    else if (value === 'null' || value === '~') out[key] = null;
     else if (!Number.isNaN(Number(value)) && value.trim() !== '') out[key] = Number(value);
     else out[key] = value.replace(/^['"]|['"]$/g, '');
   }
   return out;
 }
-export function readProducts() { return listFiles('src/content/products', '.yaml').map((file) => ({ file, ...parseFlatYaml(readText(file)) })); }
-export function readDeals() { return listFiles('src/content/deals', '.yaml').map((file) => ({ file, ...parseFlatYaml(readText(file)) })); }
+function readCatalogFiles(project, section) {
+  const dir = path.join('src', 'content', section);
+  const base = path.join(project,dir);
+  if (!fs.existsSync(base)) return [];
+  return fs.readdirSync(base, {recursive:true, withFileTypes:true})
+    .filter(entry=>entry.isFile() && /\.ya?ml$/.test(entry.name))
+    .map(entry=>path.relative(project,path.join(entry.parentPath,entry.name))).sort()
+    .map(file=>({ ...parseFlatYaml(fs.readFileSync(path.join(project,file),'utf8')), file }));
+}
+export function readProducts(project = root) { return readCatalogFiles(project,'products'); }
+export function readDeals(project = root) { return readCatalogFiles(project,'deals'); }
 export function frontmatterMarkdown(text) {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   return match ? { data: parseFlatYaml(match[1]), body: match[2] } : { data: {}, body: text };

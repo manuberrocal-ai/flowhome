@@ -1,6 +1,10 @@
 ﻿---
+import {packageNote} from '../lib/buying-fit';
+import {garage,isGarageKit} from '../lib/garage-fit';
+import {lampFit,wyzeGuide} from '../lib/lamp-fit';
+import {c120Model} from '../lib/c120';
 import BaseLayout from './BaseLayout.astro';
-import { generateProductSchema, generateBreadcrumbSchema } from '../lib/seo';
+import { generateProductSchema, generateBreadcrumbSchema, profileSchema } from '../lib/seo';
 import { serializeJsonLd } from '../lib/json-ld.js';
 import { getProductImage, getProductImageAlt, getProductImageKind, getProductImageSourceLabel, getProductFallbackImage } from '../lib/product-art';
 import { getProductThumbnailSet } from '../lib/product-thumbnails.js';
@@ -13,6 +17,9 @@ interface Props {
 }
 
 const { product, compactPurchasePanel = false } = Astro.props;
+const forGarage=isGarageKit(product);
+const forWyze=lampFit(product)==='bulb';
+const cameraPage=c120Model(product);
 const productImage = getProductImage(product);
 const fallbackImage = getProductFallbackImage(product);
 const productImageAlt = getProductImageAlt(product);
@@ -31,7 +38,7 @@ const stars = Array.from({ length: 5 }, (_, index) => {
   const state: StarState = starNumber <= fullStars ? 'full' : (starNumber === fullStars + 1 && hasHalfStar ? 'half' : (starNumber <= roundedStars ? 'full' : 'empty'));
   return { index, state };
 });
-const productSchema = generateProductSchema({ ...product, image: productImage });
+const productSchema = profileSchema(generateProductSchema({ ...product, image: productImage }));
 const breadcrumbs = [
   { name: 'Home', url: 'https://flowhome.dev/' },
   { name: 'Products', url: 'https://flowhome.dev/products/' },
@@ -41,8 +48,8 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
 ---
 
 <BaseLayout
-  title={`${product.name} - Specs & Setup | FlowHome`}
-  description={`${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`}
+  title={cameraPage?.title ?? (forWyze ? wyzeGuide.title : forGarage ? garage.title : `${product.name} - Specs & Setup | FlowHome`)}
+  description={cameraPage?.description ?? (forWyze ? wyzeGuide.description : forGarage ? garage.description : `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`)}
   image={productImage}
   type="product"
   hasPageAffiliateDisclosure={true}
@@ -66,7 +73,16 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
       <slot />
     </div>
     <aside class="space-y-6">
-      <div class="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      {forGarage && <section class="sticky top-24 rounded-2xl border border-teal-200 bg-teal-50 p-6 text-slate-900" data-motor-help>
+        <h2 class="text-xl font-bold">Before you contact Meross</h2>
+        <ul class="my-4 list-disc space-y-2 pl-5 text-sm leading-6">
+          <li>Note the motor brand and full model number.</li>
+          <li>Confirm the country where the opener was sold.</li>
+          <li>Ask whether the US kit needs an accessory and how to get it.</li>
+        </ul>
+        <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="#garage-check">Review my motor result ↑</a>
+      </section>}
+      <div data-garage-sidebar={forGarage||undefined} class="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {!compactPurchasePanel && <div class="bg-gradient-to-br from-white via-orange-50 to-blue-50 p-5" data-image-fallback-scope>
           <div class="flex h-64 items-center justify-center rounded-2xl bg-white/75 p-4 shadow-inner shadow-slate-100">
             <img
@@ -103,6 +119,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
             </div>
             <p class="mt-2 text-sm text-slate-600">{commerce.isRatingFresh ? `Amazon customer rating from ${commerce.displayRatingCount?.toLocaleString()} ratings, checked ${commerce.ratingLastCheckedLabel}.` : 'Confirm current price, availability and customer feedback on Amazon.'} {commerce.hasOffer ? `Price checked ${commerce.priceLastCheckedLabel}.` : ''}</p>
           </div>
+          <p class="pack-note" data-package>{packageNote(product)}</p>
           <a
             href={product.affiliateUrl}
             target="_blank"
@@ -124,3 +141,12 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
     </aside>
   </div>
 </BaseLayout>
+<style>
+  @media (max-width: 620px) {
+    :global(main:has(> nav.breadcrumbs)) {padding-top:0}
+    .breadcrumbs {margin-bottom:.25rem}
+    .breadcrumbs a {display:inline-flex;align-items:center;min-height:44px}
+    /* The full model name is already the page heading. */
+    .breadcrumbs li:nth-last-child(-n+2) {display:none}
+  }
+</style>

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { buildComparisonInsights, getComparisonFeatureLabel } from '../src/lib/comparison-insights.ts';
 
 const NOW = new Date('2026-09-04T12:00:00Z');
-const observation = { asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20', priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-04T11:00:00Z', ratingSource: 'amazon-creators-api', ratingLastChecked: '2026-09-04T11:00:00Z' };
+const observation = { asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20', priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-04T11:00:00Z', ratingSource: 'amazon-creators-api', ratingLastChecked: '2026-09-04T11:00:00Z' };
 
 const products = [
   { ...observation, slug: 'alpha', name: 'Alpha', category: 'smart-hub', price: 80, matter: true, alexaCompatible: true, ownerRating: 4.5, ownerRatingCount: 100 },

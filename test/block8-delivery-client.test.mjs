@@ -55,7 +55,7 @@ test('transport is same-origin, bounded, no-store and credential-free', async ()
 });
 
 test('real server contract and client interoperate with synthetic trusted evidence', async () => {
-  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhome-20` });
+  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhomedev-20` });
   const evidence = evidenceFixture(offer); evidence.knownVariants[0].marketplaceId = asin;
   let enabled = true;
   const client = createCommerceClient(config({ fetch: (url, options) => serveCommerceRequest(new Request(url, options), { enabled, clock: () => new Date(NOW), readAuthorizedSnapshot: async () => ({ offer, evidence, authorizationExpiresAt: '2026-07-30T12:10:00Z' }) }) }));

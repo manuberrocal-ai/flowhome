@@ -1,8 +1,11 @@
 ---
-title: "Aeotec SmartThings Hub Review: Controller Role and Compatibility Checks"
+title: "Aeotec GP-AEOHUBV3US Review for SmartThings"
 description: "Document-based Aeotec GP-AEOHUBV3US review: SmartThings controller role, US regional hardware, and setup checks—not Smart Home Hub 2."
 pubDate: 2026-07-15
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Connect supported Zigbee and Z-Wave devices to SmartThings."
+  tradeoff: "Check for the US GP-AEOHUBV3US model and confirm each device is supported."
 productSlug: aeotec-smartthings-hub
 category: smart-hub
 tags: ["smart home", "review", "smart-hub", "Matter", "Zigbee"]
@@ -51,7 +54,7 @@ The tradeoffs are integration scope and operating conditions. Aeotec distinguish
 
 [Aqara Hub M2](/review/aqara-hub-m2-review/) and [SwitchBot Hub 2](/review/switchbot-hub-2-review/) provide documented bridge paths for particular supported accessory families. Aeotec's controller role is a different choice. This review has no current evidence that one option is cheapest, fastest, most reliable, or universally compatible.
 
-Use [the three-way hub comparison](/compare/aqara-hub-m2-vs-switchbot-hub-2-vs-aeotec-smartthings-hub) and [smart-hub buying guide](/best/best-smart-hubs-for-matter-zigbee) to organize the shortlist. Before purchase, identify the current hub model, confirm the device list, and document how household members will access the app. Consider migration effort as well as hardware.
+Use [the three-way hub comparison](/compare/aqara-hub-m2-vs-switchbot-hub-2-vs-aeotec-smartthings-hub/) and [smart-hub buying guide](/best/best-smart-hubs-for-matter-zigbee/) to organize the shortlist. Before purchase, identify the current hub model, confirm the device list, and document how household members will access the app. Consider migration effort as well as hardware.
 
 ## FAQ
 

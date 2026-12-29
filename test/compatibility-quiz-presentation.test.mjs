@@ -57,7 +57,11 @@ test('quiz changes rerun real selection after refresh, expiry, offline and dispo
 
 test('quiz page consumes current catalog and refresh does not track or move focus', () => {
   const source = readFileSync(new URL('../src/pages/quiz.astro', import.meta.url), 'utf8');
-  assert.equal((source.match(/selectRecommendationResult\(state, liveCatalog\.read\(\), 4\)/g) || []).length, 2);
+  assert.match(source,/const poolFor = \(context:string\) => liveCatalog\.read\(\)\s*\.filter\(p=>matchesQuizSpace\(p,goal,context\)\)/);
+  assert.match(source,/const pool = poolFor\(space\.value\)/);
+  assert.match(source,/selectRecommendationResult\(state, pool, 4, checkedAt, space\.value\)/);
+  assert.match(source,/setupChoice\(state,pool,checkedAt,space\.value\)/);
+  assert.match(source,/store\.subscribe[\s\S]*renderResults\(false,false\)/);
   assert.doesNotMatch(source, /selectRecommendationResult\(state, catalog/);
   assert.match(source, /if \(!results.hidden && isCompleteQuizState\(state\)\) renderResults\(false, false\)/);
   assert.match(source, /if \(moveFocus\) \{\s*results.focus/);

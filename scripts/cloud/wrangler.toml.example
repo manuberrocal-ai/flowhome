@@ -1,0 +1,14 @@
+name = "flowhome-us-offers"
+main = "worker.mjs"
+compatibility_date = "2026-06-28"
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "flowhome.dev/api/catalog/offers", zone_name = "flowhome.dev" }]
+
+[vars]
+US_OFFERS_ENABLED = "false"
+WEBSITE_ID = ""
+
+[[kv_namespaces]]
+binding = "US_OFFERS"
+id = "REPLACE_WITH_DEDICATED_NAMESPACE_ID"

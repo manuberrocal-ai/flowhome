@@ -13,7 +13,7 @@ for (const {slug,oldAsin,asin,date} of cases) {
   test(`${slug}: corrected destination does not renew commercial observations`, () => {
     const product = parse(readFileSync(new URL(`../src/content/products/${slug}.yaml`,import.meta.url),'utf8'));
     assert.equal(product.asin,asin);
-    assert.equal(product.affiliateUrl,`https://www.amazon.com/dp/${asin}?tag=flowhome-20`);
+    assert.equal(product.affiliateUrl,`https://www.amazon.com/dp/${asin}?tag=flowhomedev-20`);
     assert.equal(product.priceLastChecked,date);
     assert.equal(product.ratingLastChecked,date);
     assert.equal(getCommerceData(product).displayPrice,undefined);
@@ -42,7 +42,7 @@ for (const {slug,oldAsin,asin,date} of cases) {
 test('Hue historical deal remains expired and unfeatured after destination correction', () => {
   const deal=parse(readFileSync(new URL('../src/content/deals/philips-hue-starter-kit-deal.yaml',import.meta.url),'utf8'));
   assert.equal(deal.asin,cases[0].asin);
-  assert.equal(deal.affiliateUrl,`https://www.amazon.com/dp/${cases[0].asin}?tag=flowhome-20`);
+  assert.equal(deal.affiliateUrl,`https://www.amazon.com/dp/${cases[0].asin}?tag=flowhomedev-20`);
   assert.equal(String(deal.endDate),'2026-07-15');
   assert.equal(deal.featured,false);
 });

@@ -1,0 +1,53 @@
+/* Keep scene geometry and targets stable when the buyer changes devices. */
+.v4-room-copy .v8-shortcuts {display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:14px}
+.v8-shortcuts a,.v8-shortcuts .room-help {display:inline-flex;align-items:center;min-height:44px;margin:0;font-weight:650;color:#d8f8f8;font-size:.88rem;text-decoration:underline;text-underline-offset:4px}
+.v4-room-explorer .v4-room-copy h1 {font-size:clamp(2rem,3.35vw,3.1rem);letter-spacing:-.047em;margin-top:4px}
+.v4-room-explorer .v4-room-copy h1 em{font-size:.94em;letter-spacing:-.045em}
+.v4-room-explorer .v4-lead{max-width:39ch;color:#def1ff}
+.v4-room-copy .studio-launch:not([hidden]){background:#8be7d8;color:#092f48;box-shadow:0 5px 20px #021c3a36;border-radius:12px}
+.v4-room-copy .v4-task-picker{margin-top:15px}
+.v4-room-explorer .v4-room-copy .room-picker{margin-top:20px}
+.v4-room-explorer .v4-task-picker button{min-height:48px}
+.v8-routes{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin:18px auto 34px}
+.v8-routes a{display:flex;align-items:center;gap:15px;padding:19px;background:#ecf5f8;color:#0a3858;border-radius:16px;border:1px solid #d2e6ea;font-weight:720}
+.v8-routes svg,.v8-memory button svg,.studio-model>svg{width:30px;height:30px;flex-shrink:0}
+.v8-routes a:after{content:'→';margin-left:auto}
+.setup-studio .studio-options.v8-tiers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-options.v8-tiers button {display:flex;flex-direction:column;align-items:start;padding:10px 12px;gap:2px;justify-content:center;border-radius:11px}
+.v8-tiers small{font-size:.76rem;font-weight:540}
+.setup-studio .studio-options.v8-tiers button[aria-pressed=true] {background:linear-gradient(130deg,#103c62,#0b2949);color:white;box-shadow:0 3px 10px #0f284c24}
+.setup-studio .studio-options.v8-tiers button[aria-pressed=true] small{color:#a0f5e1}
+.setup-studio .studio-console label[data-quantity]{margin-top:14px}
+.v4-room-explorer .v4-room-copy .v8-shortcuts .room-help{margin:0}
+.studio-console .studio-alt{color:#21435a;text-decoration:none;font-size:.9rem;font-weight:500}
+.studio-console [data-private-sum]:not([hidden]),.studio-console [data-estimate]:not([hidden]){padding:12px;background:#e0f7ef;color:#005650;border-radius:12px;font-weight:700;margin-bottom:12px}
+.studio-console .studio-order [data-plan-note]{margin:12px 0}
+.setup-studio .studio-model>svg{margin:0 10px;color:#076962}
+.v8-memory{margin-top:15px;border-top:1px solid #cbdfe4;color:#103850}
+.v8-memory summary{padding:16px 0;font-weight:735;cursor:pointer}
+.v8-memory p,.v8-memory small,.v8-memory a{display:block;margin-top:10px;font-size:.85rem}
+.v8-memory a{color:#006a62;font-weight:700;text-decoration:underline;min-height:44px;padding-top:8px}
+.v8-memory .studio-field{margin-top:7px}
+.v8-memory input{border:1px solid #91adbd;border-radius:8px;padding:9px;width:48%;min-height:44px}
+.v8-memory button{padding:10px 16px;min-height:44px;background:#113855;color:white;border-radius:11px;margin-top:12px;font-weight:700}
+.setup-studio .studio-console{align-self:start}
+@media(min-width:881px){.setup-studio .studio-grid>div:first-child{position:sticky;top:88px;align-self:start}.setup-studio .studio-grid{--split:min(58.8477%,100% - 380px);background:linear-gradient(to right,#0b2949 var(--split),white var(--split))}}
+@media(max-width:880px){.v8-routes{grid-template-columns:1fr;gap:8px}.v8-routes a{padding:12px}}
+@media(max-width:767px){
+ .v4-room-explorer .v4-room-copy h1{font-size:clamp(1.28rem,5.9vw,1.95rem);margin:0 0 6px;text-wrap:balance}
+ .v4-room-explorer .v4-room-copy h1 em{white-space:nowrap}
+ .v4-room-explorer .v4-room-copy .room-picker{margin-top:12px}
+ .v4-room-explorer .room-picker button{min-height:46px;flex-direction:row;gap:5px}
+ .v4-room-explorer .room-picker button svg{width:18px;height:18px}
+ .v4-room-explorer .v4-room-copy .v4-task-picker{margin-top:6px}
+ .v4-room-explorer .v4-room-copy .v4-task-picker button{min-height:44px}
+ .v4-room-copy .v8-shortcuts{display:none}
+ .v4-room-explorer .v4-lead{font-size:.87rem;line-height:1.4;max-width:44ch}
+ .v4-room-explorer .v4-room-copy{padding:16px}
+ .v4-room-explorer .v4-room-copy .studio-launch:not([hidden]){min-height:44px;margin-top:10px;padding:6px 14px;font-size:.92rem}
+}
+@media(max-width:380px){.v4-room-explorer .room-picker button{flex-direction:column;gap:1px}.v4-room-explorer .v4-room-copy h1{font-size:5.45vw}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .v8-routes a,.studio-options.v8-tiers button,.v4-room-copy .studio-launch{transition:transform .2s cubic-bezier(.2,.75,.3,1)}
+ .v8-routes a:hover,.studio-options.v8-tiers button:hover,.v4-room-copy .studio-launch:hover{transform:translateY(-2px)}
+}

@@ -4,6 +4,8 @@ import test from 'node:test';
 import ts from 'typescript';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../src/lib/seo.ts';
 import { getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM } from '../src/lib/editorial.ts';
+import { hubChoice, hubChoices, hubGuideSlug } from '../src/lib/hub-picker.ts';
+import {rentalFit,rentalGuideSlug} from '../src/lib/rental-fit.ts';
 
 const pages = {
   guide: await readFile(new URL('../src/pages/best/[slug].astro', import.meta.url), 'utf8'),
@@ -20,6 +22,10 @@ async function preparePage(kind, props, collections = {}) {
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   const keys = ['Astro', 'getCollection', 'generateBreadcrumbSchema', 'generateItemListSchema', 'getEditorialMetadata', 'getEvidenceLevel', 'EDITORIAL_TEAM'];
   const values = [{ props }, async (name) => collections[name] ?? [], generateBreadcrumbSchema, generateItemListSchema, getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM];
+  if (kind === 'guide') {
+    keys.push('hubChoice', 'hubGuideSlug','rentalFit','rentalGuideSlug');
+    values.push(hubChoice, hubGuideSlug,rentalFit,rentalGuideSlug);
+  }
   const returned = kind === 'guide'
     ? '{ canonicalURL, breadcrumbItems, breadcrumbSchema, itemListSchema, selected, editorial, evidenceLabel, publicationDate, publicationLabel }'
     : '{ canonicalURL, breadcrumbItems, breadcrumbSchema, itemListSchema, products }';
@@ -36,6 +42,18 @@ test('guide breadcrumbs and ItemList preserve visible selection order and canoni
   assert.deepEqual(result.breadcrumbItems.map((item) => item.href), ['/', '/best/', undefined]);
   assert.deepEqual(result.itemListSchema.itemListElement.map((item) => item.name), result.selected.map((entry) => entry.data.name));
   assert.deepEqual(result.itemListSchema.itemListElement.map((item) => item.position), [1, 2]);
+});
+
+test('hub guide and search metadata exclude retired or replaced hardware together', async () => {
+  const [us, retired, replaced] = hubChoices;
+  const list = guide({ slug: hubGuideSlug, productSlugs: hubChoices.map(c => c.slug) });
+  const result = await preparePage('guide', list, { products: [
+    product(us.slug, us),
+    product(retired.slug, { ...retired, catalogActive: false }),
+    product(replaced.slug, { ...replaced, model: 'Different generation' }),
+  ] });
+  assert.deepEqual(result.selected.map(entry => entry.data.slug), [us.slug]);
+  assert.deepEqual(result.itemListSchema.itemListElement.map(entry => entry.name), ['Product ' + us.slug]);
 });
 
 test('guide sources use only recorded HTTPS references and never infer current verification', async () => {
@@ -84,7 +102,8 @@ test('both templates render shared breadcrumb data and serialize only visible pr
     assert.match(page, /canonicalURL=\{canonicalURL\}/);
     const collection = kind === 'guide' ? 'selected' : 'products';
     assert.match(page, new RegExp(`\\{${collection}\\.length > 0 && <script[^>]+set:html=\\{serializeJsonLd\\(itemListSchema\\)\\}`));
-    assert.match(page, new RegExp(`${collection}\\.map\\(\\(product\\) => <ProductCard product=\\{product\\}`));
+    const gridCollection = kind === 'guide' ? 'gridProducts' : 'products';
+    assert.match(page, new RegExp(`${gridCollection}\\.map\\(\\(product\\) => <ProductCard product=\\{product\\}`));
   }
   assert.match(pages.guide, /href=\{editorial\.author\.profileUrl\}/);
   assert.match(pages.guide, /<time datetime=\{publicationDate\.toISOString\(\)\}>\{publicationLabel\}<\/time>/);

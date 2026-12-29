@@ -2,14 +2,11 @@ slug: ring-video-doorbell-wired
 asin: B08CKHPP52
 name: "Ring Video Doorbell Wired"
 brand: "Ring"
-price: 64.99
-originalPrice: 64.99
-discountPct: 0
 category: video-doorbell
-affiliateUrl: "https://www.amazon.com/dp/B08CKHPP52?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B08CKHPP52?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/video-doorbell.png"
-ownerRating: 4.5
-ownerRatingCount: 78000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

@@ -1,5 +1,9 @@
 ﻿---
 import '../styles/global.css';
+import '../styles/editorial.css';
+import '../styles/v4.css';
+import '../styles/choice.css';
+import LiveCatalog from '../components/LiveCatalog.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -28,7 +32,10 @@ interface Props {
 const {
   title = 'FlowHome - Smart Home Reviews, Comparisons & Deals',
   description = 'Editorial smart home product research, side-by-side comparisons, and deal context for robot vacuums, security cameras, smart speakers, and more.',
-  image = '/images/og-default.svg',
+  image = '/images/share/' + (({
+    '/plans/automate-blinds/': 'bedroom', '/plans/front-door/': 'entryway',
+    '/plans/smart-lamp/': 'lighting', '/quiz/': 'quiz',
+  } as Record<string, string>)[Astro.url.pathname] ?? 'living-room') + '.jpg',
   type = 'website',
   canonicalURL = Astro.url.href,
   noindex = false,
@@ -76,13 +83,13 @@ const safePreloadImage = (() => {
     <meta name="content-currency" content={currency} />
     <meta name="p:domain_verify" content="6cf2c9a42f2aef69bebc982c82825143" />
     <link rel="canonical" href={canonicalURL} />
-    <link rel="icon" type="image/png" href="/images/flowhome-favicon.png" />
+    <link rel="icon" type="image/png" href="/images/mark-64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/images/flowhome-touch-180.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0f172a" />
     <link rel="preload" as="font" href={interLatinUrl} type="font/woff2" crossorigin />
     <link rel="preload" as="font" href={plusJakartaLatinUrl} type="font/woff2" crossorigin />
-    <link rel="preload" as="image" href="/images/flowhome-favicon.png" type="image/png" fetchpriority="low" />
+    <link rel="preload" as="image" href="/images/mark-64.png" type="image/png" fetchpriority="low" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="search" type="application/opensearchdescription+xml" title="FlowHome" href="/opensearch.xml" />
     {noindex || publicConfig.environment === 'staging' ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow" />}
@@ -106,12 +113,13 @@ html[data-flowhome-consent="accepted"] [data-consent-banner]:not([data-consent-b
     <script type="application/ld+json" set:html={serializeJsonLd(websiteSchema)} />
     {safePreloadImage && <link rel="preload" as="image" href={safePreloadImage} imagesrcset={preloadImageSrcset} imagesizes={preloadImageSizes} fetchpriority="high" />}
   </head>
-  <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800" data-page-type={pageType} data-gtm-id={GTM_ID} data-clarity-id={CLARITY_ID} data-funnel-experiment-v1={FUNNEL_EXPERIMENT_V1 ? 'on' : 'off'} data-home-primary-cta-v1={HOME_PRIMARY_CTA_V1 ? 'on' : 'off'}>
+  <body class="min-h-dvh flex flex-col bg-slate-50 text-slate-800" data-page-type={pageType} data-gtm-id={GTM_ID} data-clarity-id={CLARITY_ID} data-funnel-experiment-v1={FUNNEL_EXPERIMENT_V1 ? 'on' : 'off'} data-home-primary-cta-v1={HOME_PRIMARY_CTA_V1 ? 'on' : 'off'}>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <Header />
+    {!['','/products','/search','/deals'].includes(Astro.url.pathname.replace(/\/$/,'')) && <LiveCatalog passive />}
       {!hasPageAffiliateDisclosure && <div class="border-b border-amber-100 bg-amber-50/75" data-global-affiliate-disclosure>
       <div class="mx-auto max-w-7xl px-4 py-2 text-center text-[11px] font-semibold leading-5 text-amber-900 sm:px-6 lg:px-8">
-        FlowHome may earn from qualifying Amazon purchases. Recommendations focus on intended use, documented requirements, and explicit limitations.
+        FlowHome may earn from qualifying Amazon purchases and other retailer links. <span class="hidden sm:inline">Recommendations focus on intended use, documented requirements, and explicit limitations.</span>
       </div>
     </div>
       }
@@ -122,7 +130,7 @@ html[data-flowhome-consent="accepted"] [data-consent-banner]:not([data-consent-b
     <Footer />
     {!isCartPage && (
       <div class="flow-cart-dock" data-flow-cart-dock hidden aria-live="polite">
-        <div class="flow-cart-dock__summary"><span data-flow-cart-count>0</span> selected for Amazon. Prices and availability can change on Amazon.</div>
+        <div class="flow-cart-dock__summary"><span data-flow-cart-count>0</span> saved for comparison.</div>
         <div class="flow-cart-dock__actions">
           <a href="/cart/" class="flow-cart-dock__review">Review list</a>
           <button type="button" class="flow-cart-dock__clear" data-flow-cart-clear>Clear</button>

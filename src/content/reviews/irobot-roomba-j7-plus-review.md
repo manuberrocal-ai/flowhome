@@ -3,6 +3,9 @@ title: "iRobot Roomba j7+ Review: Smart Mapping, Compatibility, and Tradeoffs"
 description: "A cautious iRobot Roomba j7+ review covering PrecisionVision obstacle avoidance, Imprint Smart Mapping, app control, smart-home compatibility, setup questions, and tradeoffs."
 pubDate: 2026-06-28
 updatedDate: 2026-09-12
+buyingNotes:
+  benefit: "Map rooms and let the Clean Base empty the vacuum after a run."
+  tradeoff: "The j7+ vacuums only. Choose a different model if you want mopping too."
 productSlug: irobot-roomba-j7-plus
 category: robot-vacuum
 tags: ["smart home", "review", "robot-vacuum", "irobot"]

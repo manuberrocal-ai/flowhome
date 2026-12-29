@@ -1,0 +1,57 @@
+/* The first store action and the full estimate travel together on small screens. */
+/* Keep the next target still when the browser brings a control into view. */
+html:has(.setup-studio) {scroll-behavior:auto}
+.setup-studio :is(button,input,select,a) {scroll-margin-block:88px 24px}
+.setup-studio :is([data-air-interest],[data-hub-toggle],.studio-products a):focus-visible {
+  outline:3px solid #1264a7;outline-offset:3px;
+}
+.studio-checkout,#studio-budget {scroll-margin-top:88px}
+#room-store-options.shop-band {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:17px var(--inset);background:linear-gradient(108deg,#082f48,#0d4961);color:white;
+}
+.shop-band [data-summary-title] {color:#fff;font-weight:650;font-size:1rem;line-height:1.25}
+.shop-band [data-estimate] {font-weight:740;letter-spacing:-.025em;line-height:1.22;color:#94f3e1;
+  font-size:clamp(1.1rem,2vw,1.42rem);margin-top:4px;text-wrap:balance;font-variant-numeric:tabular-nums}
+.shop-band [data-private-sum] {font-size:.87rem;margin-top:7px;font-weight:500}
+.shop-band a {display:inline-flex;align-items:center;flex-shrink:0;min-height:44px;font-size:.88rem;
+  color:#fff;text-decoration:underline;text-underline-offset:4px;letter-spacing:0}
+.shop-band :focus-visible {outline:2px solid #85edda;outline-offset:3px}
+.studio-checkout .studio-products {background:#f4f9fa;padding-block:var(--inset)}
+.studio-products [data-studio-item] {background:white;box-shadow:0 5px 16px #092e4910,0 2px 4px #092e4907}
+.studio-products [data-studio-item]:not([data-optional]) {border-color:#b4d9d8}
+.studio-products .editorial-button,.studio-products [data-backup-store] a {
+  display:flex;align-items:center;justify-content:center;min-height:48px;text-align:center;
+  white-space:normal;line-height:1.3;padding:11px 14px;background:#006961;color:#fff;border-radius:11px;
+}
+@media (hover:hover) and (pointer:fine) {
+  .studio-products .editorial-button:hover,.studio-products [data-backup-store] a:hover {background:#064742}
+}
+.shade-size,.lock-access {padding:13px 15px;border:1px solid #b9dddb;border-radius:13px;
+  background:#edf9f6;color:#113952;font-size:.94rem;margin-block:12px}
+.shade-size label {display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.shade-size input {min-width:0;width:100px;min-height:44px;border:1px solid #769fa6;background:white;
+  border-radius:9px;padding:8px 10px;font-size:1rem;color:#082f48}
+.shade-size p,.lock-access p {font-size:.9rem;line-height:1.42;margin-block:5px}
+.shade-size:has([aria-invalid=true]) {border-color:#bb7844;background:#fff6ec;color:#783707}
+.shade-size a,.setup-studio [data-air-interest],.setup-studio [data-hub-toggle] {
+  display:inline-flex;align-items:center;justify-content:center;color:#005f58;min-height:44px;
+  font-size:.93rem;font-weight:720;text-decoration:underline;text-underline-offset:3px;
+}
+.setup-studio [data-hub-toggle] {padding:8px 14px;background:white;text-decoration:none;
+  border:1px solid #24877f;border-radius:10px;margin-top:5px}
+.setup-studio [data-hub-toggle][aria-pressed=true] {background:#0d4961;color:white}
+.setup-studio [data-hub-toggle]:disabled {background:#f3f6f7;border-color:#b7c8ce;color:#525d66}
+.room-additions .extra-store:not([hidden]) {grid-column:1/-1;display:flex;min-height:46px;align-items:center;justify-content:center;
+  color:#fff;background:#006961;font-weight:720;font-size:.94rem;line-height:1.35;padding:10px 12px;border-radius:10px;text-align:center}
+.room-additions :is(button,.extra-store)[hidden] {display:none}
+.setup-studio [data-air-interest][hidden],.setup-studio .room-additions[hidden],
+.setup-studio .shade-size a[hidden] {display:none}
+@media(max-width:620px){
+  #room-store-options.shop-band {padding-block:13px}
+  .studio-checkout .studio-products {padding:12px;gap:12px}
+  .studio-checkout .studio-products .verified-offer {margin-top:6px;padding:12px}
+  .studio-checkout .studio-products .offer-date {font-size:.8rem;line-height:1.38}
+  .studio-checkout .studio-model img {width:54px;height:54px}
+  .studio-checkout .studio-budget input {font-size:1rem}
+}

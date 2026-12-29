@@ -19,7 +19,7 @@ Real provider credentials, endpoint URLs, account permissions, sending-domain/DN
 
 ## Required server-only configuration
 
-Set `OFFER_SOURCE`, `TREND_SOURCE`, and `DATA_STORE_URL` only as server-side environment values. Never use `PUBLIC_*`, client code, URLs, logs, or analytics for any source credential, API key, or feed token. The `affiliateTag` `flowhome-20` is a known public code constant, not a secret — the same boundary already documented in [`COMMERCIAL_LINK_RUNBOOK.md`](COMMERCIAL_LINK_RUNBOOK.md) applies here.
+Set `OFFER_SOURCE`, `TREND_SOURCE`, and `DATA_STORE_URL` only as server-side environment values. Never use `PUBLIC_*`, client code, URLs, logs, or analytics for any source credential, API key, or feed token. The `affiliateTag` `flowhomedev-20` is a known public code constant, not a secret — the same boundary already documented in [`COMMERCIAL_LINK_RUNBOOK.md`](COMMERCIAL_LINK_RUNBOOK.md) applies here.
 
 ## Environment variables and feature flags
 

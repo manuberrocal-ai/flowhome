@@ -3,6 +3,9 @@ title: "Amazon Smart Thermostat Review: Wiring Checks for Alexa Homes"
 description: "A practical FlowHome review of Amazon Smart Thermostat with setup checks, Alexa compatibility, thermostat tradeoffs, and buying timing."
 pubDate: 2026-06-29
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Use the Alexa app to manage heating and cooling."
+  tradeoff: "Your HVAC system must be compatible and supply power through a C-wire or an approved adapter."
 productSlug: amazon-smart-thermostat
 category: smart-thermostat
 tags: ["smart home", "review", "smart-thermostat", "alexa", "energy"]

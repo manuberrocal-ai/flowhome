@@ -54,6 +54,7 @@ const baseLayout = read('src/layouts/BaseLayout.astro');
 const footer = read('src/components/Footer.astro');
 const indexPage = read('src/pages/index.astro');
 const styleSheet = read('src/styles/global.css');
+const editorialStyle = read('src/styles/editorial.css');
 const heroCarousel = read('src/lib/hero-carousel.js');
 
 test('BaseLayout keeps only reduced-motion-safe interaction zoom', () => {
@@ -62,7 +63,13 @@ test('BaseLayout keeps only reduced-motion-safe interaction zoom', () => {
   assert.doesNotMatch(baseLayout, /requestAnimationFrame|addEventListener\('scroll'/);
 });
 
-test('Parallax and infinite decorative motion are removed', () => {
+test('Only background art moves on scroll and it requires motion opt-in', () => {
+  const room = read('src/styles/room-depth.css');
+  assert.match(room, /@supports \(animation-timeline: view\(\)\)[\s\S]*prefers-reduced-motion:\s*no-preference[\s\S]*\.room-depth \{ animation-name:room-depth-shift;[\s\S]*animation-timeline:--panel/);
+  for (const css of [room, read('src/styles/v4-room.css')]) {
+    assert.doesNotMatch(css, /\.v4-hotspot[^{]*\{[^}]*(?:transform:|animation:)/);
+  }
+  assert.match(styleSheet, /:not\(\[data-room-choice\]/);
   const srcFiles = collectFiles('src');
   const srcContents = srcFiles.map((file) => read(file)).join('\n');
   assert.doesNotMatch(srcContents, /flow-wave|home-parallax-bg(?:--account)?|data-dark-parallax/i);
@@ -80,18 +87,18 @@ test('Interaction feedback stays within the brief motion range', () => {
   assert.match(styleSheet, /--fh-motion-base:\s*220ms/);
   assert.match(styleSheet, /--fh-motion-slow:\s*300ms/);
   assert.match(footer, /transition: transform 180ms ease/);
-  assert.match(indexPage, /transition hover:-translate-y-0\.5/);
+  assert.match(editorialStyle, /transition: background \.15s ease, transform \.15s ease/);
 });
 
 test('Reduced motion disables non-essential hero transitions', () => {
   assert.match(styleSheet, /prefers-reduced-motion: reduce/);
-  assert.match(indexPage, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.match(indexPage, /transition: none !important/);
+  assert.match(editorialStyle, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(editorialStyle, /transition: none/);
 });
 
-test('hero carousel exposes eager/fetchpriority high for primary image and lazy for thumbnails', () => {
-  assert.match(indexPage, /<img data-hero-image[^>]*loading="eager"[^>]*fetchpriority="high"/);
-  assert.match(indexPage, /loading="lazy"[^>]*fetchpriority="low"/);
+test('editorial scene loads eagerly while subsequent product artwork is lazy', () => {
+  assert.match(indexPage, /<img src="\/images\/editorial\/[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  assert.match(indexPage, /loading="lazy"/);
 });
 
 test('Finite brand restoration motion remains one-shot and is disabled for reduced motion', () => {

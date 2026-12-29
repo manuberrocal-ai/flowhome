@@ -1,4 +1,5 @@
 ---
+import {packageNote} from '../lib/buying-fit';
 import { getProductImageSourceLabel, getProductImage, getProductImageAlt, getProductFallbackImage } from '../lib/product-art';
 import { getDealStatus, getDealUrgencyCopy } from '../lib/deal-state';
 import { getCommerceData } from '../lib/commerce-data';
@@ -7,7 +8,7 @@ interface Props { deal: any; product?: any; }
 const { deal, product } = Astro.props;
 const data = deal.data ?? deal;
 const suppliedProduct = product?.data ?? product;
-const sameProduct = Boolean(suppliedProduct && suppliedProduct.asin === data.asin && suppliedProduct.slug === data.productSlug);
+const sameProduct = Boolean(!data.archived && suppliedProduct && suppliedProduct.asin === data.asin && suppliedProduct.slug === data.productSlug && suppliedProduct.affiliateUrl === data.affiliateUrl);
 const productData = sameProduct ? suppliedProduct : undefined;
 const imageSource = getProductImage(productData ?? { image: data.image, category: undefined, name: data.title });
 const imageAlt = getProductImageAlt(productData ?? { image: data.image, category: undefined, name: data.title });
@@ -47,7 +48,7 @@ const showOriginal = showPromotion ? commerce.displayOriginalPrice : undefined;
         <span data-deal-price class:list={["font-black", showPrice === undefined ? "text-sm text-slate-600" : "text-2xl text-orange-600"]}>{showPrice === undefined ? 'Check price on Amazon' : `$${showPrice}`}</span>
         <span data-deal-original hidden={!showOriginal} class="text-slate-400 line-through">{showOriginal && `$${showOriginal}`}</span>
       </div>
-      <a href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="brand-sheen premium-action mt-4 inline-flex min-h-11 items-center rounded-xl px-4 py-2 text-sm font-black text-white" data-deal-cta data-fh-amazon-cta data-product-slug={productSlug} data-category={category} data-discount={showPromotion ? commerce.displayDiscountPct : undefined} data-cta-position="deal_card"><span class="amazon-cta-label"><span data-deal-cta-copy>{isExpired ? 'Check current' : 'Check on'}</span> <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>
+      <p class="pack-note" data-package>{packageNote(productData ?? {})}</p><a href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="brand-sheen premium-action mt-4 inline-flex min-h-11 items-center rounded-xl px-4 py-2 text-sm font-black text-white" data-deal-cta data-fh-amazon-cta data-product-slug={productSlug} data-category={category} data-discount={showPromotion ? commerce.displayDiscountPct : undefined} data-cta-position="deal_card"><span class="amazon-cta-label"><span data-deal-cta-copy>{isExpired ? 'Check current' : 'Check on'}</span> <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>
     </div>
   </div>
 </article>

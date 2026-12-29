@@ -21,7 +21,7 @@ export function projectAuthorizedCommerce(asin: string, offer: Offer, evidence: 
     const url = new URL(offer.affiliateUrl ?? '');
     const params = [...url.searchParams.entries()];
     if (url.protocol !== 'https:' || url.hostname !== 'www.amazon.com' || url.username || url.password || url.port || url.hash
-      || url.pathname !== `/dp/${asin}` || params.length !== 1 || params[0][0] !== 'tag' || params[0][1] !== 'flowhome-20') return empty();
+      || url.pathname !== `/dp/${asin}` || params.length !== 1 || params[0][0] !== 'tag' || params[0][1] !== 'flowhomedev-20') return empty();
   } catch { return empty(); }
   const grant = sourcePermissionFor(offer, evidence, now)!;
   const deadline = Math.min(Date.parse(offer.capturedAt) + grant.maxAgeMs, Date.parse(grant.validUntil), offer.expiresAt == null ? Infinity : Date.parse(offer.expiresAt));

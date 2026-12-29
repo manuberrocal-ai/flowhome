@@ -6,8 +6,13 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('profile metadata describes the documentary page without promising a tested review or an on-page price', () => {
   const profile = read('../src/layouts/ProductLayout.astro');
-  assert.ok(profile.includes('title={`${product.name} - Specs & Setup | FlowHome`}'));
-  assert.ok(profile.includes('description={`${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`}'));
+  assert.ok(profile.includes('const forGarage=isGarageKit(product);'));
+  assert.ok(profile.includes("const forWyze=lampFit(product)==='bulb';"));
+  const lamp = read('../src/lib/lamp-fit.ts');
+  assert.match(lamp,/Wyze Bulb Color: E26 Fit, Dimming & Setup \| FlowHome/);
+  assert.doesNotMatch(lamp,/\$\d|in stock|tested review/i);
+  assert.ok(profile.includes('title={cameraPage?.title ?? (forWyze ? wyzeGuide.title : forGarage ? garage.title : `${product.name} - Specs & Setup | FlowHome`)}'));
+  assert.ok(profile.includes('description={cameraPage?.description ?? (forWyze ? wyzeGuide.description : forGarage ? garage.description : `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`)}'));
   assert.doesNotMatch(profile, /Review, Price & Specs/);
   assert.ok(profile.includes('canonicalURL={`https://flowhome.dev/product/${product.slug}/`}'));
   assert.ok(profile.includes('type="product"'));

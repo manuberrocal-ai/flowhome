@@ -7,7 +7,7 @@ import { loadBlock9Fixtures } from '../src/lib/blocks/block9/fixtures.ts';
 const graph = loadBlock9Fixtures();
 const NOW = '2026-07-30T12:00:00Z';
 const state = { goal: 'comfort', ecosystem: 'alexa', budget: 'open', installation: 'plug-and-play', extra: 'open' };
-const alpha = { slug: 'alpha-hub', category: 'smart-lighting', catalogActive: true, price: 80, ownerRating: 4.5, ownerRatingCount: 100, alexaCompatible: false };
+const alpha = { model:'Mock', installation:{model:'Mock',market:'US',assessment:'plug-and-play',requirements:['Synthetic test setup'],sources:[{label:'Test only',url:'https://example.com/test',accessedAt:'2026-07-01'}]}, slug: 'alpha-hub', category: 'smart-lighting', catalogActive: true, price: 80, ownerRating: 4.5, ownerRatingCount: 100, alexaCompatible: false };
 
 test('quiz catalog remains legacy when central runtime has no approved graph', () => {
   const catalog = prepareQuizCatalog([alpha], getCompatibilityEnvironment({ PUBLIC_COMPATIBILITY_V1: 'true' }));

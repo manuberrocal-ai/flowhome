@@ -1,330 +1,355 @@
 ---
 import { getCollection } from 'astro:content';
+import '../styles/v4-room.css';
+import '../styles/room-depth.css';
+import '../styles/v8.css';
+import '../styles/v9-home.css';
+import { photoTargets, roomAction } from '../lib/room-motion';
+import rooms from '../../data/rooms.json';
+import RoomIcon from '../components/RoomIcon.astro';
+import LampPreview from '../components/LampPreview.astro';
+import RoomEffects from '../components/RoomEffects.astro';
+import RoomControls from '../components/RoomControls.astro';
+import SetupStudio from '../components/SetupStudio.astro';
+import ConnectedRoom from '../components/ConnectedRoom.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
-import DealCard from '../components/DealCard.astro';
-import { getDealStatus } from '../lib/deal-state';
-import Newsletter from '../components/Newsletter.astro';
-import { getProductImage, getProductImageAlt, getProductImageSourceLabel, getCategoryLabel, getProductFallbackImage } from '../lib/product-art';
-import { getCommerceData } from '../lib/commerce-data';
-import { selectHomeShortlist } from '../lib/home-shortlist.js';
-import { getProductThumbnailSet } from '../lib/product-thumbnails.js';
-import { getInstallationEvidence, getInstallationSummary } from '../lib/product-installation';
 
-// Stable catalog order: unverified customer ratings never determine placement.
+import LiveCatalog from '../components/LiveCatalog.astro';
+import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
+import { getProductImage, getProductImageAlt } from '../lib/product-art';
 const products = await getCollection('products');
-const allDeals = await getCollection('deals');
-const now = new Date();
-const deals = allDeals.filter((d) => {
-  const product = products.find((p) => p.data.slug === d.data.productSlug && p.data.asin === d.data.asin);
-  return getDealStatus({ start: d.data.startDate, end: d.data.endDate }, now).status === 'active'
-    && product && getCommerceData(product.data, now).showPromotion && product.data.price === d.data.dealPrice;
-});
-const reviews = (await getCollection('reviews')).sort((a, b) => b.data.qualityScore - a.data.qualityScore || b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const featuredProducts = selectHomeShortlist(products);
-const showcaseProducts = featuredProducts.slice(0, 4);
-const additionalProducts = featuredProducts.slice(4);
-const dealProducts = products.filter((p) => getCommerceData(p.data, now).showPromotion).slice(0, 4);
-const reviewCards = reviews.slice(0, 3);
-const heroProducts = showcaseProducts.map((product) => {
-  const data = product.data;
-  const commerce = getCommerceData(data, now);
-  const setupSummary = getInstallationSummary(getInstallationEvidence(data, now));
-  return { id: product.id, slug: data.slug, title: data.name, image: getProductImage(data), imageCaption: getProductImageSourceLabel(data), fallbackImage: getProductFallbackImage(data), alt: getProductImageAlt(data), price: commerce.displayPrice, priceLabel: commerce.displayPrice == null ? 'Check current price' : `$${commerce.displayPrice}`, priceContext: commerce.displayPrice == null ? 'On Amazon' : commerce.priceLabel, originalPrice: commerce.displayOriginalPrice ?? null, ownerRating: commerce.displayRating, ownerRatingCount: commerce.displayRatingCount, hasRating: commerce.isRatingFresh, ratingSource: commerce.isRatingFresh ? `Amazon customer rating · ${commerce.ratingLastCheckedLabel}` : 'Current rating not verified', badges: commerce.showPromotion ? [`Save ${commerce.displayDiscountPct}%`] : [], detailsUrl: `/product/${data.slug}/`, amazonUrl: data.affiliateUrl, affiliateDisclosure: 'Affiliate link', category: getCategoryLabel(data.category), discountPct: commerce.displayDiscountPct, quote: setupSummary ?? 'Model-specific setup evidence is not available. Review the exact manufacturer requirements before ordering.', starStates: Array.from({ length: 5 }, (_, starIndex) => starIndex < Math.round(commerce.displayRating ?? 0)) };
-}).map((product, index) => ({ ...product,
-  categorySlug: showcaseProducts[index].data.category,
-  imageSrcset: `${getProductThumbnailSet(showcaseProducts[index].data)}, ${product.image} 1254w`,
-  // At narrow widths the photo is 12rem high; square artwork occupies 192px
-  // even though its object-contain image box is wider. Keep preload in sync.
-  imageSizes: '(max-width: 639px) 192px, (max-width: 767px) 324px, 352px',
-}));
+const picks = rooms.flatMap(room => room.items);
+const first = picks[0];
+const lampProducts = ['tp-link-kasa-smart-plug-mini', 'wyze-bulb-color'].map(slug => products.find(p => p.data.slug === slug)!).filter(Boolean);
+const researchProducts = ['ring-video-doorbell-wired', 'roborock-q5-plus', 'echo-dot-5th-gen'].map(slug => products.find(p => p.data.slug === slug)!).filter(Boolean);
+const roomModel = (slug: string) => {
+  const item = products.find(product => product.data.slug === slug);
+  if (!item) throw new Error('Missing room model ' + slug);
+  return item.data;
+};
+const needs = [
+  { label: 'Automate a window blind', href: '/plans/automate-blinds/', icon: 'blinds' },
+  { label: 'Keep floors clean', href: '/best/best-robot-vacuums-for-smart-homes/', icon: 'floor' },
+  { label: 'Turn lights on automatically', href: '/compare/smart-plug-vs-smart-bulb/', icon: 'lamp' },
+  { label: 'See who’s at the door', href: '/product/ring-video-doorbell-wired/#installation-checks', icon: 'door' },
+  { label: 'Control a room by voice', href: '/best/best-alexa-smart-home-devices/', icon: 'voice' },
+];
 ---
-<BaseLayout preloadImage={heroProducts[0]?.image} preloadImageSrcset={heroProducts[0]?.imageSrcset} preloadImageSizes={heroProducts[0]?.imageSizes}>
-  <section class="hero-surface brand-aurora-surface relative isolate overflow-hidden rounded-[2rem] text-white shadow-2xl shadow-blue-950/20">
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_18%,rgba(249,115,22,0.38),transparent_24%),radial-gradient(circle_at_12%_0%,rgba(37,99,235,0.82),transparent_36%),linear-gradient(135deg,#020617_0%,#172554_43%,#0369a1_100%)]"></div>
-    <div class="absolute right-0 top-0 -z-10 h-full w-1/2 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.08))]"></div>
-
-    <div class="relative z-10 grid min-w-0 home-hero-layout lg:items-start">
-      <div class="home-hero-intro min-w-0">
-        <p class="text-xs font-bold uppercase tracking-[0.15em] text-cyan-100">Smart buys, not smart-home noise</p>
-        <h1 class="home-hero-title mt-4 max-w-4xl break-words font-black tracking-tight">Find smart home gear for the way you live.</h1>
-        <p class="mt-4 max-w-2xl break-words text-base leading-7 text-blue-50 md:text-lg">Start with one useful routine. Compare device requirements, check what else you need, and save a shortlist before checking current prices on Amazon.</p>
-        <div class="home-hero-actions mt-5 flex flex-wrap gap-3">
-           <a href="/quiz/" data-fh-home-primary-cta class="brand-sheen premium-action inline-flex min-h-12 items-center justify-center rounded-xl px-6 py-3 font-bold text-white transition focus:ring-4 focus:ring-orange-300/40">Find my setup</a>
-          <a href="/products/" class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-6 py-3 font-black text-slate-950 transition hover:-translate-y-0.5 hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-white/30">Explore products</a>
-        </div>
-        <p class="mt-4 max-w-xl text-sm leading-6 text-blue-100">Research-based guidance, not hands-on testing. <a href="/about/#editorial-team" class="inline-flex min-h-11 items-center rounded-sm font-bold text-white underline decoration-cyan-200 underline-offset-4 hover:decoration-white">How we evaluate products</a></p>
+<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy." preloadImage="/images/editorial/living-room-1200.webp" preloadImageSrcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" preloadImageSizes="(max-width: 767px) 100vw, 58vw">
+  <section class="v4-room-explorer" aria-labelledby="home-heading" data-room-explorer data-scene={rooms[0].id} data-task={first.key}>
+    <div class="v4-room-copy">
+      {picks.map(item => <span id={'explore-'+item.key} class="room-anchor" aria-hidden="true"></span>)}
+      <span class="room-night" aria-hidden="true"></span>
+      <span class="room-depth" aria-hidden="true"></span>
+      <h1 id="home-heading">Smart devices<br /> <em>that fit your home.</em></h1>
+      <p class="v4-lead">Tap a device or pin to see it work.<span> Check what fits before you buy.</span></p>
+      <div class="room-picker" role="group" aria-label="Choose a room" hidden>
+        {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
+          <RoomIcon name={room.id} />{room.name}
+        </button>)}
       </div>
-
-      <div class="relative min-w-0" aria-label="Featured smart home product showcase">
-        <div class="home-hero-showcase relative min-w-0 overflow-hidden bg-white text-slate-950" data-hero-showcase>
-          <div class="flex items-center justify-between gap-3 px-2 pb-3">
-            <div>
-              <p class="text-[11px] font-black uppercase tracking-[0.2em] text-orange-600">Editorial shortlist</p>
-              <h2 class="text-lg font-black">Featured products</h2>
-            </div>
-             <a href="/deals/" class="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-bold text-teal-800 underline underline-offset-4 hover:bg-teal-50">Deals</a>
-          </div>
-
-           <div class="hero-showcase relative">
-             {heroProducts[0] && <article class="hero-slide relative grid gap-3" data-hero-slide data-image-fallback-scope tabindex="0">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <p data-hero-field="category" class="inline-flex rounded-full bg-blue-50 px-3 py-1 text-[11px] font-black uppercase tracking-wide text-blue-700">{heroProducts[0].category}</p>
-                    <div data-hero-field="badges" class="sr-only">{heroProducts[0].badges.map((badge) => <span>{badge}</span>)}</div>
-                  </div>
-                  <h3 data-hero-field="title" class="mt-1.5 max-w-full text-[1.36rem] font-black leading-[1.02] tracking-tight text-slate-950 md:text-[1.52rem]">{heroProducts[0].title}</h3>
-                </div>
-
-                <div class="hero-product-stage">
-                   <a data-hero-photo-link href={heroProducts[0].detailsUrl} class="hero-product-photo" aria-label={`View ${heroProducts[0].title}`}>
-                     <img data-hero-image src={heroProducts[0].image} srcset={heroProducts[0].imageSrcset} sizes={heroProducts[0].imageSizes} alt={heroProducts[0].alt} class="hero-product-image" width="760" height="760" loading="eager" decoding="async" fetchpriority="high" data-fallback-src={heroProducts[0].fallbackImage} />
-                  </a>
-                  <p class="mt-2 text-xs text-slate-600" data-image-source-caption data-hero-field="image-caption">{heroProducts[0].imageCaption}</p>
-                </div>
-
-                    <a data-hero-amazon href={heroProducts[0].amazonUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="brand-sheen home-hero-commerce bg-slate-950 p-4 text-white" aria-label={`Check ${heroProducts[0].title} price on Amazon`} data-fh-amazon-cta data-product-slug={heroProducts[0].slug} data-category={heroProducts[0].categorySlug} data-discount={heroProducts[0].discountPct} data-cta-position="home_hero">
-                    <div class="home-hero-price">
-                    <p data-hero-field="price-context" class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300">{heroProducts[0].priceContext}</p>
-                    <div class="mt-1 flex flex-wrap items-end gap-x-2 gap-y-1">
-                       <p data-hero-field="price" class="text-[1.52rem] font-black leading-none tracking-tight text-white">{heroProducts[0].priceLabel}</p>
-                        <p data-hero-field="original-price" class="pb-0.5 text-[13px] font-bold text-slate-400 line-through" hidden={heroProducts[0].originalPrice == null}>{heroProducts[0].originalPrice && `$${heroProducts[0].originalPrice}`}</p>
-                    </div>
-                    <div class="hero-rating-row mt-2.5 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-                         <div data-hero-rating-stars hidden={!heroProducts[0].hasRating} class="flex items-center gap-0.5" aria-label={heroProducts[0].hasRating ? `Amazon customer rating ${heroProducts[0].ownerRating} out of 5 stars` : undefined}>
-                          {heroProducts[0].starStates.map((isFilled) => (
-                              <svg data-hero-star class:list={["hero-star h-3.5 w-3.5", isFilled ? "text-amber-300" : "text-slate-600"]} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 0 0 .95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.801 2.034a1 1 0 0 0-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 0 0-1.176 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 0 0-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81H7.03a1 1 0 0 0 .95-.69l1.07-3.292Z" />
-                          </svg>
-                        ))}
-                      </div>
-                            <span data-hero-field="rating" class="text-[11px] font-black text-amber-200">{heroProducts[0].ownerRating}</span>
-                             <span data-hero-field="rating-count" class="text-[11px] text-slate-300">{heroProducts[0].hasRating ? `(${heroProducts[0].ownerRatingCount})` : ''}</span>
-                     </div><p data-hero-field="rating-source" class="mt-2 text-xs text-slate-300">{heroProducts[0].ratingSource}</p>
-                     </div>
-                     <div class="home-hero-buy">
-                      <span data-hero-field="discount" class="home-hero-discount" hidden={heroProducts[0].discountPct === undefined || heroProducts[0].discountPct <= 0}>{heroProducts[0].discountPct !== undefined && heroProducts[0].discountPct > 0 && `Save ${heroProducts[0].discountPct}%`}</span>
-                         <span class="amazon-cta-button inline-flex min-h-11 w-full items-center justify-center rounded-xl px-3 py-2 text-center text-sm font-black text-white"><span class="amazon-cta-label">Check on <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span>
-                     </div>
-                  </a>
-
-                <div class="grid gap-1.5">
-                  <p class="home-hero-check border-t border-slate-200 pt-3 text-sm leading-5 text-slate-700">
-                     <strong class="block font-bold text-slate-950">Before you choose</strong><span data-hero-field="quote">{heroProducts[0].quote}</span>
-                     <a data-hero-checks href={`${heroProducts[0].detailsUrl}#installation-checks`} class="mt-1 flex min-h-11 w-fit items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" aria-label={`Setup checks and sources for ${heroProducts[0].title}`}>Setup checks &amp; sources</a>
-                  </p>
-                </div>
-             </article>}
-           </div>
-           <p data-hero-live class="sr-only" aria-live="polite"></p>
-
-          <div data-hero-controls class="mt-3 grid min-w-0 gap-2 px-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
-            <div class="hero-dot-controls flex min-w-0 max-w-full flex-wrap gap-0" aria-label="Choose featured product">
-              {showcaseProducts.map((product, index) => <button class="hero-dot group grid h-11 w-11 place-items-center rounded-full p-0" type="button" data-hero-dot={index} aria-label={`Show ${product.data.name}`} aria-pressed={index === 0 ? 'true' : 'false'} aria-current={index === 0 ? 'true' : 'false'}><span class:list={["block h-2.5 rounded-full transition-all group-focus-visible:opacity-80", index === 0 ? 'w-8 bg-orange-500' : 'w-2.5 bg-slate-300 group-hover:bg-slate-400']}></span></button>)}
-            </div>
-            <div class="grid shrink-0 grid-cols-[1fr_auto_auto] items-center gap-2">
-               <button type="button" data-hero-playback hidden class="col-span-3 min-h-11 rounded-full border border-slate-300 bg-white px-3 text-xs font-bold text-slate-900">Pause rotation</button>
-               <a data-hero-details href={heroProducts[0]?.detailsUrl || '/products/'} class="hero-details-link inline-flex h-11 items-center justify-center rounded-full bg-slate-100 px-4 text-xs font-black text-slate-950 hover:bg-slate-200">Details</a>
-               <button type="button" class="hero-prev grid h-11 w-11 place-items-center rounded-full bg-slate-100 font-black text-slate-700 hover:bg-slate-200" aria-label="Previous product"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 4-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-               <button type="button" class="hero-next grid h-11 w-11 place-items-center rounded-full bg-slate-950 font-black text-white hover:bg-slate-800" aria-label="Next product"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-            </div>
-          </div>
+      {rooms.map(room => <div class="v4-task-picker" data-tasks={room.id} role="group" aria-label={room.name + ' devices'} hidden>
+        {room.items.map((item,i) => <button type="button" data-room-choice={item.key} aria-pressed={item===first ? "true" : "false"} aria-controls={'room-'+item.key}>
+          <span aria-hidden="true">0{i+1}</span><RoomIcon name={item.key} />{item.label}<span class="v4-choice-arrow" aria-hidden="true">↗</span>
+        </button>)}
+      </div>)}
+      <nav class="v4-nojs-needs" aria-label="Choose what to automate">
+        {needs.map(need => <a href={need.href}>{need.label} →</a>)}
+        {rooms.slice(1).map(room => <details><summary>{room.name}</summary>
+          {room.items.map(item => <a href={'/product/'+item.slug+'/'}>{item.model} →</a>)}
+        </details>)}
+      </nav>
+      {picks.map(item => {
+        const next = roomAction(item);
+        return <div class="room-next" data-room-next={item.key} hidden>
+          {'mode' in next ?
+            <button class="studio-launch" type="button" data-open-studio={next.mode} data-studio-room={next.room} aria-controls="studio" hidden>
+              <RoomIcon name="studio"/><span>{next.label}</span><span aria-hidden="true">↓</span>
+            </button> :
+            <a class="room-guide-launch" href={next.href}>
+              <RoomIcon name={item.key}/><span>{next.label}</span><span aria-hidden="true">→</span>
+            </a>}
+        </div>;
+      })}
+      <nav class="v8-shortcuts" aria-label="Shopping shortcuts"><a href="/plans/automate-blinds/"><RoomIcon name="blinds"/>Blind motor guide</a><a class="room-help" href="/quiz/" data-room-quiz>Take the quiz →</a></nav>
+    </div>
+    <div class="v4-room-stage">
+      <figure class="editorial-room v4-room-figure" id="scene">
+        <div class="v4-scene">
+          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="eager" decoding="async" fetchpriority="high" />
+          {rooms.slice(1).map(room => <img data-photo={room.id} src={'/images/editorial/'+room.id+'-1200.webp'} srcset={'/images/editorial/'+room.id+'-640.webp 640w, /images/editorial/'+room.id+'-1200.webp 1200w'} sizes="(max-width: 767px) 100vw, 58vw" alt={room.alt} width="1200" height="800" loading="lazy" decoding="async" hidden />)}
+          <RoomEffects />
+          {rooms.map(room => <div data-objects={room.id} aria-hidden="true" hidden>
+            {room.items.map(item => {
+              const [x,y,w,h]=photoTargets[item.key];
+              return <span data-room-object={item.key} style={{left:x+'%',top:y+'%',width:w+'%',height:h+'%'}}></span>;
+            })}
+          </div>)}
+          {rooms.map(room => <div class="v4-hotspots" data-pins={room.id} hidden>
+            {room.items.map((item,i) => <Fragment>
+              <div class="room-callout" data-callout={item.key} aria-hidden="true">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d={'M'+item.x+' '+item.y+'L'+item.tx+' '+item.ty} stroke="white" vector-effect="non-scaling-stroke" stroke-width="1.6" /></svg>
+              <span class="room-point" style={{left:item.tx+'%',top:item.ty+'%'}}><i></i></span>
+              </div>
+              <button class="v4-hotspot" type="button" data-room-choice={item.key} style={{left:item.x+'%',top:item.y+'%'}} aria-label={'Explore '+item.label.toLowerCase()+' · 0'+(i+1)} aria-pressed={item===first ? "true" : "false"} aria-controls={'room-'+item.key}><span aria-hidden="true">0{i+1}</span></button>
+            </Fragment>)}
+          </div>)}
+          <span class="room-load" role="status" hidden></span>
+          <button type="button" class="room-clear" hidden>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Hide pins</span>
+          </button>
         </div>
+        <RoomControls />
+        <figcaption>Simulated room<span> · Drag to switch from day to night.</span></figcaption>
+      </figure>
+      <div class="v4-decision-dock" aria-label="Your selected device">
+        {picks.map(item => {
+          const model = roomModel(item.slug);
+          const art = getProductImage(model);
+          return <article id={'room-'+item.key} class="v4-room-panel" tabindex="-1" data-room-panel={item.key} aria-hidden={item===first ? "false" : "true"} inert={item!==first} data-guide={item.guide} data-action={item.action} data-quiz={item.quiz}>
+            <div class="room-fit">
+              <div><p class="v4-dock-label">{item.model}</p><h2>{item.title}</h2></div>
+              <p>{item.tip}</p>
+            </div>
+            <a class="v4-model-preview" href={'/product/'+item.slug+'/'} aria-label={'View details for '+item.model}>
+              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading={item===first?'eager':'lazy'} decoding="async" />
+              <span data-plan-icon aria-hidden="true"></span><span class="room-detail-label">View details →</span>
+            </a>
+            <button type="button" class="room-save" data-flow-cart-add data-asin={model.asin} data-slug={item.slug} data-product-slug={item.slug} data-category={model.category} data-cta-position="home_room" data-fh-track="list_add" data-name={model.name} data-image={art} data-url={'/product/'+item.slug+'/'} aria-label={'Add to list: '+item.model} aria-pressed="false" hidden>
+              <RoomIcon name="save" /><RoomIcon name="check" /><span class="product-card-side-action-label">Add to list</span>
+            </button>
+          </article>
+        })}
+        <a class="v4-primary" data-task-link href={first.guide}>{first.action}<span aria-hidden="true">→</span></a>
       </div>
+      <span class="v4-room-status sr-only" role="status" aria-live="polite"></span>
     </div>
   </section>
-
-  <section class="home-guide-paths mt-8" aria-labelledby="home-start-heading" data-home-guide-paths>
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div><p class="text-sm font-bold uppercase tracking-wide text-teal-800">Plan before you buy</p><h2 id="home-start-heading" class="mt-1 text-2xl font-black text-slate-950">What are you trying to set up?</h2></div>
-      <a href="/best/" class="inline-flex min-h-11 items-center rounded-sm text-sm font-bold text-blue-800 underline underline-offset-4">All buying guides</a>
-    </div>
-    <nav aria-label="Buying guides by setup need" class="mt-4">
-      <ul class="home-guide-grid">
-        <li><a href="/best/best-smart-home-starter-kit/"><h3>My first room routine</h3><p>Choose a useful task, then check controls, accessories, and total setup cost.</p><span>Plan a starter setup <span aria-hidden="true">&rarr;</span></span></a></li>
-        <li><a href="/best/best-smart-home-devices-for-renters/"><h3>A setup for my rental</h3><p>Check mounting, removal, and property permissions before choosing devices.</p><span>Review rental checks <span aria-hidden="true">&rarr;</span></span></a></li>
-        <li><a href="/best/best-smart-hubs-for-matter-zigbee/"><h3>Devices that need a hub</h3><p>Compare hub roles and exact-device requirements beyond ecosystem logos.</p><span>Understand hub choices <span aria-hidden="true">&rarr;</span></span></a></li>
-      </ul>
+  <nav class="v4-path-strip" aria-label="Your next step">
+    <a href="/products/"><RoomIcon name="devices" /> Explore devices <span aria-hidden="true">↗</span></a>
+    <a href="/compare/"><RoomIcon name="compare" /> Compare the details <span aria-hidden="true">↗</span></a>
+    <a href="/cart/" data-list-strip><RoomIcon name="save" /> My saved devices <span aria-hidden="true">↗</span></a>
+  </nav>
+  <nav class="v8-routes" aria-label="Project guides">
+    <a href="/plans/automate-blinds/"><RoomIcon name="blinds" /><span>Will a motor fit my blinds?</span></a>
+    <a href="/plans/smart-lamp/"><RoomIcon name="lighting" /><span>Smart plug or smart bulb?</span></a>
+    <a href="/plans/front-door/"><RoomIcon name="camera" /><span>Which camera fits my entrance?</span></a>
+  </nav>
+  <LiveCatalog featured />
+  <noscript>
+    <nav class="v9-guides-only" aria-label="Plan without the simulator">
+      <strong>Plan your setup with a step-by-step guide</strong>
+      <a href="/plans/automate-blinds/">Measure your window</a>
+      <a href="/plans/smart-lamp/">Automate a lamp</a>
+      <a href="/plans/front-door/">Plan a camera</a>
+      <a href="/category/robot-vacuum/">Compare robot vacuums</a>
+    </nav>
+  </noscript>
+  <SetupStudio />
+  <section class="editorial-section" aria-labelledby="home-start-heading" data-home-guide-paths>
+    <div class="editorial-heading"><h2 id="home-start-heading">Start with your space</h2><a href="/quiz/" data-room-quiz class="editorial-link">Take the setup quiz →</a></div>
+    <nav aria-label="Buying guides by setup need" class="editorial-guide-grid">
+      <a href="/best/best-smart-home-starter-kit/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 4l9 8M5 11v10h14V11M9 15h6l-1.5-4h-3zM12 15v3m-2 0h4"/></svg></span><h3>My first room routine</h3><p>Start with one task and check what else you need.</p><span>Plan a starter setup →</span></a>
+      <a href="/best/best-smart-home-devices-for-renters/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="8" r="5.5"/><path d="M11 10 2.5 18.5v3h4v-3h3v-2.8L13 12.6M17 6.5h.2"/></svg></span><h3>A setup for my rental</h3><p>Check mounting, removal and property permissions.</p><span>Review rental checks →</span></a>
+      <a href="/best/best-smart-hubs-for-matter-zigbee/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 8V5m0 14v-3m4-4h3M5 12h3"/><circle cx="12" cy="3" r="1.8"/><circle cx="12" cy="21" r="1.8"/><circle cx="3" cy="12" r="1.8"/><circle cx="21" cy="12" r="1.8"/></svg></span><h3>Devices that need a hub</h3><p>Understand what a hub can and cannot connect.</p><span>Compare hub roles →</span></a>
     </nav>
   </section>
-
-  {dealProducts.length > 0 && <section class="home-surface brand-aurora-surface mt-8 rounded-[1.75rem] text-white shadow-xl shadow-slate-950/30 ring-1 ring-white/5 overflow-hidden">
-       <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 p-5 md:p-7">
-      <div><p class="text-xs font-black uppercase tracking-[0.2em] text-orange-400">Deal radar</p><h2 class="mt-1 text-2xl font-black">Discounts that deserve attention</h2></div>
-       <a href="/deals/" class="premium-action rounded-full px-4 py-2 text-sm font-black text-white">See all deals</a>
-    </div>
-     <div class="relative z-10 mx-5 mb-5 grid gap-3 md:grid-cols-4">
-      {dealProducts.map((product) => <a href={`/product/${product.data.slug}/`} class="group flex items-center gap-3 rounded-2xl bg-slate-900/60 p-3 ring-1 ring-white/10 backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-slate-900 hover:ring-orange-500/20">
-        <img src={getProductImage(product.data)} alt={getProductImageAlt(product.data)} class="h-16 w-16 rounded-xl bg-slate-800 object-contain p-1" loading="lazy" decoding="async" fetchpriority="low" width="64" height="64" data-fallback-src={getProductFallbackImage(product.data)} />
-        <div class="min-w-0"><p class="truncate text-sm font-black">{product.data.name}</p><p class="mt-2 text-xs text-slate-300" data-image-source-caption>{getProductImageSourceLabel(product.data)}</p><p class="text-lg font-black text-orange-400">-{product.data.discountPct}% <span class="text-sm text-slate-300">${product.data.price}</span></p></div>
-      </a>)}
-    </div>
-  </section>}
-
-  <section class="featured-products mt-10 rounded-[2rem] bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/70 p-4 ring-1 ring-slate-200/80 md:p-5">
-    <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
-      <div><p class="text-sm font-bold uppercase tracking-wide text-blue-700">More to explore</p><h2 class="text-3xl font-black text-slate-950">Different devices for different tasks</h2></div>
-      <a href="/products/" class="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-blue-700 underline underline-offset-4 ring-1 ring-slate-200 hover:text-blue-900">Explore all categories</a>
-    </div>
-    <p class="mb-4 max-w-3xl text-sm text-slate-600">Selected to explore different smart-home tasks, not ranked by ratings or hands-on testing. Check each profile for requirements and limitations.</p>
-    <div class="product-flow-field relative grid gap-5 overflow-hidden rounded-[1.55rem] sm:grid-cols-2 lg:grid-cols-4">{additionalProducts.map((product) => <ProductCard product={product} editorialReason={product.editorialReason} />)}</div>
+  <section class="editorial-section" aria-labelledby="research-heading">
+    <div class="editorial-heading"><h2 id="research-heading">Check the fit before you buy</h2><a class="editorial-link" href="/products/">All devices →</a></div>
+    <p class="editorial-note">Open the setup checks or save a model to compare later. Confirm the exact model and price at the retailer.</p>
+    <div class="editorial-product-grid">{researchProducts.map(product => <ProductCard product={product} />)}</div>
   </section>
-
-
-
-  <section class="home-review-notes mt-16 rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm md:p-5">
-    <div class="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-    <div class="home-surface brand-aurora-surface min-h-full rounded-[1.75rem] p-6 text-white shadow-xl shadow-slate-950/25 ring-1 ring-white/10">
-       <div class="relative z-10">
-        <p class="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">Shortlist confidence</p>
-        <h2 class="mt-2 text-3xl font-black leading-tight">More signal before you click Amazon.</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-300">Compare setup requirements and feature records, save your picks, and check current buying details on Amazon.</p>
-        <div class="mt-5 grid gap-3 text-sm sm:grid-cols-3 lg:grid-cols-1">
-          <div class="rounded-2xl bg-white/8 p-3 ring-1 ring-white/10"><strong class="block text-xl text-cyan-100">{products.length}</strong><span class="text-slate-300">curated products</span></div>
-          <div class="rounded-2xl bg-white/8 p-3 ring-1 ring-white/10"><strong class="block text-xl text-cyan-100">{reviews.length}</strong><span class="text-slate-300">research-based reviews</span></div>
-          <div class="rounded-2xl bg-white/8 p-3 ring-1 ring-white/10"><strong class="block text-xl text-cyan-100">No account</strong><span class="text-slate-300">needed to save locally</span></div>
-        </div>
-      </div>
+  <section class="editorial-section lamp-choice" aria-labelledby="lamp-heading">
+    <div class="editorial-heading"><h2 id="lamp-heading">Two ways to automate a lamp</h2><a class="editorial-link" href="/compare/smart-plug-vs-smart-bulb/" data-fh-track="compare_open" data-cta-position="home_lamp">Compare features →</a></div>
+    <LampPreview />
+    <div class="lamp-preview">
+      {lampProducts.map((p, i) => <article>
+        <a href={'/product/' + p.data.slug + '/'}><img src={thumbnailPath(getProductImage(p.data), 240)} srcset={getProductThumbnailSet(p.data)} sizes="220px" alt={getProductImageAlt(p.data)} width="220" height="220" loading="lazy" decoding="async" /></a>
+        <div><h3>{i === 0 ? 'Smart plug' : 'Smart bulb'}</h3><p>{i === 0 ? 'Keep your current bulb. Check your lamp and its load.' : 'Explore color and dimming. Check the socket and fixture.'}</p><a class="editorial-link" href={'/product/' + p.data.slug + '/#installation-checks'}>Check requirements →</a></div>
+      </article>)}
     </div>
-
-    <div class="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-6 shadow-sm">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div><p class="text-sm font-bold uppercase tracking-wide text-blue-700">Review notes</p><h2 class="text-3xl font-black text-slate-950">What to check before buying</h2></div>
-        <a href="/reviews/" class="rounded-full bg-slate-950 px-4 py-2 text-sm font-black text-white hover:bg-slate-800">All reviews</a>
-      </div>
-      <div class="mt-5 grid gap-4 md:grid-cols-3">
-        {reviewCards.map((review) => <article class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-          <p class="text-xs font-black uppercase tracking-[0.16em] text-blue-700">{review.data.category?.replaceAll('-', ' ') || 'Review'}</p>
-          <h3 class="mt-2 text-lg font-black leading-tight text-slate-950"><a href={'/review/' + review.id + '/'} class="hover:text-blue-700">{review.data.title}</a></h3>
-          <p class="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{review.data.description}</p>
-          <a href={'/review/' + review.id + '/'} class="mt-3 inline-flex text-sm font-black text-blue-700 hover:underline">Read notes</a>
-        </article>)}
-      </div>
+    <p class="editorial-note">Product illustrations · US models. Research-based guidance, not hands-on testing. <a href="/about/#editorial-team">How we evaluate products</a>.</p>
+  </section>
+  <section class="editorial-section editorial-return" aria-labelledby="return-heading">
+    <span class="room-depth" aria-hidden="true"></span>
+    <div>
+      <h2 id="return-heading">Build your shortlist.</h2>
+      <p>Save products in this browser without an account. Use Add to list to compare later. Your list is local, so clearing browser data can remove it.</p>
+      <nav aria-label="Ways to return">
+        <a class="editorial-button" data-list-start href="/products/">Browse devices <span aria-hidden="true">↗</span></a>
+        <a class="editorial-link" href="/compare/">Compare models →</a>
+      </nav>
     </div>
-    </div>
+    <ConnectedRoom />
   </section>
-
-  <section class="mt-10 rounded-[1.75rem] border border-cyan-100 bg-gradient-to-br from-white via-cyan-50/70 to-blue-50 p-6 shadow-sm">
-    <div class="grid gap-6 lg:grid-cols-[1fr_0.9fr] lg:items-center">
-      <div>
-        <p class="text-sm font-bold uppercase tracking-wide text-cyan-700">Your shortlist</p>
-        <h2 class="mt-2 text-3xl font-black text-slate-950">Save your shortlist for later.</h2>
-        <p class="mt-3 max-w-2xl text-slate-600">Save products in this browser without an account. Your list stays here between visits; clearing browser data can remove it.</p>
-      </div>
-      <div class="flex flex-wrap gap-3 lg:justify-end">
-         <a href="/cart/" class="brand-sheen inline-flex min-h-12 items-center justify-center rounded-2xl bg-slate-950 px-5 py-3 font-black text-white shadow-lg shadow-slate-950/15">Open saved list</a>
-        <a href="/quiz/" class="inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-5 py-3 font-black text-slate-950 ring-1 ring-slate-200 hover:bg-slate-50">Start with quiz</a>
-      </div>
-    </div>
-  </section>
-
-
-  <section class="mt-12 grid gap-6 lg:grid-cols-2">
-    {deals.slice(0, 4).map((deal) => <DealCard deal={deal} product={products.find((p) => p.data.slug === deal.data.productSlug)} />)}
-  </section>
-
-  <section class="mt-12 grid gap-6 md:grid-cols-3">
-    <a href="/calculator/" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md"><h2 class="text-2xl font-extrabold">Energy savings calculator</h2><p class="mt-2 text-slate-600">Estimate simple monthly savings from plugs, thermostats, lights, and sensors.</p></a>
-    <a href="/compare/" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md" data-fh-track="compare_open" data-cta-position="home_tools"><h2 class="text-2xl font-extrabold">Compare products</h2><p class="mt-2 text-slate-600">Side-by-side specs for curated smart home decisions.</p></a>
-    <a href="/quiz/" class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md"><h2 class="text-2xl font-extrabold">Get a recommendation</h2><p class="mt-2 text-slate-600">Answer a few questions and pick a practical smart home path.</p></a>
-  </section>
-
-  <section class="mt-12"><Newsletter source="home" /></section>
-
-  <script type="application/json" id="hero-products" set:html={JSON.stringify(heroProducts).replaceAll('<', '\\u003c')}></script>
-  <script>
-    import { setupHeroCarousel } from '../lib/hero-carousel.js';
-    const root = document.querySelector<HTMLElement>('[data-hero-showcase]');
-    const payload = document.querySelector<HTMLScriptElement>('#hero-products');
-    if (root && payload) setupHeroCarousel({ root, products: JSON.parse(payload.textContent || '[]') });
-  </script>
-
-  <style is:inline>
-    /* Preserve every card in HTML and keyboard order; skip only distant layout. */
-    .featured-products .product-card {
-      content-visibility: auto;
-      contain-intrinsic-block-size: auto 36rem;
-    }
-    .home-review-notes {
-      content-visibility: auto;
-      contain-intrinsic-block-size: auto 96rem;
-    }
-    @media (min-width: 1024px) {
-      .home-review-notes { contain-intrinsic-block-size: auto 40rem; }
-    }
-    @media print {
-      .featured-products .product-card, .home-review-notes { content-visibility: visible; }
-    }
-
-  </style>
-
-  <style>
-    .hero-surface {
-      background-image:
-        radial-gradient(circle at 80% 18%, rgba(20,184,166,0.24), transparent 24%),
-        radial-gradient(circle at 12% 8%, rgba(37,99,235,0.55), transparent 34%),
-        linear-gradient(135deg, #020617 0%, #172554 42%, #075985 100%);
-      background-size: 140% 140%, 130% 130%, cover;
-      background-position: center top;
-    }
-
-
-
-    .home-hero-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.25rem; }
-    .home-hero-title { font-size: clamp(1.875rem, 4.2vw, 3.5rem); line-height: 1.08; }
-    .home-hero-showcase { padding: 1rem; border-radius: 1.25rem; }
-    .hero-product-stage { min-width: 0; }
-    .hero-product-photo { display: flex; align-items: center; justify-content: center; height: 12rem; background: #fff; }
-    .hero-product-image { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-    .home-hero-commerce { position: relative; display: grid; gap: 1rem; min-width: 0; border-radius: .875rem; }
-    .home-hero-price, .home-hero-buy { min-width: 0; }
-    .home-hero-buy { display: grid; align-content: center; gap: .5rem; }
-    .home-hero-discount { color: #fdba74; font-size: .875rem; font-weight: 800; }
-    .home-hero-discount[hidden] { display: none; }
-    .home-guide-grid { display: grid; gap: 0; padding: 0; list-style: none; }
-    .home-guide-grid li { min-width: 0; border-top: 1px solid #cbd5e1; }
-    .home-guide-grid a { display: block; min-height: 2.75rem; padding: 1.25rem 0; text-decoration: none; }
-    .home-guide-grid h3 { color: #0f2a52; font-size: 1.125rem; font-weight: 800; }
-    .home-guide-grid p { margin-top: .5rem; color: #475569; font-size: .875rem; line-height: 1.6; }
-    .home-guide-grid a > span { display: inline-block; margin-top: .75rem; color: #115e59; font-size: .875rem; font-weight: 750; }
-    .home-guide-grid a:hover > span, .home-guide-grid a:focus-visible > span { text-decoration: underline; text-underline-offset: .2em; }
-    .home-guide-grid a:focus-visible { outline: 3px solid #0e7490; outline-offset: 4px; }
-
-    /* The photo and buying action occupy separate rows at every size. */
-    @media (min-width: 640px) {
-      .home-hero-layout { padding: 2rem; gap: 2rem; }
-      .hero-product-photo { height: 20.25rem; }
-      .home-hero-commerce { grid-template-columns: minmax(0, 1fr) minmax(8.5rem, .7fr); align-items: center; }
-      .home-guide-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-    }
-    @media (min-width: 768px) {
-      .hero-product-photo { height: 22rem; }
-    }
-    @media (min-width: 1024px) {
-      .home-hero-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); padding: 2.5rem; gap: 2.5rem; }
-      .home-hero-intro { padding-top: 2rem; }
-    }
-    @media (max-width: 639px) {
-      .home-hero-actions > a { padding-inline: 1rem; }
-      .home-hero-showcase { padding: .875rem; }
-    }
-    [data-hero-showcase][data-reduced-motion="true"] .hero-slide,
-    [data-hero-showcase][data-reduced-motion="true"] .hero-dot span {
-      transition: none !important;
-    }
-
-    .hero-rating-row:has([data-hero-rating-stars][hidden]) { display: none; }
-
-    @media (max-width: 389px) {
-      .hero-dot-controls { display: grid; grid-template-columns: repeat(4, 2.75rem); }
-    }
-
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-showcase .hero-slide,
-      .hero-showcase .hero-dot span { transition: none !important; }
-    }
-
-  </style>
-
+  <div class="guide-updates">
+    <a href="/reviews/">Read research-based reviews →</a>
+    <a href="/rss.xml" data-fh-track="feed_follow" data-cta-position="home_return">Follow new guides via RSS ↗</a>
+  </div>
 </BaseLayout>
+
+<script>
+  import { getCartStore } from '../lib/cart-store.js';
+  import { savedPlans } from '../lib/home-plans';
+  import { trackEvent } from '../lib/analytics';
+  import { bindRoomChoice, setupRoomMotion } from '../lib/room-motion';
+  const saved = getCartStore();
+  function showSaved() {
+    const items = saved.getItems();
+    const heading = document.querySelector('#return-heading')!;
+    heading.textContent = items.length ? 'Back to your shortlist.' : 'Build your shortlist.';
+    heading.nextElementSibling!.textContent = items.length ? items.map((i: {name:string}) => i.name).slice(0,3).join(' · ') + (items.length > 3 ? ' and more' : '') : 'Save products in this browser without an account. Use Add to list to compare later. Your list is local, so clearing browser data can remove it.';
+    const link = document.querySelector<HTMLAnchorElement>('[data-list-start]')!;
+    link.href = items.length ? '/cart/' : '/products/';
+    link.firstChild!.textContent = items.length ? 'Open saved list ' : 'Browse devices ';
+    const compare = link.nextElementSibling as HTMLAnchorElement;
+    const plans=savedPlans(saved.getNamespace()).length;
+    if (plans) {
+      heading.textContent='Pick up where you left off.';
+      heading.nextElementSibling!.textContent=plans+(plans===1?' saved room plan':' saved room plans')+
+        (items.length?' and '+items.length+' individual '+(items.length===1?'model':'models'):'')+
+        ' in this browser. Review quantities and check current prices by store.';
+      link.href='/cart/#my-home';
+      link.firstChild!.textContent=plans===1?'Review my plan ':'Review my plans ';
+    }
+    compare.href = items.length >= 2 ? '/cart/#saved-comparison' : '/compare/';
+    compare.textContent = items.length >= 2 ? 'Compare saved models →' : 'Compare models →';
+  }
+  showSaved();
+  saved.subscribe(showSaved);
+  window.addEventListener('pageshow', showSaved);
+  window.addEventListener('storage',showSaved);
+  document.addEventListener('flowhome:plans-updated',showSaved);
+  const explorer = document.querySelector<HTMLElement>('[data-room-explorer]');
+  if (explorer) {
+    const all = (selector:string) => explorer.querySelectorAll<HTMLElement>(selector);
+    const tasks = all('[data-room-choice]');
+    const scenes = all('[data-scene-choice]');
+    const panels = all('[data-room-panel]');
+    const action = explorer.querySelector<HTMLAnchorElement>('[data-task-link]')!;
+    const status = explorer.querySelector<HTMLElement>('.v4-room-status')!;
+    const toggle = explorer.querySelector<HTMLButtonElement>('.room-clear')!;
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = setupRoomMotion(explorer, preference, key => select(key, false, true, 'photo'));
+    const chosen = new Map<string,string>();
+    let currentMotion: Animation[] = [];
+    function stopMotion() {
+      currentMotion.forEach(motion => motion.cancel());
+      currentMotion = [];
+    }
+    preference.addEventListener('change', stopMotion);
+    const note = explorer.querySelector<HTMLElement>('.room-load')!;
+    const photos = explorer.querySelectorAll<HTMLImageElement>('[data-photo]');
+    let pinsVisible = true;
+    function showPins(visible:boolean) {
+      pinsVisible = visible;
+      all('[data-pins]').forEach(el => el.hidden = !visible || !note.hidden || el.dataset.pins !== explorer!.dataset.scene);
+      toggle.querySelector('span')!.textContent = visible ? 'Hide pins' : 'Show pins';
+    }
+    function photoState() {
+      const photo = Array.from(photos).find(img => !img.hidden)!;
+      const ready = photo.complete && photo.naturalWidth > 0;
+      toggle.hidden = !ready;
+      note.hidden = ready;
+      note.textContent = ready ? '' : photo.complete ? 'Photo unavailable. Choose a device by name.' : 'Loading room…';
+      all('[data-objects]').forEach(el => el.hidden = !ready || el.dataset.objects !== photo.dataset.photo);
+      motion.photoLoaded(ready);
+      showPins(pinsVisible);
+    }
+    photos.forEach(img => {
+      img.addEventListener('load', photoState);
+      img.addEventListener('error', photoState);
+    });
+    let requestedScene = 0;
+    async function select(key:string, keyboard:boolean, announce=true, source?:'photo'|'pin'|'selector') {
+      const selected = Array.from(panels).find(panel => panel.dataset.roomPanel === key);
+      const group = Array.from(tasks).find(t => t.dataset.roomChoice === key)?.closest<HTMLElement>('[data-tasks]');
+      if (!selected || !group || !explorer) return;
+      const id = group.dataset.tasks!;
+      const changed = explorer.dataset.scene !== id;
+      const request = ++requestedScene;
+      // Keep the previous scene intact while a lazy photo is being decoded.
+      // A slower response must never undo a more recent choice.
+      scenes.forEach(button => button.removeAttribute('aria-busy'));
+      // Deep links and keyboard navigation need the new actions synchronously,
+      // even when the photo is still loading or the download fails.
+      if (changed && !keyboard) {
+        const next = Array.from(photos).find(img => img.dataset.photo===id)!;
+        const button = Array.from(scenes).find(scene => scene.dataset.sceneChoice===id)!;
+        button.setAttribute('aria-busy','true');
+        next.loading = 'eager';
+        try { await next.decode(); } catch { /* photoState keeps the named choices active on error. */ }
+        if (request!==requestedScene) return;
+        button.removeAttribute('aria-busy');
+      }
+      chosen.set(id, key);
+      stopMotion();
+      explorer.dataset.keyboard = String(keyboard);
+      explorer.dataset.scene = id;
+      explorer.dataset.task = key;
+      if(announce) document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:key}));
+      if (source) trackEvent('device_select',{
+        page_type:'home',cta_position:source,
+        product_slug:selected.dataset.activeSlug || selected.querySelector<HTMLElement>('.room-save')?.dataset.productSlug,
+      });
+      all('[data-room-next]').forEach(el => el.hidden = el.dataset.roomNext !== key);
+      const art = selected.querySelector<HTMLImageElement>('img');
+      const background = explorer.querySelector<HTMLElement>('.room-depth')!;
+      background.style.backgroundImage=art?.src.startsWith(location.origin+'/images/')?'url("'+art.src+'")':'none';
+      motion.select(!keyboard || !announce);
+      scenes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sceneChoice === id)));
+      all('[data-tasks]').forEach(el => el.hidden = el !== group);
+      photos.forEach(el => {
+        el.hidden = el.dataset.photo !== id;
+        if (!el.hidden) el.loading = 'eager';
+      });
+      photoState();
+      tasks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roomChoice === key)));
+      panels.forEach(panel => {
+        const active = selected === panel;
+        panel.setAttribute('aria-hidden', String(!active));
+        panel.inert = !active;
+      });
+      const {guide, action:label, quiz} = selected.dataset;
+      action.setAttribute('href', guide!);
+      action.firstChild!.textContent = label!;
+      document.querySelectorAll<HTMLAnchorElement>('[data-room-quiz]').forEach(el => el.href = '/quiz/?goal=' + quiz);
+      const name = selected.querySelector('.v4-dock-label')!.textContent;
+      if (announce) status.textContent = name + '. ' + selected.querySelector('h2')!.textContent;
+      // A single cue travels from the fixed marker to its object. Never animate the hit target.
+      if (keyboard || preference.matches || !selected.animate || !announce) return;
+      const point = explorer.querySelector<HTMLElement>('[data-callout="'+key+'"] .room-point')!;
+      const ease = 'cubic-bezier(.215,.61,.355,1)';
+      if (changed) currentMotion.push(explorer.querySelector('[data-photo]:not([hidden])')!.animate(
+        [{opacity:.85},{opacity:1}], {duration:200,easing:ease}));
+      currentMotion.push(point.firstElementChild!.animate([{transform:'scale(1)',opacity:1},{transform:'scale(2.8)',opacity:0}], {duration:260,easing:ease}));
+      currentMotion.push(selected.querySelector('img')!.animate(
+        [{opacity:.5, transform:'translateY(5px)'},{opacity:1, transform:'translateY(0)'}], {duration:200,easing:ease}));
+    }
+    scenes.forEach(button => bindRoomChoice(button, keyboard => {
+      const id = button.dataset.sceneChoice!;
+      const initial = explorer.querySelector<HTMLElement>('[data-tasks="'+id+'"] button')!;
+      select(chosen.get(id) ?? initial.dataset.roomChoice!, keyboard);
+    }));
+    tasks.forEach(button => bindRoomChoice(button, keyboard =>
+      select(button.dataset.roomChoice!, keyboard, true, button.classList.contains('v4-hotspot')?'pin':'selector')));
+    toggle.addEventListener('click', () => showPins(!pinsVisible));
+    all('.room-picker, .v4-room-panel:not([data-plan-only]) .room-save').forEach(el => el.hidden = false);
+    const linkedChoice = () => Array.from(panels).find(panel => '#explore-'+panel.dataset.roomPanel === location.hash)?.dataset.roomPanel;
+    document.addEventListener('flowhome:studio-scene',e=>{
+      const key=(e as CustomEvent).detail as string;
+      if(key!==explorer.dataset.task)select(key,true,false);
+    });
+    const active=document.querySelector<HTMLElement>('#studio:not([hidden])')?.dataset.mode;
+    const opened=linkedChoice();
+    select(opened ?? (active!=='movie'?active:undefined) ?? explorer.dataset.task!, true, false);
+    if(opened) document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:opened}));
+    window.addEventListener('hashchange', () => {
+      const target = linkedChoice();
+      if (target) select(target, true);
+    });
+    explorer.dataset.enhanced = 'true';
+  }
+</script>

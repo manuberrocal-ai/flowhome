@@ -1,14 +1,57 @@
 ﻿---
-
+import { publicConfig } from '../lib/public-config';
+import { getCollection } from 'astro:content';
+import { getDealStatus } from '../lib/deal-state';
+import { getCommerceData } from '../lib/commerce-data';
+const items = await getCollection('products');
+const now = new Date();
+const expires = (await getCollection('deals', ({data}) => !data.archived)).flatMap(({data}) => {
+  const product = items.find(p => p.data.slug === data.productSlug && p.data.asin === data.asin)?.data;
+  const deal = getDealStatus({start:data.startDate, end:data.endDate},now);
+  if (!product || product.affiliateUrl !== data.affiliateUrl || product.price !== data.dealPrice || deal.status !== 'active') return [];
+  const offer = getCommerceData(product,now);
+  return offer.showPromotion ? [Math.min(...[deal.endIso,offer.priceExpiresAt,offer.availabilityExpiresAt].map(x=> Date.parse(x ?? '')))] : [];
+}).filter(Number.isFinite);
+const dealEnd = Math.max(0,...expires);
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const currentPage = (href: string) => currentPath === (href.replace(/\/+$/, '') || '/') ? 'page' as const : undefined;
+const icons: Record<string,string> = {
+  Products: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  Guides: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1Zm0 0v14',
+  Tools: 'M4 6h5m4 0h7M4 18h10m4 0h2M4 12h2m4 0h10M9 4h4v4H9zM6 10h4v4H6zM14 16h4v4h-4z',
+  Thermostats: 'M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0ZM17 6h3m-3 4h2',
+  'Security cameras': 'M3 6h12v12H3zM15 10l6-3v10l-6-3z',
+  'Video doorbells': 'M7 2h10v20H7zM10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M10 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  'Smart locks': 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+  'Robot vacuums': 'M2 12a10 8 0 1 0 20 0 10 8 0 1 0-20 0M3 14q9 6 18 0M10 9h4',
+  'Smart blinds': 'M3 4h18M4 8h16M4 12h16M4 16h16M4 20h9M17 4v16l1 2h-2l1-2',
+  'Blind motor fit guide': 'M3 3h18v18H3zM7 3v5m5-5v3m5-3v5M8 14l3 3 5-6',
+  'Air purifiers': 'M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-2-5M5 16h9a3 3 0 1 1-3 3',
+  Lighting:'M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Zm1 4h4',
+  Plugs:'M8 3v6m8-6v6M5 9h14v3a7 7 0 1 1-14 0Zm7 10v3',
+  Speakers:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+  Displays:'M2 4h20v13H2zM8 21h8m-4-4v4',
+  Hubs:'M9 9h6v6H9zM12 3v6m0 6v6M3 12h6m6 0h6',
+  'Product comparison':'M3 5h7v14H3zM14 5h7v14h-7z',
+  'Search FlowHome':'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6',
+  'Savings calculator':'M4 2h16v20H4zM8 6h8M8 11h1m6 0h1M8 16h1m6 0h1',
+  'Smart home quiz':'M8 8a4 4 0 1 1 7 3l-3 3v1m0 4v1',
+  'Room configurator': 'M3 7h8m4 0h6M3 17h4m4 0h10M11 5h4v4h-4zM7 15h4v4H7z',
+  'Starter kit':'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4m-8 4v10',
+  'Google Home devices':'M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7',
+  'Security basics':'M12 3 4 6v6q0 6 8 10 8-4 8-10V6zM9 12l2 2 4-4',
+  'Renter-friendly gear':'M12 11a5 5 0 1 0-2-2L2 17v5h5v-3h3v-3l4-4',
+  'Alexa devices':'M3 12h2m3-5v10m4-14v18m4-14v10m3-5h2',
+};
 const navItems = [
   {
     label: 'Products',
     href: '/products/',
-    featured: 'Browse all smart-home gear',
+    featured: 'Find a device by category',
     children: [
       { label: 'All products', href: '/products/' },
+      { label: 'Smart blinds', href: '/category/smart-blinds/' },
+      { label: 'Air purifiers', href: '/category/air-purifier/' },
       { label: 'Thermostats', href: '/category/smart-thermostat/' },
       { label: 'Security cameras', href: '/category/security-camera/' },
       { label: 'Video doorbells', href: '/category/video-doorbell/' },
@@ -24,9 +67,10 @@ const navItems = [
   {
     label: 'Guides',
     href: '/best/',
-    featured: 'Best picks by room and ecosystem',
+    featured: 'Choose a setup for your home',
     children: [
       { label: 'Best picks hub', href: '/best/' },
+      { label: 'Blind motor fit guide', href: '/plans/automate-blinds/' },
       { label: 'Starter kit', href: '/best/best-smart-home-starter-kit/' },
       { label: 'Alexa devices', href: '/best/best-alexa-smart-home-devices/' },
       { label: 'Google Home devices', href: '/best/best-google-home-starter-devices/' },
@@ -38,15 +82,16 @@ const navItems = [
   {
     label: 'Tools',
     href: '/calculator/',
-    featured: 'Compare, calculate, and choose faster',
+    featured: 'Check your options',
     children: [
+      { label: 'Room configurator', href: '/#studio' },
       { label: 'Savings calculator', href: '/calculator/' },
       { label: 'Product comparison', href: '/compare/' },
       { label: 'Smart home quiz', href: '/quiz/' },
       { label: 'Search FlowHome', href: '/search/' },
     ],
   },
-  { label: 'Deals', href: '/deals/', children: [] },
+  { label: dealEnd ? 'Deals' : 'Compare', href: dealEnd ? '/deals/' : '/compare/', children: [] },
   { label: 'Reviews', href: '/reviews/', children: [] },
 ];
 ---
@@ -69,28 +114,27 @@ const navItems = [
               <span class="nav-menu-kicker text-xs font-black uppercase tracking-[0.18em]">{item.label}</span>
               <span class="mt-1 block text-sm font-bold text-slate-950">{item.featured}</span>
             </a>
-            <div class="my-2 h-px bg-slate-700"></div>
-            <div class="grid gap-1">
+            <div class="menu-destinations">
               {item.children.map((child) => (
-                <a href={child.href} class="nav-menu-link" aria-current={currentPage(child.href)}>{child.label}</a>
+                <a href={child.href} class="nav-menu-link" aria-current={currentPage(child.href)}><svg class="menu-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d={icons[child.label] ?? icons[item.label]} /></svg>{child.label}</a>
               ))}
             </div>
           </div>
         </div>
       ) : (
-        <a class="nav-link" href={item.href} aria-current={currentPage(item.href)}>{item.label}</a>
+        <a data-offer-nav={["/compare/","/deals/"].includes(item.href) ? "true" : undefined} data-nav-until={item.href === "/deals/" ? dealEnd : undefined} class="nav-link" href={item.href} aria-current={currentPage(item.href)}>{item.label}</a>
       ))}
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
-      <a href="/account/" class="account-avatar-link relative hidden h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-200 hover:shadow-md sm:inline-flex" aria-label="Open account" data-header-avatar-link>
+      {publicConfig.authEnabled ? (<a href="/account/" class="account-avatar-link relative hidden h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-200 hover:shadow-md sm:inline-flex" aria-label="Open account" data-header-avatar-link>
         <svg class="data-header-avatar-default h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="2" />
           <path d="M5.75 20a6.25 6.25 0 0 1 12.5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
         <img class="data-header-avatar-img absolute inset-0 h-full w-full rounded-full object-cover" alt="" width="44" height="44" loading="lazy" decoding="async" hidden />
         <span class="data-header-avatar-initials text-sm font-black" aria-hidden="true" hidden></span>
-      </a>
+      </a>) : (<a href="/search/" aria-label="Search FlowHome" class="hidden h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-900 shadow-sm sm:inline-flex"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>)}
       <a href="/cart/" class="header-saved-list inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 hover:bg-slate-100" aria-current={currentPage('/cart/')}>
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
         <span>Saved list</span><span data-header-list-count class="font-black tabular-nums" hidden>0</span>
@@ -104,32 +148,33 @@ const navItems = [
   <div id="mobile-menu" class="mobile-panel border-t border-slate-200 bg-white lg:hidden" hidden>
     <nav class="mx-auto max-w-7xl px-4 py-4 sm:px-6" aria-label="Mobile navigation">
       <div class="space-y-1">
+        <a href="/search/" class="mobile-nav-link sm:hidden">Search FlowHome</a>
         {navItems.map((item) => item.children.length > 0 ? (
           <div class="mobile-nav-group">
             <button class="mobile-nav-trigger" type="button" aria-expanded="false" aria-controls={`mobile-submenu-${item.label.toLowerCase()}`}>
-              <span>{item.label}</span>
+              <span><svg class="menu-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d={icons[item.label]} /></svg>{item.label}</span>
               <svg class="mobile-chevron h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
             </button>
             <div class="mobile-submenu" id={`mobile-submenu-${item.label.toLowerCase()}`} inert>
               <a href={item.href} class="mobile-submenu-link font-bold text-slate-900">{item.featured}</a>
-              {item.children.map((child) => <a href={child.href} class="mobile-submenu-link" aria-current={currentPage(child.href)}>{child.label}</a>)}
+              {item.children.map((child) => <a href={child.href} class="mobile-submenu-link" aria-current={currentPage(child.href)}><svg class="menu-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d={icons[child.label] ?? icons[item.label]} /></svg>{child.label}</a>)}
             </div>
           </div>
         ) : (
-          <a href={item.href} class="mobile-nav-link" aria-current={currentPage(item.href)}>{item.label}</a>
+          <a data-offer-nav={["/compare/","/deals/"].includes(item.href) ? "true" : undefined} data-nav-until={item.href === "/deals/" ? dealEnd : undefined} href={item.href} class="mobile-nav-link" aria-current={currentPage(item.href)}>{item.label}</a>
         ))}
       </div>
       <div class="mt-4 grid gap-2 sm:grid-cols-2">
-        <a href="/account/" class="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-black text-slate-800 shadow-sm">
+        {publicConfig.authEnabled ? (<a href="/account/" class="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-black text-slate-800 shadow-sm">
             <span class="relative grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-slate-950 text-white" aria-hidden="true">
             <svg class="data-header-avatar-default h-4 w-4" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="2" /><path d="M5.75 20a6.25 6.25 0 0 1 12.5 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
             <img class="data-header-avatar-img absolute h-8 w-8 rounded-full object-cover" alt="" width="32" height="32" loading="lazy" decoding="async" hidden />
             <span class="data-header-avatar-initials text-xs font-black" hidden></span>
           </span>
           Profile
-        </a>
+        </a>) : (<a class="mobile-nav-link" href="/quiz/">Setup quiz</a>)}
         <a href="/cart/" class="flex min-h-12 items-center justify-center rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-center text-sm font-bold text-slate-900" aria-current={currentPage('/cart/')}>Review saved list</a>
-        <a href="#language-options" class="mobile-nav-link min-h-12 justify-center sm:col-span-2">Language options</a>
+        <p class="px-4 py-3 text-center text-sm text-slate-600 sm:col-span-2">English · United States</p>
       </div>
     </nav>
   </div>
@@ -137,11 +182,24 @@ const navItems = [
 
 <script>
   import { getCartStore, getUniqueItemCount } from '../lib/cart-store.js';
+  import { roomRecords } from '../lib/room-index';
 
   // A separate subscription keeps the header current without stealing the dock's single count hook.
+  document.querySelectorAll<HTMLAnchorElement>('[data-nav-until]').forEach(link => {
+    const update = () => {
+      if (!link.dataset.liveDeal && Date.now() >= Number(link.dataset.navUntil)) {
+        link.href = '/compare/';
+        link.textContent = 'Compare';
+        clearInterval(timer);
+      }
+    };
+    const timer = setInterval(update,1000);
+    update();
+    window.addEventListener('pageshow', update);
+  });
   const listStore = getCartStore();
   const renderListCount = () => {
-    const count = getUniqueItemCount(listStore.getItems());
+    const count = getUniqueItemCount(listStore.getItems()) + roomRecords(listStore.getNamespace()).length;
     document.querySelectorAll<HTMLElement>('[data-header-list-count]').forEach((element) => {
       element.textContent = String(count);
       element.hidden = count === 0;
@@ -149,25 +207,53 @@ const navItems = [
   };
   renderListCount();
   listStore.subscribe(renderListCount);
+  window.addEventListener('storage', renderListCount);
+  window.addEventListener('pageshow', renderListCount);
+  document.addEventListener('flowhome:plans-updated', renderListCount);
   document.addEventListener('astro:page-load', renderListCount);
 
   (() => {
     // Ordinary navigation links, not an application menu. Enter still follows
     // the parent route; Tab and ArrowDown expose its category links.
-    document.querySelectorAll<HTMLElement>('.nav-dropdown').forEach((group) => {
+    const groups = document.querySelectorAll<HTMLElement>('.nav-dropdown');
+    let closeCurrent: (() => void) | undefined;
+    groups.forEach((group) => {
       const link = group.querySelector<HTMLAnchorElement>(':scope > .nav-link');
       const menu = group.querySelector<HTMLElement>('.nav-menu');
       if (!link || !menu) return;
+      let closeTimer: number | undefined;
+      let touchOpen = false;
+      const close = (): void => setOpen(false);
       const setOpen = (open: boolean) => {
+        window.clearTimeout(closeTimer);
+        if (open && closeCurrent !== close) {
+          closeCurrent?.();
+          closeCurrent = close;
+        } else if (!open && closeCurrent === close) closeCurrent = undefined;
         group.dataset.open = String(open);
         link.setAttribute('aria-expanded', String(open));
         menu.inert = !open;
       };
       group.dataset.enhanced = 'true';
       setOpen(false);
-      group.addEventListener('pointerenter', () => setOpen(true));
+      group.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') setOpen(true);
+      });
+      link.addEventListener('pointerdown', event => {
+        touchOpen = event.pointerType !== 'mouse' && group.dataset.open !== 'true';
+      });
+      link.addEventListener('click', event => {
+        if (touchOpen && event.detail) {
+          event.preventDefault();
+          setOpen(true);
+        }
+        touchOpen = false;
+      });
+      document.addEventListener('pointerdown', event => {
+        if (!group.contains(event.target as Node)) setOpen(false);
+      });
       group.addEventListener('pointerleave', () => {
-        if (!group.contains(document.activeElement)) setOpen(false);
+        if (!group.contains(document.activeElement)) closeTimer = window.setTimeout(close, 160);
       });
       group.addEventListener('focusin', () => setOpen(true));
       group.addEventListener('focusout', (event) => {
@@ -185,12 +271,31 @@ const navItems = [
         }
       });
     });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeCurrent?.();
+    });
     const button = document.querySelector<HTMLButtonElement>('.mobile-menu-btn');
     const panel = document.getElementById('mobile-menu');
     const openIcon = '<svg class="menu-icon h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>';
     const closeIcon = '<svg class="menu-icon h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>';
 
     if (button && panel) {
+      const closePanel = () => {
+        panel.hidden = true;
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', 'Open menu');
+        button.innerHTML = openIcon;
+      };
+      const dismissOutside = (event: Event) => {
+        if (!panel.hidden && !panel.contains(event.target as Node) && !button.contains(event.target as Node)) closePanel();
+      };
+      document.addEventListener('pointerdown', dismissOutside);
+      document.addEventListener('focusin', dismissOutside);
+      // A link to a section of the same page does not reload the header.
+      panel.addEventListener('click',event=>{
+        if ((event.target as Element).closest('a[href]')) closePanel();
+      });
+      matchMedia('(min-width: 1024px)').addEventListener('change', closePanel);
       button.addEventListener('click', () => {
         const willOpen = panel.hidden;
         panel.hidden = !willOpen;
@@ -199,11 +304,8 @@ const navItems = [
         button.innerHTML = willOpen ? closeIcon : openIcon;
       });
       document.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || panel.hidden || !(panel.contains(document.activeElement) || document.activeElement === button)) return;
-        panel.hidden = true;
-        button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-label', 'Open menu');
-        button.innerHTML = openIcon;
+        if (event.key !== 'Escape' || panel.hidden) return;
+        closePanel();
         button.focus();
       });
     }
@@ -211,6 +313,12 @@ const navItems = [
     document.querySelectorAll('.mobile-nav-trigger').forEach((trigger) => {
       trigger.addEventListener('click', () => {
         const group = trigger.closest('.mobile-nav-group');
+        document.querySelectorAll('.mobile-nav-group.is-open').forEach(other => {
+          if (other === group) return;
+          other.classList.remove('is-open');
+          other.querySelector('button')?.setAttribute('aria-expanded', 'false');
+          other.querySelector('.mobile-submenu')?.setAttribute('inert', '');
+        });
         const isOpen = group?.classList.toggle('is-open') || false;
         trigger.setAttribute('aria-expanded', String(isOpen));
         const submenu = group?.querySelector<HTMLElement>('.mobile-submenu');
@@ -231,129 +339,77 @@ const navItems = [
     .site-header > div:first-child { gap: .5rem; padding-inline: .75rem; }
     .site-header a[aria-label="FlowHome home"] img { max-width: 8rem; height: auto; }
   }
-  .site-header { transition: box-shadow 180ms ease, border-color 180ms ease; }
-  .site-header:hover { box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07); }
+  .site-header { box-shadow:0 2px 5px #061e3617,0 10px 22px -8px #0c2d5057; }
+  .site-header :focus-visible { outline:3px solid #00847e; outline-offset:1px; }
   .nav-link {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    padding: 0.65rem 0.85rem;
-    color: #334155;
-    font-size: 0.9rem;
-    font-weight: 800;
-    transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    display:inline-flex; align-items:center; padding:10px 14px; min-height:44px;
+    color:#102f4d; font-size:.91rem; font-weight:750; border-radius:10px;
   }
-  .nav-link:hover, .nav-dropdown:hover > .nav-link, .nav-dropdown:focus-within > .nav-link { background: #111827; color: #ffffff; transform: translateY(-1px); }
-  .nav-dropdown:hover > .nav-link svg, .nav-dropdown:focus-within > .nav-link svg { color: #ffffff; }
-  .nav-dropdown {
-    position: relative;
-    padding-bottom: 0.35rem;
-    margin-bottom: -0.35rem;
-  }
-  .nav-dropdown::after {
-    content: "";
-    position: absolute;
-    left: -0.35rem;
-    right: -0.35rem;
-    top: 100%;
-    height: 0.75rem;
-  }
+  .nav-dropdown { position:relative; }
+  .nav-dropdown[data-open=true] > .nav-link, .nav-link:hover { background:#102f4d; color:white; }
+  .nav-dropdown[data-open=true] > .nav-link svg { color:#83e1d2; transform:rotate(180deg); }
+  .nav-link svg { transition:transform 160ms var(--v4-ease); }
   .nav-menu {
-    position: absolute;
-    left: 0;
-    top: calc(100% + 0.32rem);
-    width: min(22rem, 90vw);
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    border: 1px solid #334155;
-    border-radius: 1.25rem;
-    background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
-    padding: 0.65rem;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.14);
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-7px) scale(0.985);
-    pointer-events: none;
-    transform-origin: top left;
-    transition: opacity 190ms ease, transform 210ms cubic-bezier(.2,.8,.2,1);
+    position:absolute; left:-18px; top:100%; width:24rem;
+    max-height: calc(100dvh - 5rem); overflow-y: auto; overscroll-behavior-y: contain;
+    background:white; padding:8px; box-shadow:0 20px 50px #102f4d30,0 2px 6px #102f4d1a;
+    border:1px solid #c9d8df; border-radius:16px;
+    opacity:0; visibility:hidden; pointer-events:none; transition:opacity 160ms var(--v4-ease);
   }
+  .nav-dropdown[data-menu=products] .nav-menu { width:28rem; }
+  .nav-dropdown[data-menu=products] .menu-destinations { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .nav-dropdown[data-menu=tools] .nav-menu { left:-60px; }
   .nav-dropdown:not([data-enhanced]):hover .nav-menu,
   .nav-dropdown:not([data-enhanced]):focus-within .nav-menu,
-  .nav-dropdown[data-open="true"] .nav-menu {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0) scale(1);
-    pointer-events: auto;
-    transition-delay: 0s;
+  .nav-dropdown[data-open=true] .nav-menu { opacity:1; visibility:visible; pointer-events:auto; }
+  .nav-menu-feature { display:block; padding:16px 44px 16px 16px; background:var(--fh-panel-blue); border-radius:10px; }
+  .nav-menu-feature .nav-menu-kicker { color:#83e1d2; }
+  .nav-menu-feature span:last-child { color:white; font-size:1.05rem; }
+  .nav-menu-feature::after { content:'↗'; color:#83e1d2; position:absolute; top:27px; right:26px; }
+  .menu-destinations { display:grid; margin-top:6px; gap:2px; }
+  .menu-symbol { width:19px; height:19px; flex:none; color:#00726c; }
+  .nav-menu-link, .mobile-submenu-link {
+    display:flex; align-items:center; gap:12px; color:#102f4d; font-size:.88rem; font-weight:650;
+    min-height:46px; padding:8px 12px; border-radius:8px;
   }
-  .nav-menu-feature,
-  .nav-menu-link {
-    display: block;
-    border-radius: 0.9rem;
-    padding: 0.7rem 0.85rem;
-    text-decoration: none;
-    transition: background 150ms ease, color 150ms ease, transform 150ms ease;
-  }
-  .nav-menu-feature { background: linear-gradient(135deg, #0f172a, #164e63); color: #ffffff; }
-  .nav-menu-feature span { color: #ffffff !important; }
-  .nav-menu-feature .nav-menu-kicker { color: #67e8f9 !important; }
-  .nav-dropdown[data-menu="guides"] .nav-menu-feature .nav-menu-kicker { color: #c084fc !important; }
-  .nav-dropdown[data-menu="tools"] .nav-menu-feature .nav-menu-kicker { color: #fbbf24 !important; }
-  .nav-menu-link { color: #e5e7eb; font-size: 0.9rem; font-weight: 700; }
-  .nav-menu-link:hover { background: #1f2937; color: #ffffff; transform: translateX(2px); }
-  @media (prefers-reduced-motion: reduce) {
-    .nav-menu { transition: opacity 120ms ease; transform: none; }
-    .nav-dropdown:hover .nav-menu,
-    .nav-dropdown:focus-within .nav-menu { transform: none; }
-  }
+  .nav-menu-link:hover,.mobile-submenu-link:hover,.nav-menu-link[aria-current],.mobile-submenu-link[aria-current] { background:#def3ee; }
+  .site-header .header-saved-list { background:#e1f5f0; color:#113d54; border-color:#aad5cd; }
   .mobile-panel {
-    max-height: calc(100dvh - 5rem);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    background: #111827 !important;
-    border-color: #1f2937 !important;
-    animation: mobileMenuDown 220ms ease-out;
+    position:absolute; top:100%; left:0; right:0; max-height: calc(100dvh - 5rem);
+    overflow-y: auto; overscroll-behavior-y: contain;
+    background:#102f4d; border-radius:0 0 18px 18px; box-shadow:0 16px 36px #102f4d45;
+    animation: mobileMenuDown 170ms var(--v4-ease);
   }
-  @keyframes mobileMenuDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-  .mobile-nav-link,
-  .mobile-nav-trigger {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    border: 0;
-    border-radius: 1rem;
-    background: transparent;
-    padding: 0.9rem 0.95rem;
-    color: #f8fafc;
-    text-align: left;
-    font-size: 0.98rem;
-    font-weight: 850;
+  @keyframes mobileMenuDown { from { opacity: 0; transform: translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+  .mobile-nav-link,.mobile-nav-trigger {
+    display:flex; width:100%; justify-content:space-between; align-items:center;
+    padding:12px; font-weight:750; color:white; border-bottom:1px solid #365472;
   }
-  .mobile-nav-link:hover,
-  .mobile-nav-trigger:hover { background: #1f2937; color: #ffffff; }
+  .mobile-nav-trigger span { display:flex; gap:12px; align-items:center; }
+  .mobile-nav-trigger .menu-symbol,.mobile-chevron { color:#83e1d2; }
+  .mobile-nav-trigger[aria-expanded=true] { color:#83e1d2; border:0; }
   .mobile-chevron { transition: transform 180ms ease; }
-  .mobile-nav-group.is-open .mobile-chevron { transform: rotate(180deg); }
-  .mobile-submenu {
-    margin-left: 0.95rem;
-    max-height: 0;
-    overflow: hidden;
-    border-left: 2px solid #334155;
-    padding-left: 0.85rem;
-    transition: none;
+  .mobile-nav-group.is-open .mobile-chevron { transform:rotate(180deg); }
+  .mobile-submenu { display:none; transition:none; background:white; padding:6px; border-radius:12px; }
+  .mobile-nav-group.is-open .mobile-submenu { display:grid; }
+  .mobile-submenu-link:first-child { background:#def3ee; font-weight:800; }
+  .mobile-panel nav > div:last-child > p { color:#d6e6ed; }
+  .mobile-panel :focus-visible { outline-color:#83e1d2; }
+  .mobile-submenu :focus-visible { outline-color:#00726c; }
+  @media (prefers-reduced-motion:no-preference) {
+    .nav-dropdown[data-enhanced] .nav-menu {
+      transform-origin:68px top; transform:translateY(-5px) scale(.985);
+      transition:opacity 155ms var(--v4-ease),transform 185ms var(--v4-ease);
+    }
+    .nav-dropdown[data-enhanced][data-open=true] .nav-menu { transform:none; }
+    .nav-dropdown:has(:focus-visible) .nav-menu,
+    .nav-link:focus-visible svg, .mobile-nav-trigger:focus-visible .mobile-chevron { transition:none; }
+    .site-header:has(.mobile-menu-btn:focus-visible) .mobile-panel { animation:none; }
   }
-  .mobile-nav-group.is-open .mobile-submenu { max-height: 42rem; padding-bottom: 0.55rem; }
-  .mobile-submenu-link {
-    display: block;
-    border-radius: 0.8rem;
-    padding: 0.55rem 0.7rem;
-    color: #dbeafe;
-    font-size: 0.9rem;
-    font-weight: 650;
+  @media (prefers-reduced-motion:reduce) {
+    .mobile-panel { animation:none; }
+    .mobile-chevron, .nav-menu, .nav-link svg { transition:none; }
   }
-  .mobile-submenu-link:hover { background: #1f2937; color: #ffffff; }
-  .mobile-submenu-link.font-bold { color: #ffffff !important; }
 </style>
 
 <script>

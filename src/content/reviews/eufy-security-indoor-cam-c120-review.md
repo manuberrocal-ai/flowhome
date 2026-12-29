@@ -3,6 +3,9 @@ title: "Eufy Indoor Cam C120 Review: Indoor Placement and Storage Choices"
 description: "A practical FlowHome review of Eufy Security Indoor Cam C120 with setup notes, ecosystem compatibility, privacy tradeoffs, and buying timing."
 pubDate: 2026-06-29
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Choose local or cloud recording for an indoor camera."
+  tradeoff: "Cloud features may cost extra. Check the recording plan and storage you’ll need."
 productSlug: eufy-security-indoor-cam-c120
 category: security-camera
 tags: ["smart home", "review", "security-camera", "indoor-camera", "homekit"]

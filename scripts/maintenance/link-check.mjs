@@ -2,6 +2,8 @@
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readProducts, readDeals } from '../lib/content-utils.mjs';
+import { getDealStatus } from '../../src/lib/deal-state.ts';
+import { formatCommerceDate } from '../../src/lib/commerce-data.ts';
 
 export const REQUIRED_REL = 'nofollow sponsored noopener noreferrer';
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -25,22 +27,22 @@ export function validateCommercialLink(value, path = 'unknown') {
   const isCart = url.pathname === '/gp/aws/cart/add.html';
   if (!isProduct && !isCart) problems.push(issue(path, 'Destination must be /dp/{ASIN} or /gp/aws/cart/add.html'));
   const entries = [...url.searchParams.entries()];
-  if (isProduct && (entries.length !== 1 || entries[0][0] !== 'tag' || entries[0][1] !== 'flowhome-20')) {
-    problems.push(issue(path, 'Product URL permits only tag=flowhome-20'));
+  if (isProduct && (entries.length !== 1 || entries[0][0] !== 'tag' || entries[0][1] !== 'flowhomedev-20')) {
+    problems.push(issue(path, 'Product URL permits only tag=flowhomedev-20'));
   }
   if (isCart) {
     const asins = new Map();
     const quantities = new Map();
     let tags = 0;
     for (const [key, parameter] of entries) {
-      if (key === 'AssociateTag' && parameter === 'flowhome-20') { tags += 1; continue; }
+      if (key === 'AssociateTag' && parameter === 'flowhomedev-20') { tags += 1; continue; }
       const asin = /^ASIN\.([1-9]\d*)$/.exec(key);
       if (asin && ASIN_PATTERN.test(parameter) && !asins.has(asin[1])) { asins.set(asin[1], parameter); continue; }
       const quantity = /^Quantity\.([1-9]\d*)$/.exec(key);
       if (quantity && POSITIVE_INTEGER_PATTERN.test(parameter) && !quantities.has(quantity[1])) { quantities.set(quantity[1], parameter); continue; }
       problems.push(issue(path, `Cart URL has a forbidden or malformed parameter: ${key}`));
     }
-    if (tags !== 1) problems.push(issue(path, 'Cart URL must include exactly one AssociateTag=flowhome-20'));
+    if (tags !== 1) problems.push(issue(path, 'Cart URL must include exactly one AssociateTag=flowhomedev-20'));
     if (!asins.size || asins.size !== quantities.size || [...asins.keys()].some((index) => !quantities.has(index))) {
       problems.push(issue(path, 'Cart URL must include paired ASIN.N and Quantity.N entries'));
     }
@@ -61,11 +63,17 @@ export function validateCtaContract(cta, path = 'unknown') {
 }
 
 export function linkHealth(metadata, now = new Date()) {
-  const checked = metadata.priceLastChecked || metadata.ratingLastChecked || metadata.lastChecked || metadata.updatedAt;
-  if (!checked) return { status: 'unknown', reason: 'No local freshness date is recorded' };
-  const date = new Date(checked);
-  if (Number.isNaN(date.getTime())) return { status: 'unknown', reason: `Freshness date cannot be parsed: ${checked}` };
-  const ageDays = Math.floor((now.getTime() - date.getTime()) / 86_400_000);
+  const dates = [metadata.priceLastChecked, metadata.ratingLastChecked].filter(d=>d!=null);
+  if (!dates.length && metadata.lastChecked) dates.push(metadata.lastChecked);
+  if (!dates.length || !Number.isFinite(+now) || dates.some(d=>!formatCommerceDate(d) || Date.parse(d)>+now)) {
+    return { status: 'unknown', reason: 'Missing, invalid or future observation date' };
+  }
+  const ageDays = Math.floor((+now - Math.min(...dates.map(d=>Date.parse(d)))) / 86_400_000);
+  // Original dates remain as provenance. A price-less editorial record is not a fresh offer.
+  if (metadata.priceSource==='manual' && metadata.priceLastChecked && metadata.ratingLastChecked &&
+    ['price','originalPrice','discountPct','ownerRating','ownerRatingCount','availabilityStatus'].every(k=>metadata[k]==null)) {
+    return { status:'retired', reason:'Historical observations removed. Awaiting an authorized source.' };
+  }
   return ageDays > 90 ? { status: 'stale', reason: `Local freshness date is ${ageDays} days old` } : { status: 'valid', reason: 'Local metadata is current' };
 }
 
@@ -112,7 +120,12 @@ export function checkCommercialLinks({ items = [], ctas = [], now = new Date() }
   for (const item of items) {
     const path = `catalog:${item.slug || 'unknown'}`;
     const broken = validateCommercialLink(item.affiliateUrl, path);
+    if (!broken.length && item.asin && new URL(item.affiliateUrl).pathname.replace(/\/$/,'') !== '/dp/'+item.asin) broken.push(issue(path,'Retailer destination does not match catalog ASIN'));
     if (broken.length) findings.push(...broken);
+    else if (item.productSlug || item.endDate!=null || item.dealPrice!=null) {
+      const {status}=getDealStatus({start:item.startDate,end:item.endDate},now);
+      findings.push(issue(path,'Promotion window: '+status, item.archived===true ? 'archived' : status==='active' ? 'needs_evidence' : status));
+    }
     else findings.push({ path, ...linkHealth(item, now) });
   }
   for (const cta of ctas) findings.push(...validateCtaContract(cta, cta.path));
@@ -130,7 +143,9 @@ async function main() {
     process.exitCode = 1;
     return;
   }
-  console.log(`Affiliate link check passed (${report.stale.length} stale, ${report.findings.filter((finding) => finding.status === 'unknown').length} unknown).`);
+  const counts = Object.fromEntries(['stale','expired','unknown','retired','archived','upcoming','needs_evidence','valid']
+    .map(key=>[key,report.findings.filter(f=>f.status===key).length]));
+  console.log('Affiliate destinations passed local checks. Metadata only, no remote verification.', JSON.stringify(counts));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

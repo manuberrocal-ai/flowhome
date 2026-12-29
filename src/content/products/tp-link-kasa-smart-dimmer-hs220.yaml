@@ -2,14 +2,11 @@ slug: tp-link-kasa-smart-dimmer-hs220
 asin: B079775ZZQ
 name: "TP-Link Kasa Smart Dimmer Switch HS220"
 brand: "TP-Link Kasa"
-price: 24.99
-originalPrice: 29.99
-discountPct: 17
 category: smart-lighting
-affiliateUrl: "https://www.amazon.com/dp/B079775ZZQ?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B079775ZZQ?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lighting.png"
-ownerRating: 4.6
-ownerRatingCount: 28000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

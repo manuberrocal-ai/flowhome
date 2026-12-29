@@ -1,0 +1,40 @@
+---
+import {getCollection} from 'astro:content';
+import {comparisonConfigs} from '../lib/comparison-content';
+const docs = [
+  ['Project','Can you automate your existing blinds?','/plans/automate-blinds/','blinds switchbot window shade curtain tilt'],
+  ['Project','Smart plug or smart bulb for your lamp?','/plans/smart-lamp/','lamp plug bulb lighting'],
+  ['Project','Choose a front door camera','/plans/front-door/','door entry security camera'],
+  ...(await getCollection('best-of')).map(({data:g})=>['Guide',g.title,'/best/'+g.slug+'/',g.slug]),
+  ['Compare','Smart plug or smart bulb?','/compare/smart-plug-vs-smart-bulb/','timer lamp lighting EP10 Wyze'],
+  ...comparisonConfigs.map(c=>['Compare',c.title,'/compare/'+c.slugs.join('-vs-')+'/',c.slugs.join(' ')+ (c.slugs.includes('echo-dot-5th-gen') ? ' alexa' : '')]),
+  ...(await getCollection('reviews')).map(({id,data:r})=>['Review',r.title,'/review/'+id+'/',(r.productSlug ?? '') + (r.productSlug?.startsWith('echo-') ? ' alexa' : '')]),
+];
+---
+<nav aria-label="Related reading" hidden data-search-paths class="my-4 rounded-2xl p-4 bg-teal-50">
+  <p class="text-sm font-bold text-slate-800">Explore this topic · Mentions don’t confirm compatibility.</p>
+  {docs.map(([type,title,path,keywords])=><a class="block py-2 text-sm font-semibold text-teal-900 underline" href={path} data-topic={keywords} data-kind={type}>{type} · {title}</a>)}
+</nav>
+<script>
+  import {matchesCatalogQuery} from '../lib/catalog-filter.js';
+  const input = document.querySelector<HTMLInputElement>('#site-search, #catalog-search');
+  const paths = document.querySelector<HTMLElement>('[data-search-paths]');
+  if(input && paths){
+    const update=()=>{
+      const groups = new Set<string>();
+      const links = Array.from(paths.querySelectorAll<HTMLAnchorElement>('a'));
+      if (/^(alexa|alxea|alexea|alxa)$/i.test(input.value.trim())) links.sort((a,b)=>Number(b.pathname.includes('echo-dot'))-Number(a.pathname.includes('echo-dot')));
+      links.forEach(a=>{
+        const kind = a.dataset.kind!;
+        a.hidden = !input.value.trim() || groups.has(kind) || !matchesCatalogQuery({name:a.textContent,model:a.dataset.topic},input.value);
+        if(!a.hidden) groups.add(kind);
+      });
+      paths.hidden = !groups.size;
+    };
+    document.addEventListener('input',update);
+    document.addEventListener('click',()=>queueMicrotask(update));
+    window.addEventListener('popstate',()=>queueMicrotask(update));
+    window.addEventListener('pageshow',update);
+    queueMicrotask(update);
+  }
+</script>

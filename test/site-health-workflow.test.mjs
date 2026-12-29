@@ -49,7 +49,7 @@ test('real CLI returns valid JSON and a failing exit for a local HTTP incident, 
       response.end('private incident details must not appear in the report');
       return;
     }
-    const cta = route.startsWith('/product/') ? '<a href="https://www.amazon.com/dp/B08J4C8871?tag=flowhome-20" target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-cta-position="hero">Amazon</a>' : '';
+    const cta = route.startsWith('/product/') ? '<a href="https://www.amazon.com/dp/B08J4C8871?tag=flowhomedev-20" target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-cta-position="hero">Amazon</a>' : '';
     response.writeHead(200, { 'content-type': 'text/html' });
     response.end(`<html><head><title>FlowHome test</title><link rel="canonical" href="https://flowhome.dev${route}">${route === '/cart/' ? '<meta name="robots" content="noindex,follow">' : ''}</head><body><h1>Test</h1>${cta}</body></html>`);
   });

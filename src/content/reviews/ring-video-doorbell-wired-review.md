@@ -3,6 +3,9 @@ title: "Ring Video Doorbell Wired Review: Installation and Recording Tradeoffs"
 description: "A practical FlowHome review of Ring Video Doorbell Wired with setup notes, subscription tradeoffs, Alexa fit, and buying timing."
 pubDate: 2026-06-29
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "See and talk to visitors from your phone with Live View."
+  tradeoff: "Check the power supply and how you’ll hear the doorbell indoors before you order."
 productSlug: ring-video-doorbell-wired
 category: video-doorbell
 tags: ["smart home", "review", "video-doorbell", "alexa", "security"]

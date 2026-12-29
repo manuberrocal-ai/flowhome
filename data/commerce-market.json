@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "market": "US",
+  "collectionLimit": 12,
+  "reviewUSCollections": true,
+  "stores": [
+    {
+      "id": "switchbot",
+      "brand": "SwitchBot",
+      "host": "us.switch-bot.com",
+      "application": {
+        "channel": "CJ",
+        "advertiserId": "5661292",
+        "url": "https://public.cj.com/signup/publisher?advertiserId=5661292",
+        "pct": 6,
+        "observedAt": "2026-12-16T20:00:00Z",
+        "validUntil": "2027-01-15T20:00:00Z"
+      },
+      "collection": "best-selling",
+      "tracked": [
+        {
+          "handle": "switchbot-hub-2",
+          "variantId": 44479749652713,
+          "sku": "850046603242",
+          "variant": "1-Pack",
+          "catalogReference": "switchbot-hub-2"
+        },
+        {
+          "handle": "switchbot-blind-tilt",
+          "variantId": 44186643857641,
+          "sku": "850046603280",
+          "variant": "1-Pack",
+          "catalogReference": "switchbot-blind-tilt"
+        },
+        {
+          "handle": "switchbot-k10-pro-combo",
+          "variantId": 48108354142441,
+          "sku": "810150542097",
+          "variant": "Default Title",
+          "catalogReference": "switchbot-k10-pro-combo"
+        },
+        {
+          "handle": "switchbot-air-purifier",
+          "variantId": 48083941163241,
+          "sku": "810150541816",
+          "variant": "Default Title",
+          "catalogReference": "switchbot-air-purifier"
+        },
+        {
+          "handle": "switchbot-curtain-3",
+          "variantId": 45390645068009,
+          "sku": "850046603495",
+          "variant": "U Rail / 1-Pack",
+          "catalogReference": "switchbot-curtain-3"
+        },
+        {
+          "handle": "switchbot-lock-pro",
+          "variantId": 47817424175337,
+          "sku": "810150541588",
+          "variant": "Lock Pro / Silver",
+          "catalogReference": "switchbot-lock-pro"
+        },
+        {
+          "handle": "switchbot-roller-shade",
+          "variantId": 47713875067113,
+          "sku": "810150542318",
+          "variant": "Roller Shade (S: 22.8\" - 31.5\") / Grey / 1-Pack",
+          "catalogReference": "switchbot-roller-shade"
+        },
+        {
+          "handle": "switchbot-hub-mini",
+          "variantId": 43179798102249,
+          "sku": "850007706012",
+          "variant": "White / 1-pack",
+          "catalogReference": "switchbot-hub-mini"
+        },
+        {
+          "handle": "switchbot-solar-panel-3", "variantId": 45399099637993, "sku": "850046603518",
+          "variant": "1-Pack", "catalogReference": "study-switchbot-solar-panel-3"
+        },
+        {
+          "handle": "switchbot-bot", "variantId": 43179803541737, "sku": "860038001703",
+          "variant": "White / 1-pack", "catalogReference": "study-switchbot-bot"
+        },
+        {
+          "handle": "switchbot-hub-mini-matter-enabled", "variantId": 46766563361001, "sku": "810150540291",
+          "variant": "Default Title", "catalogReference": "study-switchbot-hub-mini-matter-enabled"
+        },
+        {
+          "handle": "switchbot-meter-plus", "variantId": 43179773165801, "sku": "850007706944",
+          "variant": "1-pack", "catalogReference": "study-switchbot-meter-plus"
+        },
+        {
+          "handle": "switchbot-meter-pro", "variantId": 47703594828009, "sku": "810150541632",
+          "variant": "Default Title", "catalogReference": "study-switchbot-meter-pro"
+        },
+        {"handle":"contact-sensor","variantId":43179785978089,"sku":"850007706388","variant":"1-pack","catalogReference":"study-switchbot-contact-sensor"},
+        {"handle":"motion-sensor","variantId":43179787124969,"sku":"850007706371","variant":"1-pack","catalogReference":"study-switchbot-motion-sensor"},
+        {"handle":"switchbot-plug-mini","variantId":43179762745577,"sku":"850007706852","variant":"1-pack / US","catalogReference":"study-switchbot-plug-mini"},
+        {"handle":"switchbot-remote","variantId":43179792564457,"sku":"850007706074","variant":"1-pack","catalogReference":"study-switchbot-remote"},
+        {"handle":"switchbot-meter","variantId":43179795382505,"sku":"860038001772","variant":"1-pack","catalogReference":"study-switchbot-meter"},
+        {"handle":"switchbot-keypad-touch","variantId":43240396685545,"sku":"850037096091","variant":"Keypad Touch","catalogReference":"study-switchbot-keypad-touch"},
+        {"handle":"switchbot-keypad-touch","variantId":43240396652777,"sku":"850037096077","variant":"Keypad","catalogReference":"study-switchbot-keypad"},
+        {"handle":"switchbot-plug-mini-homekit-enabled","variantId":43262376640745,"sku":"850037096046","variant":"1-pack (US Plug)","catalogReference":"study-switchbot-plug-mini-homekit-enabled"}
+      ]
+    },
+    {
+      "id": "levoit",
+      "brand": "Levoit",
+      "host": "levoit.com",
+      "collection": "best-seller",
+      "tracked": [
+        {
+          "handle": "core-300s-p-smart-air-purifier",
+          "variantId": 43188524187799,
+          "sku": "HEAPAPLVSUS0073A",
+          "variant": "Default Title",
+          "catalogReference": "levoit-core-300s-air-purifier"
+        }
+      ]
+    },
+    {
+      "id": "wyze",
+      "brand": "Wyze",
+      "host": "www.wyze.com",
+      "collection": "best-sellers",
+      "tracked": [
+        {
+          "handle": "wyze-bulb-color",
+          "variantId": 45273883017378,
+          "sku": "SVB-WLPA19C2PK",
+          "variant": "2 Pack",
+          "catalogReference": "wyze-bulb-color"
+        }
+      ]
+    },
+    {
+      "id": "aqara",
+      "brand": "Aqara",
+      "host": "us.aqara.com",
+      "collection": null,
+      "tracked": [
+        {
+          "handle": "motion-sensor-p1",
+          "variantId": 49161687728410,
+          "sku": "DTC-US-SN-MSP1",
+          "variant": "Default Title",
+          "catalogReference": "aqara-motion-sensor-p1"
+        }
+      ]
+    },
+    {
+      "id": "august",
+      "brand": "August",
+      "host": "august.com",
+      "collection": null,
+      "tracked": [
+        {
+          "handle": "august-wifi-smart-lock",
+          "variantId": 31623807107146,
+          "sku": "AUG-SL05-M01-S01",
+          "variant": "Silver",
+          "catalogReference": "august-wifi-smart-lock"
+        }
+      ]
+    },
+    {
+      "id": "yale",
+      "brand": "Yale",
+      "host": "shopyalehome.com",
+      "collection": null,
+      "tracked": [
+        {
+          "handle": "yale-assure-lock-2-touchscreen-with-wi-fi",
+          "variantId": 41535298896004,
+          "sku": "YRD420-WF1-619",
+          "variant": "Keyed – Entry – Deadbolt / Wi-Fi and Bluetooth / Satin Nickel",
+          "catalogReference": "yale-assure-lock-2-wifi"
+        }
+      ]
+    }
+  ]
+}

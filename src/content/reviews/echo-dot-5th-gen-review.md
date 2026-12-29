@@ -3,6 +3,9 @@ title: "Echo Dot 5th Gen Review: Alexa Controls and Matter Requirements"
 description: "A documentary Echo Dot fifth-generation review covering Alexa setup, microphone controls, Matter roles, and commands to verify."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Add Alexa voice control to a room and switch the microphone off with a button."
+  tradeoff: "Voice control needs Wi-Fi and an Amazon account. There’s no screen for camera feeds."
 productSlug: echo-dot-5th-gen
 category: smart-speaker
 tags: ["smart home", "review", "smart-speaker"]

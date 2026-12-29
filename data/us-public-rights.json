@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "source": "cj",
+  "allowCJFeed": false,
+  "storeTermsException": false,
+  "evidenceRef": null,
+  "expiresAt": null,
+  "allowDailyStoreRead": false,
+  "allowPriceAndStock": false,
+  "urlRulesReviewed": false,
+  "confirmedCreative": null,
+  "websiteId": null,
+  "approvedVariants": []
+}

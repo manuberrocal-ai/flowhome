@@ -1,0 +1,50 @@
+name: Daily US catalog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 13 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: flowhome-us-catalog
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.US_OFFERS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: flowhome-catalog
+    env:
+      WEBSITE_ID: ${{ vars.PUBLIC_US_OFFERS_PID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Offline catalog checks
+        run: |
+          python3 -I -B test/cj_links_test.py
+          node --test test/cloud-offers.test.mjs
+      - id: rights
+        run: node scripts/cloud/sync.mjs preflight
+      - name: Verify CJ membership and linking permission
+        env:
+          CJ_COMPANY_ID: ${{ vars.CJ_COMPANY_ID }}
+          CJ_TOKEN: ${{ secrets.CJ_TOKEN }}
+        run: |
+          umask 077
+          python3 -I scripts/cloud/cj_links.py "$RUNNER_TEMP/us-cj.json"
+          node scripts/cloud/sync.mjs feed
+      - id: batch
+        run: node scripts/cloud/sync.mjs collect
+      - name: Replace catalog or suspend offers on failed checks
+        if: always() && steps.rights.outcome == 'success'
+        env:
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_NAMESPACE_ID: ${{ vars.CF_NAMESPACE_ID }}
+          CF_KV_TOKEN: ${{ secrets.CF_KV_TOKEN }}
+          MODE: ${{ steps.batch.outcome == 'success' && 'upload' || 'suspend' }}
+        run: node scripts/cloud/sync.mjs "$MODE"

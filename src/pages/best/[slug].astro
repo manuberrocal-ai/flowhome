@@ -2,6 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import AlexaDecision from '../../components/AlexaDecision.astro';
+import HubPicker from '../../components/HubPicker.astro';
+import RentalGuide from '../../components/RentalGuide.astro';
+import {rentalFit,rentalGuideSlug} from '../../lib/rental-fit';
+import { hubGuideSlug, hubChoice } from '../../lib/hub-picker';
+import {isGarageKit,garagePath} from '../../lib/garage-fit';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../../lib/seo';
 import { serializeJsonLd } from '../../lib/json-ld.js';
@@ -13,17 +19,22 @@ export async function getStaticPaths() {
 }
 
 const { list } = Astro.props;
+const isAlexaGuide = list.data.slug === 'best-alexa-smart-home-devices';
+const isHubGuide = list.data.slug === hubGuideSlug;
+const isRentalGuide = list.data.slug === rentalGuideSlug;
 const products = await getCollection('products');
 const selected = list.data.productSlugs
   .map((slug) => products.find((product) => product.data.slug === slug))
-  .filter((product): product is (typeof products)[number] => Boolean(product));
+  .filter((product): product is (typeof products)[number] => Boolean(product && (!isHubGuide || hubChoice(product.data)) && (!isRentalGuide || rentalFit(product.data))));
+const gridProducts = selected.filter((product) => isRentalGuide ? rentalFit(product.data)?.kind==='basic' :
+  !isAlexaGuide || !['echo-dot-5th-gen', 'echo-show-8-3rd-gen'].includes(product.data.slug));
 const reviews = await getCollection('reviews');
 const relevantReviews = reviews.filter((review) => review.data.category === list.data.category || selected.some((product) => product.data.slug === review.data.productSlug));
 const canonicalURL = `https://flowhome.dev/best/${list.data.slug}/`;
 const breadcrumbItems = [
   { name: 'Home', href: '/', url: 'https://flowhome.dev/' },
   { name: 'Buying guides', href: '/best/', url: 'https://flowhome.dev/best/' },
-  { name: list.data.title, url: canonicalURL },
+  { name: isHubGuide ? 'Smart hubs' : isRentalGuide ? 'Renters' : list.data.title, url: canonicalURL },
 ];
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, url }) => ({ name, url })));
 const itemListSchema = generateItemListSchema(selected.map((product) => product.data), canonicalURL);
@@ -40,22 +51,44 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   {selected.length > 0 && <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />}
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
-  <section class="premium-page-hero">
-    <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Best of FlowHome</p>
+  {isHubGuide && <HubPicker title={list.data.title} products={selected.map(product => product.data)} />}
+  {isRentalGuide && <RentalGuide products={selected.map(product=>product.data)}/>}
+  <section class:list={[(isHubGuide || isRentalGuide) ? "mt-8" : "premium-page-hero", isAlexaGuide && "alexa-guide-intro"]}>
+    {isRentalGuide ? <h2 class="text-2xl font-black text-slate-950">Power and app setup</h2> :
+      isHubGuide ? <h2 class="text-2xl font-black text-slate-950">Compare the hubs</h2> : <>
+    <p class="text-sm font-bold uppercase tracking-wide text-blue-700">{isAlexaGuide ? 'Alexa buying guide · US' : 'Best of FlowHome'}</p>
     <h1 class="mt-2 text-4xl font-black text-slate-950">{list.data.title}</h1>
     <p class="mt-4 max-w-3xl text-lg text-slate-600">{list.data.description}</p>
-    {list.data.intro && <p class="mt-4 max-w-3xl text-base leading-7 text-slate-700">{list.data.intro}</p>}
-    <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+    </>}
+    {!isAlexaGuide && list.data.intro && <p class="mt-4 max-w-3xl text-base leading-7 text-slate-700">{list.data.intro}</p>}
+    {list.data.slug==='best-smart-lighting-for-room-control' && <nav aria-label="Plan lighting" class="mt-4 flex flex-wrap gap-x-6 text-teal-800">
+      <a class="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href="/plans/smart-lamp/">Choose a plug or bulb →</a>
+      <a class="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href="/calculator/">Estimate electricity savings →</a>
+    </nav>}
+    {list.data.category==='security-camera' && <nav class="mt-3 flex flex-wrap gap-x-6" aria-label="Check your entry points">
+      <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="/plans/front-door/">Check your front door setup →</a>
+      {products.some(p=>p.data.catalogActive&&isGarageKit(p.data)) &&
+        <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href={garagePath}>Will the Meross MSG100 fit my garage door? →</a>}
+    </nav>}
+    {list.data.category==='robot-vacuum' && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="/#studio-cleaning">Preview the cleaning route →</a>}
+    {isAlexaGuide && <nav aria-label="Choose your Alexa starting point" class="alexa-start-links">
+      <a href="#alexa-voice">Voice only ↓</a>
+      <a href="#alexa-screen">With a screen ↓</a>
+      <a href="#existing-echo">I already have an Echo ↓</a>
+    </nav>}
+    {!isAlexaGuide && !isHubGuide && !isRentalGuide && <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
       <p>By <a href={editorial.author.profileUrl} class="font-bold text-blue-700 underline">{editorial.author.name}</a></p>
       {publicationDate && <p>Published <time datetime={publicationDate.toISOString()}>{publicationLabel}</time></p>}
       <p>Evidence basis: {evidenceLabel}</p>
-    </div>
-    {(list.data.buyingConsiderations?.length || list.data.comparisonSlug) && <nav aria-label="Plan your purchase" class="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-guide-decision-shortcuts>
+    </div>}
+    {!isAlexaGuide && (list.data.buyingConsiderations?.length || list.data.comparisonSlug) && <nav aria-label="Plan your purchase" class="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-guide-decision-shortcuts>
       {(list.data.buyingConsiderations?.length ?? 0) > 0 && <a href="#buying-considerations" class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Check buying considerations</a>}
       {list.data.comparisonSlug && <a href={`/compare/${list.data.comparisonSlug}/`} class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">{list.data.comparisonLabel ?? 'Compare these products'}</a>}
     </nav>}
   </section>
-  <section class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{selected.map((product) => <ProductCard product={product} />)}</section>
+  {isAlexaGuide && <AlexaDecision products={selected.map((product) => product.data)} />}
+  {isAlexaGuide && <h2 class="mt-8 text-2xl font-black text-slate-950">Add a device for a specific task</h2>}
+  <section data-guide-catalog class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{gridProducts.map((product) => <ProductCard product={product} />)}</section>
   {list.data.buyingConsiderations?.length && <section class="mt-10" aria-labelledby="buying-considerations">
     <h2 id="buying-considerations" class="scroll-mt-24 text-2xl font-black text-slate-950">Buying considerations</h2>
     <ul class="mt-4 grid gap-4 md:grid-cols-3">
@@ -63,6 +96,11 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
     </ul>
   </section>}
   <section class="mt-10 max-w-3xl border-t border-slate-200 pt-6" aria-labelledby="guide-methodology">
+    {(isAlexaGuide || isHubGuide || isRentalGuide) && <div class="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+      <p>By <a href={editorial.author.profileUrl} class="font-bold text-blue-700 underline">{editorial.author.name}</a></p>
+      {publicationDate && <p>Published <time datetime={publicationDate.toISOString()}>{publicationLabel}</time></p>}
+      <p>Evidence basis: {evidenceLabel}</p>
+    </div>}
     <h2 id="guide-methodology" class="text-2xl font-black text-slate-950">Editorial methodology and sources</h2>
     <div class="mt-3 space-y-3 text-sm leading-7 text-slate-700">
       <p>{EDITORIAL_TEAM.methodology}</p>
@@ -80,4 +118,14 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
     {relevantReviews.slice(0, 4).map((review) => <a class="inline-flex min-h-11 items-center font-bold text-blue-700 hover:underline" href={`/review/${review.id}/`}>{review.data.title} review →</a>)}
     {list.data.comparisonSlug && <a class="inline-flex min-h-11 items-center font-bold text-blue-700 hover:underline" href={`/compare/${list.data.comparisonSlug}/`}>{list.data.comparisonLabel ?? 'Compare these products'} →</a>}
   </section>
+  <style>
+    .alexa-guide-intro { padding: 1.25rem; }
+    .alexa-guide-intro h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); line-height: 1.15; }
+    .alexa-guide-intro > p { font-size: 1rem; line-height: 1.5; }
+    .alexa-guide-intro > p:first-child { font-size: .75rem; }
+    .alexa-start-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .alexa-start-links a { display: inline-flex; align-items: center; min-height: 44px; padding: .625rem .875rem; border: 1px solid #9aafbd; border-radius: .5rem; background: white; color: #12304f; font-size: .875rem; font-weight: 800; }
+    .alexa-start-links a:hover { background: #edf7f5; border-color: #0f766e; }
+    .alexa-start-links a:focus-visible { outline: 3px solid #0f766e; outline-offset: 3px; }
+  </style>
 </BaseLayout>

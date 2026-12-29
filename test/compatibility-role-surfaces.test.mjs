@@ -32,7 +32,8 @@ test('quiz role metadata survives serialization without forcing hubs into an acc
   const state = { goal: 'security', ecosystem: 'smartthings', budget: 'open', installation: 'advanced', extra: 'open' };
   const camera = { slug: 'camera-fixture', category: 'security-camera', catalogActive: true };
   const result = selectRecommendationResult(state, [prepared, camera]);
-  assert.deepEqual(result.recommendations.map(product => product.slug), ['camera-fixture']);
+  assert.deepEqual(result.recommendations, []);
+  assert.deepEqual(result.pending.map(product => product.slug), ['camera-fixture']);
   assert.equal(result.ecosystemEvidenceUnavailable, true);
 });
 

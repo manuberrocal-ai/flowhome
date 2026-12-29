@@ -1,0 +1,145 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { hubChoice, hubChoices } from '../lib/hub-picker';
+import { packageNote } from '../lib/buying-fit';
+import { getProductImage, getProductImageAlt } from '../lib/product-art';
+import { getProductThumbnailSet } from '../lib/product-thumbnails';
+import RoomIcon from './RoomIcon.astro';
+
+interface Props {
+  title: string;
+  products: CollectionEntry<'products'>['data'][];
+}
+const { title, products } = Astro.props;
+const rows = hubChoices.flatMap(choice => {
+  const found = products.filter(p => hubChoice(p) === choice);
+  return found.length === 1 ? [{choice, product: found[0]}] : [];
+});
+---
+<section class="picker" id="hub-picker" tabindex="-1" aria-labelledby="hub-title">
+  <div class="questions">
+    <p class="eyebrow">US buying guide · Hubs</p>
+    <h1 id="hub-title">{title}</h1>
+    <p>Choose what you want to connect.</p>
+    <nav aria-label="Your devices">
+      {rows.map(({choice}) => <a href={'#'+choice.id}>
+        <RoomIcon name={choice.icon} />
+        <span><strong>{choice.title}</strong>{choice.task}</span>
+        <span aria-hidden="true">→</span>
+      </a>)}
+      <a href="#hub-check">
+        <RoomIcon name="hub" />
+        <span><strong>Something else</strong>Check if I need a hub at all</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </nav>
+  </div>
+  <div class="results">
+    {rows.map(({choice, product}) => (
+      <article class="answer" id={choice.id} tabindex="-1" aria-labelledby={choice.id+'-name'} data-product-card-slug={product.slug}>
+        <header>
+          <img src={getProductImage(product)} srcset={getProductThumbnailSet(product)} sizes="80px"
+            width="80" height="80" alt={getProductImageAlt(product)} loading="lazy" decoding="async" />
+          <div>
+            <p class="eyebrow">For {choice.title}</p>
+            <h2 id={choice.id+'-name'}>{product.name}</h2>
+          </div>
+        </header>
+        <p>{choice.reason}</p>
+        <p class="check">{choice.check}</p>
+        <p class="pack" data-package>{packageNote(product)}</p>
+        <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
+        <a class="buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+          data-fh-amazon-cta data-asin={product.asin} data-product-slug={product.slug} data-category={product.category}
+          data-cta-position="hub_guide_decision" aria-label={'Check price on Amazon for '+product.name}>
+          Check price on Amazon <span aria-hidden="true">↗</span>
+        </a>
+        <div class="more">
+          <a href={choice.source}>{choice.reference} ↗</a>
+          <a href={'/review/'+product.slug+'-review/'}>Read the review →</a>
+          {choice.id==='hub-switchbot' && <a href="/plans/automate-blinds/">Check whether your blinds need a hub →</a>}
+        </div>
+        <a class="reset" href="#hub-picker">↑ Change setup</a>
+      </article>
+    ))}
+    <article class="answer" id="hub-check" tabindex="-1" aria-labelledby="skip-title">
+      <p class="eyebrow">Before you spend</p>
+      <h2 id="skip-title">Try your current setup first</h2>
+      <p>If your Wi-Fi device already does everything you need in its app, you can skip the hub for that job.</p>
+      <ol>
+        <li>Find the exact model on the device label.</li>
+        <li>Check the manufacturer’s setup instructions for the action you want, such as voice control.</li>
+        <li>If a hub is required, check whether one you own is listed for that model and region.</li>
+      </ol>
+      <a class="reset" href="#hub-picker">↑ Change setup</a>
+    </article>
+    <aside class="intro">
+      <div class="signal" aria-hidden="true">
+        <RoomIcon name="contact" /><i></i><RoomIcon name="hub" /><i></i><RoomIcon name="lighting" />
+      </div>
+      <h2>One sensor, two different jobs</h2>
+      <p>Getting a door sensor to show up in its own app is one step. Making it turn on a light in another app may require a bridge.</p>
+      <p>Start with the sensor’s model number and the app you want to use.</p>
+    </aside>
+  </div>
+</section>
+<style>
+  .picker { --ink:#102d49; --teal:#006760; display:grid; gap:1rem; color:var(--ink); scroll-margin-top:6rem; }
+  .questions { padding:.6rem 0 0; }
+  .eyebrow { color:var(--teal); letter-spacing:.08em; text-transform:uppercase; font-size:.75rem; font-weight:800; }
+  h1,h2 { font-weight:800; text-wrap:balance; line-height:1.1; letter-spacing:-.033em; }
+  h1 { font-size:clamp(1.8rem,3.4vw,2.9rem); margin:.45rem 0 .6rem; }
+  h2 { font-size:clamp(1.35rem,2.2vw,1.95rem); }
+  nav { display:grid; gap:.55rem; margin-top:1rem; }
+  nav a { display:flex; align-items:center; gap:.8rem; background:white; color:var(--ink); padding:.75rem;
+    font-size:.9rem; line-height:1.32; border:1px solid #bbd0d7; border-radius:1rem; box-shadow:0 4px 10px #102d4909; }
+  nav a :global(svg) { flex:none; color:var(--teal); width:2.5rem; height:2.5rem; padding:.52rem; background:#dff6f2; border-radius:.72rem; }
+  nav strong { display:block; font-size:1.04rem; }
+  nav a span:last-child { margin-left:auto; font-size:1.3rem; }
+  nav a:hover, .picker:has(#hub-smartthings:target) a[href="#hub-smartthings"], .picker:has(#hub-aqara:target) a[href="#hub-aqara"],
+  .picker:has(#hub-switchbot:target) a[href="#hub-switchbot"], .picker:has(#hub-check:target) a[href="#hub-check"] {
+    background:#e5f8f6; border-color:var(--teal); box-shadow:inset 4px 0 var(--teal);
+  }
+  .picker a:focus-visible, .answer:focus-visible, .picker:focus-visible {outline:3px solid #0b6195; outline-offset:3px;}
+  .results { display:grid; min-width:0; }
+  .intro,.answer { padding:clamp(1rem,2.4vw,2rem); border-radius:1.35rem; box-shadow:0 12px 32px #0c35541c; }
+  .intro { display:grid; align-content:center; gap:1rem; background:radial-gradient(ellipse at 90% -20%,#126773,transparent 64%),linear-gradient(125deg,#123f66,#081c33); color:white; }
+  .intro p { max-width:43ch; color:#e2f3ff; }
+  .signal { display:flex; align-items:center; color:#97f3e1; margin-bottom:.75rem; }
+  .signal :global(svg) { width:3.3rem; height:3.3rem; padding:.7rem; border-radius:50%; border:1px solid #95e6dd80; }
+  .signal :global(svg:nth-child(3)) { background:#d5fff9; color:#0f4758; width:4.25rem; height:4.25rem; box-shadow:0 0 0 .5rem #68ecde25; }
+  .signal i { flex:1; height:2px; background:linear-gradient(90deg,#ffffff33,#7fffea,#ffffff33); background-size:200% 100%; }
+  .answer { display:none; scroll-margin-top:6rem; background:#fff; border:1px solid #b7d5dd; overflow-wrap:anywhere; }
+  .answer:target { display:grid; align-content:center; gap:.85rem; }
+  .answer:target ~ .intro { display:none; }
+  header { display:flex; align-items:center; gap:.75rem; }
+  header img { width:clamp(3.5rem,14vw,5rem); height:auto; object-fit:contain; flex:none; }
+  .check,ol { padding:.8rem 1rem; background:#edf7f7; border-radius:.8rem; font-size:.92rem; }
+  ol { padding-left:2rem; list-style:decimal; }
+  li+li { margin-top:.5rem; }
+  .pack { font-size:.85rem; color:#455b70; }
+  .buy { display:flex; justify-content:center; align-items:center; gap:.5rem; padding:.8rem; min-height:3.15rem;
+    font-weight:800; color:white; background:#075291; border-radius:.8rem; }
+  .buy:hover { background:#103956; }
+  .more { display:flex; flex-wrap:wrap; gap:0 1rem; }
+  .more a,.reset { display:inline-flex; align-items:center; min-height:44px; font-size:.9rem; font-weight:700; color:var(--teal); text-decoration:underline; text-underline-offset:3px; }
+  .reset { justify-self:start; color:#16456a; }
+  @media(max-width:23rem) {
+    .answer { gap:.6rem; padding:.875rem; }
+    .answer:target { gap:.6rem; }
+    .answer header { gap:.5rem; }
+    .answer .eyebrow { font-size:.69rem; letter-spacing:.045em; }
+    .check { padding:.7rem; }
+  }
+  @media(min-width:54rem) {
+    .picker {grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:2rem;}
+    .questions {padding:1rem 0;}
+    .answer {scroll-margin-top:7rem;}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .answer:target { animation:reveal .19s ease-out; }
+    .signal i { animation:transmit 1.6s linear 2; }
+    @keyframes reveal {from {opacity:.45} to {opacity:1}}
+    @keyframes transmit {to {background-position:-200% 0}}
+  }
+</style>

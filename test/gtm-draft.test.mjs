@@ -20,14 +20,17 @@ function seed() {
   } };
 }
 
-test('draft maps the shared nine-event allowlist exactly and leaves the original export untouched', () => {
+test('draft separates device selection, fit, model saving and room saving without changing the export', () => {
   const input = seed();
   const before = structuredClone(input);
   const draft = createGtmDraft(input).containerVersion;
   assert.deepEqual(input, before);
-  assert.equal(draft.tag.length, 11);
-  assert.equal(draft.trigger.length, 9);
-  assert.equal(draft.variable.length, 33);
+  assert.equal(draft.tag.length, 27);
+  assert.equal(draft.trigger.length, 25);
+  assert.deepEqual(ANALYTICS_EVENT_FIELDS.device_select,['page_type','product_slug','cta_position']);
+  for (const key of ['setup_model_select','setup_fit_confirmed','setup_review','setup_addon_add','setup_addon_remove']) assert.deepEqual(ANALYTICS_EVENT_FIELDS[key],['page_type','setup_task','product_slug']);
+  assert.deepEqual(ANALYTICS_EVENT_FIELDS.cj_click,['page_type','product_slug','cta_position','setup_task']);
+  assert.equal(draft.variable.length, 34);
   assert.deepEqual(draft.customTemplate, input.containerVersion.customTemplate);
   assert.deepEqual(draft.tag.find(tag => tag.tagId === '5'), input.containerVersion.tag[1]);
   const allIds = [...draft.tag.map(tag => tag.tagId), ...draft.trigger.map(trigger => trigger.triggerId), ...draft.variable.map(variable => variable.variableId)];

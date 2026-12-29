@@ -1,4 +1,5 @@
 ﻿---
+import {packageNote} from '../lib/buying-fit';
 import { getCommerceData } from '../lib/commerce-data';
 import type { CommerceProduct } from '../lib/commerce-data';
 import { getComparisonFeatureLabel } from '../lib/comparison-insights';
@@ -60,8 +61,9 @@ const rows: ComparisonRow[] = [
 ];
 ---
 <div id="comparison-table" class="comparison-tables space-y-4" data-comparison-table-section>
+  <slot name="selection" />
   <h2 class="text-2xl font-black text-slate-950">Compare the task and setup</h2>
-  <p id="comparison-table-limits" class="text-sm leading-6 text-slate-600">Start with the documented use and first setup check. Open each profile for the full requirements and sources. On narrow screens, scroll the table horizontally or focus it and use the arrow keys.</p>
+  <p id="comparison-table-limits" class="text-sm leading-6 text-slate-600">Start with the documented use and first setup check. Open each profile for the full requirements and sources. On phones, each feature lists the models one below the other.</p>
   <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" tabindex="0" role="region" aria-label="Scrollable product comparison" aria-describedby="comparison-table-limits">
   <table class="compare-table min-w-full text-sm" aria-describedby="comparison-table-limits">
     <caption class="sr-only">Side-by-side product catalog comparison</caption>
@@ -71,22 +73,22 @@ const rows: ComparisonRow[] = [
         {products.map((product) => <th scope="col" class="comparison-product-heading">
           <a href={`/product/${product.slug}/`} class="inline-flex min-h-11 items-center font-black text-slate-950 underline decoration-slate-300 underline-offset-4 hover:text-blue-700">{product.name}</a>
           {product.model && <p class="mt-1 text-xs font-normal text-slate-600">Model: {product.model}</p>}
-          <a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="comparison-buy mt-3 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-bold" aria-label={`Check on Amazon: ${product.name}`} data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerceBySlug.get(product.slug)?.displayDiscountPct} data-cta-position="compare_table_top">Check on Amazon</a>
+          <span class="pack-note" data-package>{packageNote(product)}</span><a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="comparison-buy mt-3 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-sm font-bold" aria-label={`Check on Amazon: ${product.name}`} data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerceBySlug.get(product.slug)?.displayDiscountPct} data-cta-position="compare_table_top">Check on Amazon</a>
         </th>)}
       </tr>
     </thead>
     <tbody>
-      <tr><th scope="row" class="font-bold text-slate-700">Documented use</th>{products.map((product) => <td>
+      <tr><th scope="row" class="font-bold text-slate-700">Documented use</th>{products.map((product) => <td data-model-label={product.name}>
         <p>{getProductDecision(product)?.useCase ?? 'A model-specific use summary is not yet available. Check the product profile before choosing.'}</p>
         <a class="mt-2 inline-flex min-h-11 items-center font-bold text-blue-700 underline underline-offset-4" href={`/product/${product.slug}/#buying-context`}>Use limits &amp; sources</a>
       </td>)}</tr>
-      <tr><th scope="row" class="font-bold text-slate-700">First setup check</th>{products.map((product) => <td>
+      <tr><th scope="row" class="font-bold text-slate-700">First setup check</th>{products.map((product) => <td data-model-label={product.name}>
         <p>{getInstallationSummary(getInstallationEvidence(product)) ?? 'Model-specific setup requirements are not yet verified.'}</p>
         <a class="mt-2 inline-flex min-h-11 items-center font-bold text-blue-700 underline underline-offset-4" href={`/product/${product.slug}/#installation-checks`}>Full setup checklist &amp; sources</a>
       </td>)}</tr>
       <tr>
         <th scope="row" class="font-bold text-slate-700">Listing link</th>
-        {products.map((product) => <td><a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="font-bold text-blue-700 hover:underline" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerceBySlug.get(product.slug)?.displayDiscountPct} data-cta-position="compare_table">Check on Amazon</a></td>)}
+        {products.map((product) => <td data-model-label={product.name}><span class="pack-note" data-package>{packageNote(product)}</span><a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="font-bold text-blue-700 hover:underline" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerceBySlug.get(product.slug)?.displayDiscountPct} data-cta-position="compare_table">Check on Amazon</a></td>)}
       </tr>
     </tbody>
   </table>
@@ -100,8 +102,8 @@ const rows: ComparisonRow[] = [
           <caption class="sr-only">Full feature and commerce records by product</caption>
           <thead><tr><th scope="col">Feature</th>{products.map((product) => <th scope="col" class="comparison-product-heading">{product.name}</th>)}</tr></thead>
           <tbody>
-            {rows.map(([label, getter, field]) => <tr><th scope="row" class="font-bold text-slate-700">{label}</th>{products.map((product) => <td><span data-comparison-field={field} data-comparison-slug={product.slug}>{getter(product)}</span>{field && <span data-comparison-source={field} data-comparison-slug={product.slug} class="mt-1 block text-xs text-slate-600"></span>}</td>)}</tr>)}
-            {commerceRows.map(([label, getter]) => <tr><th scope="row" class="font-bold text-slate-700">{label}</th>{products.map((product) => <td><span data-comparison-commerce={label === 'Price' ? 'price' : label === 'Price source' ? 'source' : undefined} data-comparison-slug={product.slug}>{getter(product)}</span></td>)}</tr>)}
+            {rows.map(([label, getter, field]) => <tr><th scope="row" class="font-bold text-slate-700">{label}</th>{products.map((product) => <td data-model-label={product.name}><span data-comparison-field={field} data-comparison-slug={product.slug}>{getter(product)}</span>{field && <span data-comparison-source={field} data-comparison-slug={product.slug} class="mt-1 block text-xs text-slate-600"></span>}</td>)}</tr>)}
+            {commerceRows.map(([label, getter]) => <tr><th scope="row" class="font-bold text-slate-700">{label}</th>{products.map((product) => <td data-model-label={product.name}><span data-comparison-commerce={label === 'Price' ? 'price' : label === 'Price source' ? 'source' : undefined} data-comparison-slug={product.slug}>{getter(product)}</span></td>)}</tr>)}
           </tbody>
         </table>
       </div>
@@ -110,8 +112,10 @@ const rows: ComparisonRow[] = [
 </div>
 <style>
   .comparison-tables { scroll-margin-top: 6rem; }
-  .comparison-tables .compare-table { table-layout: fixed; }
-  .comparison-tables .comparison-product-heading { min-width: 17rem; width: 22rem; }
+  .comparison-tables tbody a[data-fh-amazon-cta] {display:inline-flex;align-items:center;min-height:44px}
+  .comparison-tables [role="region"] {container-type:inline-size}
+  .comparison-tables .compare-table { table-layout: fixed; width:100%; }
+  .comparison-tables .comparison-product-heading { min-width: 13rem; }
   .comparison-tables :is(th, td) { vertical-align: top; line-height: 1.65; overflow-wrap: anywhere; }
   .comparison-tables th:first-child { width: 10rem; min-width: 10rem; overflow-wrap: normal; word-break: normal; }
   .comparison-tables thead th { background: #f1f5f9; }
@@ -119,7 +123,27 @@ const rows: ComparisonRow[] = [
   .comparison-buy:hover { background: #7c2d12; }
   .comparison-tables :is(a, summary):focus-visible { outline: 3px solid #12304f; outline-offset: 3px; }
   @media (max-width: 639px) {
-    .comparison-tables .comparison-product-heading { width: 17rem; min-width: 17rem; }
+    .comparison-tables [role="region"] { border-radius: 12px; }
+  }
+  /* Keep the column identity beside the value when the buyer reads vertically.
+     The same links, evidence slots and headers serve both layouts. */
+  @container (max-width: 52rem) {
+    .comparison-tables :is(table,thead,tbody,tr,th,td) {display:block}
+    .comparison-tables .compare-table :is(th,td) {width:100%;min-width:0;padding:13px 16px}
+    .comparison-tables .compare-table tr > th:first-child {width:100%;min-width:0}
+    .comparison-tables .compare-table thead tr > th:first-child {
+      position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;
+    }
+    .comparison-tables .compare-table tbody th {
+      color:#fff;background:linear-gradient(116deg,#15486b,#0c304f);font-size:1rem;font-weight:700
+    }
+    .comparison-tables .compare-table td:nth-child(odd) {background:#f3f8fa}
+    .comparison-tables .compare-table td::before {
+      content:attr(data-model-label);display:block;font-weight:760;color:#075958;margin-bottom:3px
+    }
+    .comparison-tables .compare-table td a {display:inline-flex;align-items:center;min-height:44px}
+    .comparison-tables .compare-table thead .comparison-product-heading {background:white}
+    .comparison-tables .compare-table .comparison-buy {display:flex;width:100%}
   }
   @media print {
     .comparison-records::details-content { display: block; content-visibility: visible; }

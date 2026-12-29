@@ -507,12 +507,36 @@ async function runCase(testCase) {
       if (!await evaluate(`getComputedStyle(document.querySelector('#mobile-menu')).opacity === '1'`)) result.failures.push('Mobile menu did not settle to an opaque readable state');
     }
     if (testCase.setup === 'reduced-motion') {
-      if (!await evaluate(`document.querySelector('[data-hero-showcase]')?.dataset.reducedMotion === 'true'`)) result.failures.push('Hero did not respect reduced motion');
+      const reduced = await evaluate(`(() => {
+        const room = document.querySelector('[data-room-explorer]');
+        if (!room) return document.querySelector('[data-hero-showcase]')?.dataset.reducedMotion === 'true';
+        const parts = room.querySelectorAll('[data-room-panel], [data-task-link], [data-room-choice], .room-depth');
+        return matchMedia('(prefers-reduced-motion: reduce)').matches && parts.length >= 8 &&
+          [...parts].every(el => getComputedStyle(el).animationName === 'none' &&
+            getComputedStyle(el).transitionDuration.split(',').every(v => parseFloat(v) === 0));
+      })()`);
+      if (!reduced) result.failures.push('Hero did not respect reduced motion');
     }
     if (testCase.setup === 'hero-actions') {
       const hitTest = await evaluate(`(async () => {
-        const cta = document.querySelector('[data-hero-amazon]');
+        const room = document.querySelector('[data-room-explorer]');
+        const cta = room ? room.querySelector('[data-task-link]') : document.querySelector('[data-hero-amazon]');
         if (!cta) return false;
+        if (room) {
+          // V7 routes the visitor to a comparison or guide for the selected task.
+          const targets = new Set();
+          for (const task of ['voice','lighting','cleaning']) {
+            const button = room.querySelector('.v4-task-picker [data-room-choice="'+task+'"]');
+            const panel = room.querySelector('[data-room-panel="'+task+'"]');
+            if (!button || !panel || !button.getClientRects().length) return false;
+            button.click();
+            if (button.getAttribute('aria-pressed')!=='true' || panel.getAttribute('aria-hidden')!=='false' ||
+                cta.getAttribute('href')!==panel.dataset.guide || cta.origin!==location.origin ||
+                !panel.querySelector('.v4-model-preview')?.pathname.startsWith('/product/')) return false;
+            targets.add(cta.pathname);
+          }
+          if (targets.size!==3) return false;
+        }
         cta.focus({ preventScroll: true });
         cta.scrollIntoView({ block: 'center', behavior: 'instant' });
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -520,12 +544,14 @@ async function runCase(testCase) {
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
         return Boolean(hit && (hit === cta || cta.contains(hit)));
       })()`);
-      if (!hitTest) result.failures.push('Hero Amazon action cannot receive pointer input');
+      if (!hitTest) result.failures.push('Hero action or selected task failed the destination or pointer check');
     }
     if (testCase.setup === 'save-and-scroll-end') {
       const saved = await evaluate(`(() => { const button = document.querySelector('[data-flow-cart-add]'); if (!button) return false; button.click(); return true; })()`);
       if (!saved) result.failures.push('Could not activate a shortlist control for dock verification');
       await sleep(150);
+      result.beforeFooter = (await evaluate(INSPECTION_EXPRESSION)).dock;
+      if (!result.beforeFooter.visible) result.failures.push('Shortlist dock did not become visible after saving');
       await evaluate(`new Promise((resolve) => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(resolve)); })`);
       await sleep(150);
       if (!await evaluate(`document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2`)) result.failures.push('Footer/dock inspection did not reach the document end');
@@ -558,7 +584,7 @@ async function runCase(testCase) {
       await evaluate(`new Promise((resolve) => { document.querySelector('#result').scrollIntoView({ block: 'center', behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(resolve)); })`);
     }
     if (testCase.setup === 'amazon-cta') {
-      const contract = await evaluate(`(() => { const anchor = document.querySelector('[data-fh-amazon-cta]'); if (!anchor) return { missing: true }; let appPrevented = false; let href = ''; let target = ''; let rel = ''; const guard = (event) => { const clicked = event.target instanceof Element ? event.target.closest('[data-fh-amazon-cta]') : null; if (!clicked) return; appPrevented = event.defaultPrevented; href = clicked.href; target = clicked.target; rel = clicked.rel; event.preventDefault(); }; document.addEventListener('click', guard); try { anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } finally { document.removeEventListener('click', guard); } let validUrl = false; try { const url = new URL(href); const parameters = [...url.searchParams.entries()]; const segments = url.pathname.split('/').filter(Boolean); validUrl = url.protocol === 'https:' && url.hostname === 'www.amazon.com' && !url.username && !url.password && !url.port && !url.hash && segments.length === 2 && segments[0] === 'dp' && /^[A-Z0-9]{10}$/.test(segments[1]) && parameters.length === 1 && parameters[0][0] === 'tag' && parameters[0][1] === 'flowhome-20'; } catch {} return { href, target, rel, appPrevented, validUrl }; })()`);
+      const contract = await evaluate(`(() => { const anchor = document.querySelector('[data-fh-amazon-cta]'); if (!anchor) return { missing: true }; let appPrevented = false; let href = ''; let target = ''; let rel = ''; const guard = (event) => { const clicked = event.target instanceof Element ? event.target.closest('[data-fh-amazon-cta]') : null; if (!clicked) return; appPrevented = event.defaultPrevented; href = clicked.href; target = clicked.target; rel = clicked.rel; event.preventDefault(); }; document.addEventListener('click', guard); try { anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); } finally { document.removeEventListener('click', guard); } let validUrl = false; try { const url = new URL(href); const parameters = [...url.searchParams.entries()]; const segments = url.pathname.split('/').filter(Boolean); validUrl = url.protocol === 'https:' && url.hostname === 'www.amazon.com' && !url.username && !url.password && !url.port && !url.hash && segments.length === 2 && segments[0] === 'dp' && /^[A-Z0-9]{10}$/.test(segments[1]) && parameters.length === 1 && parameters[0][0] === 'tag' && parameters[0][1] === 'flowhomedev-20'; } catch {} return { href, target, rel, appPrevented, validUrl }; })()`);
       if (contract.missing || !contract.validUrl) result.failures.push('Amazon CTA is not an exact direct tagged Amazon product URL');
       if (contract.target !== '_blank' || contract.rel !== 'nofollow sponsored noopener noreferrer') result.failures.push('Amazon CTA target or rel contract changed');
       if (contract.appPrevented) result.failures.push('Application prevented the Amazon CTA default action');
@@ -604,7 +630,16 @@ async function runCase(testCase) {
     }
     if (testCase.setup === 'home-experiment-inactive') {
       const contract = await evaluate(`(() => { window.dataLayer = []; const cta = document.querySelector('[data-fh-home-primary-cta]'); const before = cta?.textContent?.trim(); return { flag: document.body.dataset.homePrimaryCtaV1, funnelFlag: document.body.dataset.funnelExperimentV1, before, exposure: window.dataLayer.filter((entry) => entry.event === 'experiment_exposure').length, variant: cta?.getAttribute('data-experiment-variant') || null }; })()`);
-      if (contract.flag !== 'off' || contract.funnelFlag !== 'off' || contract.before !== 'Find my setup' || contract.exposure !== 0 || contract.variant) result.failures.push(`Inactive default/build contract failed: ${JSON.stringify(contract)}`);
+      const room = await evaluate(`(() => {
+        const explorer=document.querySelector('[data-room-explorer]');
+        if(!explorer) return null;
+        const link=explorer.querySelector('[data-task-link]');
+        return {defaultAction:link?.textContent.trim().startsWith('Compare vacuums') &&
+          link.getAttribute('href')==='/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/',
+          variant:link?.hasAttribute('data-experiment-variant')};
+      })()`);
+      const inactive=room ? room.defaultAction && !room.variant : contract.before==='Find my setup';
+      if (contract.flag !== 'off' || contract.funnelFlag !== 'off' || !inactive || contract.exposure !== 0 || contract.variant) result.failures.push(`Inactive default/build contract failed: ${JSON.stringify({contract,room})}`);
     }
     if (testCase.evidenceTerms) {
       result.evidenceCopy = await evaluate(`(async () => {
@@ -631,9 +666,18 @@ async function runCase(testCase) {
     if (result.inspection.brokenImages.length) result.failures.push(`${result.inspection.brokenImages.length} failed image(s) without a working fallback`);
     result.failures.push(...result.inspection.heroFailures);
     if (testCase.setup === 'save-and-scroll-end') {
-      if (!result.inspection.dock.visible) result.failures.push('Shortlist dock did not become visible');
+      const handoff=await evaluate(`(() => {
+        const footer=document.querySelector('footer.site-end');
+        if(!footer) return null;
+        const link=footer.querySelector('a.end-list[href="/cart/"]');
+        const dock=document.querySelector('[data-flow-cart-dock]');
+        return Boolean(footer.classList.contains('in-view') && link?.getClientRects().length &&
+          dock && !dock.hidden && getComputedStyle(dock).visibility==='hidden' && getComputedStyle(dock).pointerEvents==='none');
+      })()`);
+      if (handoff===false) result.failures.push('Footer did not take over the saved list from the floating dock');
+      if (handoff===null && !result.inspection.dock.visible) result.failures.push('Shortlist dock did not become visible');
       if (result.inspection.dock.overlaps.length) result.failures.push(`Shortlist dock overlaps: ${result.inspection.dock.overlaps.join(', ')}`);
-      if (result.inspection.dock.bodyPaddingBottom < result.inspection.dock.height + 16) result.failures.push('Document reservation is smaller than the visible dock plus safe gap');
+      if (result.inspection.dock.visible && result.inspection.dock.bodyPaddingBottom < result.inspection.dock.height + 16) result.failures.push('Document reservation is smaller than the visible dock plus safe gap');
     }
     const screenshot = await pageClient.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
     result.screenshot = join(OUTPUT_DIR, `${testCase.name}.png`);

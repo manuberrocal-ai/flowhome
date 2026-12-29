@@ -2,14 +2,11 @@ slug: switchbot-hub-2
 asin: B0BM8VS13P
 name: "SwitchBot Hub 2"
 brand: "SwitchBot"
-price: 69.99
-originalPrice: 69.99
-discountPct: 0
 category: smart-hub
-affiliateUrl: "https://www.amazon.com/dp/B0BM8VS13P?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B0BM8VS13P?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-hub.png"
-ownerRating: 4.3
-ownerRatingCount: 8200
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

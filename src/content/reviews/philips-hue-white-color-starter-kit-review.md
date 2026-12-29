@@ -3,6 +3,9 @@ title: "Philips Hue Starter Kit 562918 Review: Two E26 Bulbs and Bridge Setup"
 description: "A documentary review of Hue kit 562918 covering its two E26 color bulbs, included Bridge, fixture planning, and package checks."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Kit 562918 pairs two E26 color bulbs with a Hue Bridge."
+  tradeoff: "A Bridge-only listing leaves out the bulbs. Check the kit number and lamp sockets."
 productSlug: philips-hue-white-color-starter-kit
 category: smart-lighting
 tags: ["smart home", "review", "smart-lighting"]

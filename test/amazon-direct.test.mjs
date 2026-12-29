@@ -45,9 +45,9 @@ test('keeps product Amazon links tagged and direct', async () => {
   const sourceText = productContents.join('\n');
   const affiliateUrls = [...sourceText.matchAll(/affiliateUrl:\s*["']?(https:\/\/[^\s"'<>]+)/gi)].map((match) => match[1]);
   assert.ok(affiliateUrls.length > 0, 'missing product affiliate URLs');
-  assert.ok(affiliateUrls.some((url) => /amazon\./i.test(url) && /flowhome-20/i.test(url)), 'missing flowhome-20 Amazon product URL');
+  assert.ok(affiliateUrls.some((url) => /amazon\./i.test(url) && /flowhomedev-20/i.test(url)), 'missing flowhomedev-20 Amazon product URL');
   for (const url of affiliateUrls) {
     assert.match(url, amazonUrl, `invalid Amazon URL: ${url}`);
-    assert.match(url, /flowhome-20/i, `missing affiliate tag: ${url}`);
+    assert.match(url, /flowhomedev-20/i, `missing affiliate tag: ${url}`);
   }
 });

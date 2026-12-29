@@ -1,0 +1,19 @@
+{
+  "source": "C:\\Users\\manub\\Documents\\Codex\\2026-12-16\\realtime-voice-chat\\outputs\\FLOWHOME-ambiente-portada.png",
+  "sha256": "2110bba33ca6907d6661323849f0e1b6488ca477632bbb3a2bbedb228d316620",
+  "provenance": "ImageGen illustration supplied by the owner task on 2026-12-16. Not product photography or testing evidence.",
+  "originalPrompt": "Not supplied to this implementation thread; do not reconstruct as an exact prompt.",
+  "processing": "Pillow LANCZOS resize; WebP quality 84 method 6; original retained",
+  "outputs": [
+    {
+      "path": "public\\images\\editorial\\living-room-1200.webp",
+      "bytes": 160332,
+      "sha256": "eaf1a624d469e212f2e729775ff60e22d646f589c3c618d6dbef618e62cc9b1a"
+    },
+    {
+      "path": "public\\images\\editorial\\living-room-640.webp",
+      "bytes": 51472,
+      "sha256": "8d19d2d858a973cffbdfa3e18e337a7d5c1ed31284dd23ea609d2ce1af71c7b6"
+    }
+  ]
+}

@@ -62,7 +62,7 @@ test('acquisition events use the central dispatcher and CTA contract', async () 
   assert.match(analytics, /product_slug/);
   assert.match(analytics, /page_type/);
   assert.match(analytics, /cta_position/);
-  for (const path of ['src/components/ProductCard.astro', 'src/components/DealCard.astro', 'src/components/StickyCTA.astro', 'src/components/CompareTable.astro', 'src/layouts/ProductLayout.astro', 'src/layouts/ReviewLayout.astro', 'src/pages/index.astro', 'src/pages/cart.astro', 'src/pages/product/[slug].astro']) {
+  for (const path of ['src/components/ProductCard.astro', 'src/components/DealCard.astro', 'src/components/StickyCTA.astro', 'src/components/CompareTable.astro', 'src/layouts/ProductLayout.astro', 'src/layouts/ReviewLayout.astro', 'src/components/LampDecision.astro', 'src/pages/cart.astro', 'src/pages/product/[slug].astro']) {
     assert.match(await read(path), /data-fh-amazon-cta/);
   }
   assert.match(await read('src/pages/index.astro'), /data-fh-track="compare_open"/);

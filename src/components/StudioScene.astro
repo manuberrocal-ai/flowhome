@@ -1,0 +1,132 @@
+---
+import RoomIcon from './RoomIcon.astro';
+import '../styles/room-previews.css';
+const rooms = ['bedroom','living-room','entryway'];
+const devices = ['voice','bedside','air','lock','doorbell'];
+---
+<div class="studio-stage">
+  <div class="studio-photo">
+    {rooms.map(room=><img data-studio-photo={room}
+      loading={room==='bedroom'?'eager':'lazy'} fetchpriority="low" decoding="async" width="1200" height="800" draggable="false"
+      sizes="(min-width: 940px) 56vw, 100vw"
+      srcset={'/images/editorial/'+room+'-640.webp 640w, /images/editorial/'+room+'-1200.webp 1200w'}
+      src={'/images/editorial/'+room+'-1200.webp'} alt="" hidden={room!=='bedroom'}/>)}
+    <svg class="studio-fx" viewBox="0 0 900 600" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="slat-light" x2="0" y2="1">
+          <stop stop-color="#f0d2ab"/><stop offset=".29" stop-color="#b79874"/><stop offset="1" stop-color="#5b4029"/>
+        </linearGradient>
+        <linearGradient id="view-cone" x2=".3" y2="1">
+          <stop stop-color="#8affeb" stop-opacity=".75"/><stop offset="1" stop-color="#74ffea" stop-opacity=".13"/>
+        </linearGradient>
+        <linearGradient id="studio-glass" x1=".25" y1="0" x2=".65" y2="1">
+          <stop stop-color="#355f95"/><stop offset=".71" stop-color="#719bac"/><stop offset="1" stop-color="#203441"/>
+        </linearGradient>
+        <linearGradient id="studio-fabric" x2="0" y2="1">
+          <stop stop-color="#654f40"/><stop offset=".1" stop-color="#b49875"/><stop offset=".85" stop-color="#debd97"/><stop offset="1" stop-color="#b99a72"/>
+        </linearGradient>
+        <pattern id="studio-folds" width="26" height="350" patternUnits="userSpaceOnUse">
+          <path fill="#b99d7c" d="M0 0h26v350H0z"/>
+          <path fill="#927350" d="M2 0h7l3 350H0z"/>
+          <path fill="#d1b596" d="M12 0h8l5 350H11z"/>
+          <path stroke="#ecd7bf" stroke-width="2" d="M14 0l-1 350"/>
+        </pattern>
+      </defs>
+      <g data-layer="glass">
+        <rect x="588" y="0" width="298" height="273" fill="url(#studio-glass)"/>
+        <path d="M588 211Q647 164 728 205T886 174V273H588Z" fill="#2a4150" opacity=".67"/>
+        <path d="M736 0V273M588 138H886" stroke="#4c4035" stroke-width="6"/>
+      </g>
+      <g data-layer="shade">
+        <rect data-roll x="587" y="0" width="300" height="273" fill="url(#studio-fabric)"/>
+        <rect data-hem x="587" y="4" width="300" height="7" rx="3" fill="#7c664f"/>
+      </g>
+      <g data-layer="fabric">
+        <path data-panel="left" d="M571 0H738V302Q724 297 711 302T685 302T659 302T633 302T607 302T571 302Z" fill="url(#studio-folds)"/>
+        <path data-panel="right" d="M737 0H900V302Q885 297 872 302T846 302T820 302T794 302T768 302T737 302Z" fill="url(#studio-folds)"/>
+      </g>
+      <g data-layer="window">
+        {Array.from({length:20},(_,i)=><rect data-fin x="589" y={i*13.6} height="14.1" width="295" fill="url(#slat-light)" />)}
+        <path stroke="#422b20" stroke-opacity=".7" stroke-width="2" d="M627 0V270M848 0V270"/>
+        <g class="studio-signal" stroke="#80fff3" stroke-width="5" stroke-linecap="round">
+          <path d="M621 159Q592 139 597 107M636 135Q619 122 622 105M648 113L647 108"/>
+        </g>
+      </g>
+      <g data-layer="route">
+        <path d="M716 503Q745 572 604 574L299 527Q200 509 277 487L565 526Q648 537 562 555L318 565"
+          stroke="#002543" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+        <path data-trail d="M716 503Q745 572 604 574L299 527Q200 509 277 487L565 526Q648 537 562 555L318 565"
+          stroke="#88fff1" stroke-width="5" stroke-linecap="round"/>
+        <circle data-runner cx="0" cy="0" r="10" fill="#0e4150" stroke="#9affef" stroke-width="5"/>
+      </g>
+      <g data-layer="view">
+        <path d="M787 87L92 512Q429 722 852 596Z" fill="url(#view-cone)" stroke="#83fbe8" stroke-width="3"/>
+        <path d="M382 354v-32h32m145 0h32v32m0 112v32h-32m-145 0h-32v-32" stroke="white" stroke-width="6"/>
+        <path d="M382 409h209" stroke="#8affea" stroke-width="2"/>
+      </g>
+      <g data-layer="voice">
+        <path d="M529 296Q553 300 577 296" stroke="#8efff5" stroke-width="4" stroke-linecap="round"/>
+        <g data-volume stroke-linecap="round">
+          {Array.from({length:4},(_,i)=>{
+            const w=51+i*21, h=18+i*10;
+            const d=`M${553-w} ${262-h} q${-h*.55} ${h} 0 ${h*2} M${553+w} ${262-h} q${h*.55} ${h} 0 ${h*2}`;
+            return <g data-wave><path d={d} stroke="#053047" stroke-opacity=".65" stroke-width="10"/><path d={d} stroke="#91fff1" stroke-width="5"/></g>;
+          })}
+        </g>
+      </g>
+      <g data-layer="air">
+        <ellipse cx="680" cy="364" rx="49" ry="8" stroke="#99fff1" stroke-width="3"/>
+        <g data-airflow stroke-linecap="round">
+          {['M642 360C644 288 518 313 514 216','M660 356C668 272 555 254 576 152','M680 357C692 245 647 223 682 98','M700 356C699 276 794 235 776 149','M718 360C729 293 842 313 843 224'].map(d=>
+            <g>
+              <path d={d} stroke="#062540" stroke-opacity=".42" stroke-width="8"/>
+              <path d={d} stroke="#97fff0" stroke-width="4"/>
+            </g>)}
+          <g data-breeze fill="#e2ffff">
+            <circle cx="528" cy="245" r="5"/><circle cx="592" cy="225" r="4"/>
+            <circle cx="682" cy="147" r="6"/><circle cx="736" cy="236" r="4"/><circle cx="819" cy="251" r="5"/>
+          </g>
+        </g>
+      </g>
+      <g data-layer="lock" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M188 305H243L281 347" stroke="#dcfffa" stroke-width="3"/>
+        <circle cx="298" cy="347" r="18" stroke="#8affeb" stroke-width="4"/>
+        <circle cx="143" cy="305" r="46" stroke="#8affeb" stroke-width="3" fill="#08243a"/>
+        <path data-shackle d="M129 301V289a14 14 0 0 1 28 0v12" stroke="#eafffd" stroke-width="6"/>
+        <rect x="120" y="299" width="46" height="32" rx="6" fill="#8affeb"/>
+        <path d="M143 311v7" stroke="#08243a" stroke-width="6"/>
+      </g>
+      <g data-layer="doorbell" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="571" cy="370" rx="13" ry="16" stroke="#a2fff2" stroke-width="5"/>
+        <g data-alert stroke="#8affeb">
+          <circle data-chime cx="571" cy="370" r="38" stroke-width="5"/>
+          <path d="M626 356l42-40h28" stroke="#dcfffa" stroke-width="3"/>
+          <circle cx="742" cy="316" r="46" stroke-width="3" fill="#08243a"/>
+          <path d="M718 329h48c-14-18 1-37-24-37s-10 19-24 37M736 337q6 7 12 0M742 287v5" stroke-width="5"/>
+        </g>
+      </g>
+    </svg>
+    <div aria-hidden="true" class="studio-night"></div>
+    <div aria-hidden="true" class="studio-bloom"></div>
+    <button type="button" class="studio-turn" aria-haspopup="dialog" data-inspect="blinds"><RoomIcon name="cube"/><span>Blind Tilt · 3D</span></button>
+    <span class="studio-stamp"><i></i><span>Preview</span></span>
+    <button class="studio-movie" type="button" hidden><RoomIcon name="movie"/><span>Start movie night</span></button>
+    <button class="studio-lamp" type="button" hidden><RoomIcon name="lighting"/><span>Turn lamp off</span></button>
+    <button class="studio-route" type="button" hidden><RoomIcon name="cleaning"/><span>Run route</span></button>
+    <button type="button" class="preview-switch" hidden>
+      <span class="preview-target" aria-hidden="true"></span>
+      {devices.map(device=><span data-preview-icon={device} hidden><RoomIcon name={device}/></span>)}
+      <span data-preview-label></span>
+    </button>
+    <span class="studio-no-photo" hidden>Preview unavailable. You can still plan your setup.</span>
+  </div>
+  <div class="studio-dial">
+    <div><label for="scene-value">Slat tilt</label><output for="scene-value"></output></div>
+    <div class="studio-slider">
+      <button type="button" data-bound="0">Open</button>
+      <input type="range" id="scene-value" min="0" max="100" value="32" step="1"/>
+      <button type="button" data-bound="100">Closed</button>
+    </div>
+    <p data-scene-hint></p>
+  </div>
+</div>

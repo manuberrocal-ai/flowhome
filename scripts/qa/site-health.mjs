@@ -38,7 +38,7 @@ export function inspectHealthHtml(html, route) {
     ctaCount = ctas.length;
     if (!ctas.length) codes.push('retailer_cta_missing');
     if (ctas.some((cta) => cta.hrefKind !== 'literal' || validateCtaContract(cta).length
-      || !/^https:\/\/(?:www\.)?amazon\.com\/dp\/B08J4C8871\?tag=flowhome-20$/.test(cta.href))) codes.push('retailer_cta_invalid');
+      || !/^https:\/\/(?:www\.)?amazon\.com\/dp\/B08J4C8871\?tag=flowhomedev-20$/.test(cta.href))) codes.push('retailer_cta_invalid');
   }
   return { codes, ctaCount };
 }

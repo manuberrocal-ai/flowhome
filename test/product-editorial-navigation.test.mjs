@@ -6,7 +6,7 @@ const profile = await readFile(new URL('../src/pages/product/[slug].astro', impo
 
 test('guide shortcuts precede the product grid and target existing conditional sections', async () => {
   const guide = await readFile(new URL('../src/pages/best/[slug].astro', import.meta.url), 'utf8');
-  assert.ok(guide.indexOf('data-guide-decision-shortcuts') < guide.indexOf('selected.map((product) => <ProductCard'));
+  assert.ok(guide.indexOf('data-guide-catalog') > guide.indexOf('data-guide-decision-shortcuts'));
   assert.match(guide, /\(list\.data\.buyingConsiderations\?\.length \?\? 0\) > 0 && <a href="#buying-considerations"/);
   assert.match(guide, /id="buying-considerations" class="scroll-mt-24/);
   assert.match(guide, /list\.data\.comparisonSlug && <a href=\{`\/compare\/\$\{list\.data\.comparisonSlug\}\/`\}/);

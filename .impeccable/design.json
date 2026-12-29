@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T04:26:39.801755+00:00",
+  "title": "Design System: FlowHome Editorial",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 3px 14px #12233806",
+        "purpose": "Subtle product-card separation"
+      }
+    ],
+    "motion": [
+      {
+        "name": "action",
+        "value": "150ms ease",
+        "purpose": "Hover feedback, disabled with reduced motion"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "editorial-desktop",
+        "value": "768px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A single useful next action",
+      "html": "<button class=\"editorial-button\">Check requirements</button>",
+      "css": ".editorial-button { background:#00665c;color:white;min-height:48px;padding:.75rem 1.1rem;border:0;border-radius:.5rem;font:750 1rem sans-serif; } .editorial-button:hover {background:#00483f;} .editorial-button:focus-visible {outline:3px solid #122338;outline-offset:3px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A practical home journal",
+    "overview": "Warm paper, navy text and restrained teal. Editorial decisions precede retailer actions.",
+    "keyCharacteristics": [
+      "Original logo",
+      "Practical need links",
+      "Current evidence gates"
+    ],
+    "rules": [],
+    "dos": [
+      "Keep text and controls usable without imagery."
+    ],
+    "donts": [
+      "Do not imply that illustrations are physical tests."
+    ]
+  }
+}

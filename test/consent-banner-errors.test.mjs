@@ -5,7 +5,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 
 const source = readFileSync(new URL('../src/components/ConsentBanner.astro', import.meta.url), 'utf8');
-const script = source.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/import .* from '\.\.\/lib\/consent';/, '');
+const script = source.replaceAll("import { publicConfig } from '../lib/public-config';", '').match(/<script>([\s\S]*?)<\/script>/i)[1].replace(/import .* from '\.\.\/lib\/consent';/, '');
 const code = ts.transpileModule(script, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
 for (const action of ['accepted', 'rejected', 'revoke']) {
@@ -19,7 +19,7 @@ for (const action of ['accepted', 'rejected', 'revoke']) {
     const html = { dataset: {} };
     const set = value => { if (!writable) return 'unset'; saved = value; return value; };
     runInNewContext(code, {
-      document: { querySelector: () => banner, documentElement: html, addEventListener: (name, fn) => { handlers[name] = fn; } },
+      publicConfig:{analyticsEnabled:true}, document: { querySelector: selector => selector === '[data-consent-banner]' ? banner : null, documentElement: html, addEventListener: (name, fn) => { handlers[name] = fn; } },
       window: { addEventListener() {}, dispatchEvent() { notifications++; } },
       CustomEvent: class { constructor(name) { this.type = name; } },
       CONSENT_STORAGE_KEY: 'flowhome-consent', getConsentPreference: () => saved,

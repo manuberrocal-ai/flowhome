@@ -9,7 +9,7 @@ const context = { asin: 'B0FIXTUR01', market: 'US' };
 const signal = () => new AbortController().signal;
 const grant = () => ({ ...context, accountRef: 'test-account', revision: 'revision-1', expiresAt: '2026-07-30T12:00:30Z' });
 function snapshot() {
-  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${context.asin}?tag=flowhome-20` });
+  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${context.asin}?tag=flowhomedev-20` });
   const evidence = evidenceFixture(offer); evidence.knownVariants[0].marketplaceId = context.asin;
   return { offer, evidence, authorizationExpiresAt: '2026-07-30T12:10:00Z' };
 }

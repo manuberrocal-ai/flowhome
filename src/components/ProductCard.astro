@@ -1,4 +1,5 @@
 ﻿---
+import {packageNote} from '../lib/buying-fit';
 import { getCategoryLabel, getProductImageSourceLabel, getProductImage, getProductImageAlt, getProductFallbackImage } from '../lib/product-art';
 import { getCommerceData } from '../lib/commerce-data';
 import CommerceObservation from './CommerceObservation.astro';
@@ -33,7 +34,7 @@ const stars = Array.from({ length: 5 }, (_, index) => {
   return { index, state };
 });
 ---
-<article data-image-fallback-scope class:list={["product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white", compact && "product-card--compact", isHotDeal && "product-card--hot-deal"]}>
+<article data-image-fallback-scope data-product-card-slug={slug} class:list={["product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white", compact && "product-card--compact", isHotDeal && "product-card--hot-deal"]}>
   <a href={`/product/${slug}/`} class="product-card-media-link relative block bg-white px-4 pb-3 pt-10">
     <div class="absolute left-4 top-3 z-10 text-xs font-bold text-teal-800">{categoryLabel}</div>
     <div class="product-card-media flex h-40 items-center justify-center overflow-hidden bg-white">
@@ -53,18 +54,20 @@ const stars = Array.from({ length: 5 }, (_, index) => {
     </div>
     <p class="mt-2 text-center text-xs text-slate-600" data-image-source-caption>{getProductImageSourceLabel(data)}</p>
   </a>
-  <div class="product-card-body flex flex-1 flex-col space-y-3 p-4 pt-3 transition-all duration-200">
+  <div class="product-card-body flex flex-1 flex-col space-y-3 p-4 pt-3">
     <div>
       <p class="product-card-brand text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">{data.brand}</p>
       {editorialReason && <p class="mt-2 text-sm leading-5 text-slate-600">{editorialReason}</p>}
       <h2 class="product-card-title mt-1 text-lg font-bold leading-snug text-slate-950"><a href={`/product/${slug}/`} class="hover:text-teal-800">{data.name}</a></h2>
       {!compact && role && <p class="mt-2 text-sm leading-5 text-slate-700" data-product-role>{role.value}</p>}
+      {!compact && slug==='switchbot-blind-tilt' && <a class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-teal-900 underline underline-offset-4" data-card-wand href="/#studio-window-wand">Check wand size &amp; hub needs →</a>}
       {!compact && commerce.isRatingFresh && <p class="product-card-rating mt-2 text-xs text-slate-600">Amazon customer rating: {commerce.displayRating} / 5 from {commerce.displayRatingCount?.toLocaleString()} ratings · checked {commerce.ratingLastCheckedLabel}</p>}
     </div>
 
     {!compact && installation && <div class="product-card-setup border-t border-slate-200 pt-2 text-sm leading-6 text-slate-700" data-product-setup-preview>
       <p class="product-card-installation-label" data-installation-level={installation.assessment}>{INSTALLATION_LABELS[installation.assessment]}</p>
       {cardCheck && <p class="mt-2 text-sm leading-5" data-critical-setup>{cardCheck}</p>}
+      {commerceSlots ? <a class="inline-flex min-h-11 items-center font-bold underline text-teal-900" href={`/product/${slug}/#installation-checks`}>Full setup checks &amp; sources →</a> :
       <details data-product-setup-details>
         <summary class="min-h-11 cursor-pointer rounded-sm py-2 font-bold text-slate-950 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Setup checks &amp; conditions</summary>
         {hasDistinctInstallationSummary && <Fragment>
@@ -76,10 +79,11 @@ const stars = Array.from({ length: 5 }, (_, index) => {
           {installation.requirements.map((requirement) => <li>{requirement}</li>)}
         </ul>
       <a href={`/product/${slug}/#installation-checks`} class="mt-1 inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900" aria-label={`All setup checks and sources for ${data.name}`}>All setup checks &amp; sources</a>
-      </details>
+      </details>}
     </div>}
 
     <div class="product-card-price-panel mt-auto border-t border-slate-200 pt-3">
+      <div data-local-offer data-offer-model={data.model} data-offer-brand={data.brand} hidden></div>
       {commerceSlots && <CommerceObservation asin={data.asin} />}
       {commerce.displayPrice !== undefined && <div class="flex items-end justify-between gap-3">
         <div>
@@ -101,6 +105,7 @@ const stars = Array.from({ length: 5 }, (_, index) => {
           </div>}
         </div>
       </div>}
+      <p class="pack-note" data-package>{packageNote(data)}</p>
       <div class:list={["product-card-action-row mt-3", compact && "product-card-action-row--compact"]} data-product-action-row>
         {!compact && <a
           href={data.affiliateUrl}

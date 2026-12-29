@@ -1,3 +1,6 @@
+import { documentedRole } from './buying-fit.ts';
+import { lampFit } from './lamp-fit.ts';
+import { rentalFit } from './rental-fit.ts';
 import { applyVerifiedCompatibility, type CompatibilityEnvironment } from './blocks/block9/compatibility-adapter.ts';
 import { forCompatibilitySurface } from './blocks/block9/runtime.ts';
 import { getCommerceData, type CommerceProduct } from './commerce-data.ts';
@@ -22,18 +25,42 @@ export const GOAL_QUIZ_OPTIONS: ReadonlyArray<{ id: QuizGoal; heading: string; d
 // Retained as an alias for callers of the former three-question API.
 export const PRIORITY_QUIZ_OPTIONS = GOAL_QUIZ_OPTIONS;
 
+// Keep the room's original task when several devices share the same broad goal.
+const spaceCategory = new Map(Object.entries({
+  lamp:'smart-lighting', bedside:'smart-lighting', blinds:'smart-blinds', air:'air-purifier',
+  lock:'smart-lock', doorbell:'video-doorbell', camera:'security-camera', garage:'garage-door-opener'
+}));
+export function acceptsQuizSpace(goal: QuizGoal | '', space: string) {
+  if (!space || space === 'rental' || space === 'echo') return true;
+  if (space === 'movie') return !goal || goal === 'entertainment';
+  const required = spaceCategory.get(space);
+  return Boolean(required && (!goal || GOAL_QUIZ_OPTIONS.some(item => item.id === goal && item.categories.includes(required))));
+}
+
+export function matchesQuizSpace(product: QuizProduct, goal: QuizGoal | '', space: string, now = new Date()) {
+  if (!acceptsQuizSpace(goal,space)) return false;
+  if (space === 'movie') return product.category === 'smart-lighting' && product.slug === 'philips-hue-white-color-starter-kit';
+  if (space === 'lamp') return Boolean(lampFit(product));
+  if (space === 'bedside') return ['philips-hue-white-color-starter-kit','wyze-bulb-color'].includes(product.slug);
+  if (spaceCategory.has(space)) return product.category === spaceCategory.get(space);
+  const speaker = ['smart-display','smart-speaker'].includes(product.category);
+  if (space === 'echo') return !speaker && matchesEcosystem(product,'alexa');
+  if (goal === 'entertainment' && !speaker) return false;
+  return space !== 'rental' || Boolean(rentalFit(product,now));
+}
+
 export const ECOSYSTEM_QUIZ_OPTIONS: ReadonlyArray<{ id: QuizEcosystem; heading: string; description: string }> = [
   { id: 'alexa', heading: 'Alexa', description: 'Use source-backed Alexa signals when available; check supported functions and setup conditions.' },
   { id: 'google', heading: 'Google Home', description: 'Use source-backed Google Home signals when available; check supported functions and setup conditions.' },
   { id: 'apple', heading: 'Apple Home', description: 'Use source-backed Apple Home signals when available; check supported functions and setup conditions.' },
-  { id: 'smartthings', heading: 'SmartThings', description: 'Review model-specific roles and integrations when documented. This preference does not filter accessories; Matter or Zigbee alone does not establish support.' },
+  { id: 'smartthings', heading: 'SmartThings', description: 'Require a documented SmartThings function. A radio or hub alone does not establish accessory support.' },
   { id: 'open', heading: 'No preference', description: 'Keep ecosystem compatibility open.' },
 ];
 
 export const BUDGET_QUIZ_OPTIONS: ReadonlyArray<{ id: QuizBudget; heading: string; description: string; maxPrice?: number }> = [
-  { id: 'under50', heading: 'Up to $50', description: 'Low-commitment starter gear.', maxPrice: 50 },
-  { id: 'under150', heading: 'Up to $150', description: 'More room for a stronger pick.', maxPrice: 150 },
-  { id: 'open', heading: 'No budget limit', description: 'Rank the strongest category matches regardless of price.' },
+  { id: 'under50', heading: 'Up to $50', description: 'Only match models with a verified price of $50 or less.', maxPrice: 50 },
+  { id: 'under150', heading: 'Up to $150', description: 'Only match models with a verified price of $150 or less.', maxPrice: 150 },
+  { id: 'open', heading: 'No budget limit', description: 'Include models that still need a price check.' },
 ];
 
 export const INSTALLATION_QUIZ_OPTIONS: ReadonlyArray<{ id: QuizInstallation; heading: string; description: string }> = [
@@ -46,8 +73,8 @@ export const EXTRA_PRIORITY_QUIZ_OPTIONS: ReadonlyArray<{ id: QuizExtraPriority;
   { id: 'privacy', heading: 'Privacy', description: 'This quiz does not rank privacy. Review data collection and account or cloud requirements.' },
   { id: 'local-control', heading: 'Local control', description: 'This quiz does not rank offline operation. Check which functions work without internet and what hub is needed.' },
   { id: 'ease-of-use', heading: 'Ease of use', description: 'This quiz does not rank ease of use. Review the documented installation checks for each model.' },
-  { id: 'best-value', heading: 'Best value', description: 'Use current authorized prices and owner ratings when available; otherwise compare category fit.' },
-  { id: 'open', heading: 'No extra priority', description: 'Keep the final ranking focused on the first four answers.' },
+  { id: 'best-value', heading: 'Compare value', description: 'Consider value only when both current prices and owner ratings are available.' },
+  { id: 'open', heading: 'No extra priority', description: 'Use just my first four answers.' },
 ];
 
 export const QUIZ_OPTION_GROUPS = [GOAL_QUIZ_OPTIONS, ECOSYSTEM_QUIZ_OPTIONS, BUDGET_QUIZ_OPTIONS, INSTALLATION_QUIZ_OPTIONS, EXTRA_PRIORITY_QUIZ_OPTIONS] as const;
@@ -71,6 +98,7 @@ export interface QuizState {
 export interface QuizProduct extends CommerceProduct, FeatureEvidenceState {
   slug: string;
   model?: string;
+  retailerOffer?: import('./local-offers.ts').Offer;
   installation?: unknown;
   category: string;
   catalogActive?: boolean;
@@ -87,6 +115,8 @@ export interface QuizProduct extends CommerceProduct, FeatureEvidenceState {
 
 export interface QuizRecommendationResult<T extends QuizProduct = QuizProduct> {
   recommendations: T[];
+  pending: T[];
+  excluded: T[];
   relaxedFilters: Array<'budget' | 'installation' | 'ecosystem'>;
   ecosystemEvidenceUnavailable: boolean;
   limitedCatalog: boolean;
@@ -141,18 +171,24 @@ function scoreProduct(product: QuizProduct, extra: QuizExtraPriority | '' = '', 
   return score;
 }
 
-function byScoreThenPriceAndSlug(extra: QuizExtraPriority | '', now: Date) {
+function byScoreThenPriceAndSlug(extra: QuizExtraPriority | '', now: Date, space: string) {
   return (a: QuizProduct, b: QuizProduct): number => {
     const scoreDiff = scoreProduct(b, extra, now) - scoreProduct(a, extra, now);
     if (scoreDiff !== 0) return scoreDiff;
     const priceDiff = (getCommerceData(a, now).displayPrice ?? Number.MAX_SAFE_INTEGER) - (getCommerceData(b, now).displayPrice ?? Number.MAX_SAFE_INTEGER);
     if (priceDiff !== 0) return priceDiff;
+    // On one table lamp, prefer a single control over the two-bulb bridge kit on a tie.
+    if (space === 'lamp') {
+      const kit = Number(lampFit(a) === 'hue') - Number(lampFit(b) === 'hue');
+      if (kit) return kit;
+    }
     return a.slug.localeCompare(b.slug);
   };
 }
 
 function matchesEcosystem(product: QuizProduct, ecosystem: QuizEcosystem): boolean {
   if (ecosystem === 'open') return true;
+  if (documentedRole(product,ecosystem)) return true;
   if (ecosystem === 'alexa') return hasFeatureEvidence(product, 'alexaCompatible');
   if (ecosystem === 'google') return hasFeatureEvidence(product, 'googleHomeCompatible');
   if (ecosystem === 'apple') return hasFeatureEvidence(product, 'appleHomeKit');
@@ -167,15 +203,20 @@ export function getQuizCompatibilitySignals(product: QuizProduct) {
 
 export function getQuizEcosystemNotice(state: QuizState, result: Pick<QuizRecommendationResult, 'ecosystemEvidenceUnavailable'>): string {
   if (!state.ecosystem || state.ecosystem === 'open') return '';
-  if (state.ecosystem === 'smartthings') return 'SmartThings roles and integrations are shown when documented, but a hub role does not verify accessory compatibility. Matter or Zigbee alone does not prove support, so this preference is not used as a filter. Check exact-model functions and setup before buying.';
   if (!result.ecosystemEvidenceUnavailable) return '';
   const label = ECOSYSTEM_QUIZ_OPTIONS.find(option => option.id === state.ecosystem)?.heading;
-  return `There is not enough source-backed ${label} evidence to filter a shortlist of at least two products. Other preferences are considered separately; a listed product is not a verified ecosystem match. Check its compatibility sources and conditions.`;
+  return `We could not verify a specific ${label} function for these candidates. Check the device and the exact command before choosing.`;
 }
 
+function budgetPrice(p: QuizProduct, now: Date) {
+  const o = p.retailerOffer;
+  if (o && o.slug === p.slug && o.brand && o.brand === p.brand && o.model && o.model === p.model &&
+      o.currency === 'USD' && Number.isFinite(o.price) && o.price>0 && Date.parse(o.observedAt)<=+now && Date.parse(o.validUntil)>+now) return o.price;
+  return getCommerceData(p,now).displayPrice;
+}
 function matchesBudget(product: QuizProduct, budget: QuizBudget, now: Date): boolean {
   const option = BUDGET_QUIZ_OPTIONS.find((item) => item.id === budget);
-  const price = getCommerceData(product, now).displayPrice;
+  const price = budgetPrice(product,now);
   return !option?.maxPrice || (price !== undefined && price <= option.maxPrice);
 }
 
@@ -183,38 +224,39 @@ function matchesGoalAndActive(product: QuizProduct, goal: QuizGoal): boolean {
   return product.catalogActive === true && Boolean(GOAL_QUIZ_OPTIONS.find((option) => option.id === goal)?.categories.includes(product.category));
 }
 
-/** Selects two to four deterministic category matches, relaxing only budget, setup fit, then ecosystem. */
-export function selectRecommendationResult<T extends QuizProduct>(state: Required<QuizState> | QuizState, products: T[], limit = 4, now = new Date()): QuizRecommendationResult<T> {
-  if (!state.goal || !state.ecosystem || !state.budget || !state.installation || !state.extra) return { recommendations: [], relaxedFilters: [], limitedCatalog: false, ecosystemEvidenceUnavailable: false };
-  const maximum = Math.min(4, Math.max(2, Math.floor(Number(limit) || 4)));
-  const basePool = products.filter((product) => matchesGoalAndActive(product, state.goal as QuizGoal));
-  const active = new Set(['budget', 'installation', 'ecosystem']);
-  const relaxedFilters: Array<'budget' | 'installation' | 'ecosystem'> = [];
-  const ecosystemEvidenceUnavailable = state.ecosystem !== 'open'
-    && basePool.filter(product => matchesEcosystem(product, state.ecosystem as QuizEcosystem)).length < 2;
-  if (ecosystemEvidenceUnavailable) active.delete('ecosystem');
-  const select = () => basePool
-    .filter((product) => (!active.has('budget') || matchesBudget(product, state.budget as QuizBudget, now))
-      && (!active.has('installation') || matchesInstallationPreference(product, state.installation as QuizInstallation, now))
-      && (!active.has('ecosystem') || matchesEcosystem(product, state.ecosystem as QuizEcosystem)))
-    .sort((a, b) => {
-      const setupFit = Number(matchesInstallationPreference(b, state.installation as QuizInstallation, now)) - Number(matchesInstallationPreference(a, state.installation as QuizInstallation, now));
-      const ecosystemFit = Number(matchesEcosystem(b, state.ecosystem as QuizEcosystem)) - Number(matchesEcosystem(a, state.ecosystem as QuizEcosystem));
-      return setupFit || ecosystemFit || byScoreThenPriceAndSlug(state.extra, now)(a, b);
-    })
-    .slice(0, maximum);
-
-  let recommendations = select();
-  for (const filter of ['budget', 'installation', 'ecosystem'] as const) {
-    if (recommendations.length >= 2) break;
-    const value = state[filter];
-    if ((filter === 'budget' || filter === 'ecosystem') && value === 'open') continue;
-    if (!active.has(filter)) continue;
-    active.delete(filter);
-    relaxedFilters.push(filter);
-    recommendations = select();
+export function fitGaps(p: QuizProduct, state: QuizState, now = new Date()) {
+  const missing: string[] = [];
+  const conflicts: string[] = [];
+  if (state.ecosystem && !matchesEcosystem(p,state.ecosystem)) missing.push('ecosystem function');
+  if (!getInstallationEvidence(p,now)) missing.push('setup evidence');
+  else if (state.installation && !matchesInstallationPreference(p,state.installation,now)) conflicts.push('more installation work');
+  if (state.budget && !matchesBudget(p,state.budget,now)) {
+    if (budgetPrice(p,now) === undefined) missing.push('current price');
+    else conflicts.push('above budget');
   }
-  return { recommendations, relaxedFilters, ecosystemEvidenceUnavailable, limitedCatalog: recommendations.length < 2 && basePool.length < 2 };
+  return {missing, conflicts};
+}
+
+export function selectRecommendationResult<T extends QuizProduct>(state: QuizState, products: T[], limit = 4, now = new Date(), space = ''): QuizRecommendationResult<T> {
+  const result: QuizRecommendationResult<T> = { recommendations: [], pending: [], excluded: [], relaxedFilters: [], limitedCatalog: false, ecosystemEvidenceUnavailable: false };
+  if (!isCompleteQuizState(state)) return result;
+  const pool = products.filter(p => matchesGoalAndActive(p,state.goal as QuizGoal) &&
+    (space!=='rental' || matchesQuizSpace(p,state.goal,space,now)));
+  const ecosystem = state.ecosystem as QuizEcosystem;
+  result.ecosystemEvidenceUnavailable = ecosystem !== 'open' && !pool.some(p => matchesEcosystem(p,ecosystem));
+  const order = byScoreThenPriceAndSlug(state.extra,now,space);
+  pool.sort((a,b) => Number(matchesEcosystem(b,ecosystem)) - Number(matchesEcosystem(a,ecosystem))
+    || (state.goal === 'entertainment' ? Number(a.category === 'smart-lighting') - Number(b.category === 'smart-lighting') : 0)
+    || order(a,b));
+  for (const p of pool) {
+    const gap = fitGaps(p,state,now);
+    if (gap.conflicts.length) result.excluded.push(p);
+    else if (gap.missing.length) result.pending.push(p);
+    else result.recommendations.push(p);
+  }
+  result.limitedCatalog = result.recommendations.length < 2;
+  result.recommendations = result.recommendations.slice(0,Math.min(4,Math.max(1,Math.floor(limit || 4))));
+  return result;
 }
 
 export function selectRecommendations<T extends QuizProduct>(state: Required<QuizState> | QuizState, products: T[], limit = 4, now = new Date()): T[] {
@@ -232,8 +274,8 @@ export function getRecommendationReasons(product: QuizProduct, state: Required<Q
       : 'Selected ecosystem compatibility is not verified for this product.');
   }
   if (relaxed.has('ecosystem')) reasons.push('Ecosystem preference was relaxed to keep enough goal-category matches.');
-  if (!relaxed.has('budget') && state.budget !== 'open' && matchesBudget(product, state.budget, now)) reasons.push('Current authorized price fits your selected budget; verify the final listing price.');
-  if (state.budget !== 'open' && commerce.displayPrice === undefined) reasons.push('Current price unavailable; budget match is not verified. Check price on Amazon.');
+  if (!relaxed.has('budget') && state.budget !== 'open' && matchesBudget(product, state.budget, now)) reasons.push('The listed item fits your price limit. Check the final price and any required accessories separately.');
+  if (state.budget !== 'open' && budgetPrice(product,now) === undefined) reasons.push('Current price unavailable; budget match is not verified. Check price on Amazon.');
   if (relaxed.has('budget')) reasons.push('Budget preference was relaxed to keep enough goal-category matches.');
   const installation = getInstallationEvidence(product, now);
   if (installation) {

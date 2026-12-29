@@ -6,11 +6,11 @@ import { EDITORIAL_POLICY, EDITORIAL_TEAM } from '../lib/editorial';
   <section class="premium-page-hero">
     <p class="text-sm font-bold uppercase tracking-wide text-blue-700">About FlowHome</p>
     <h1 class="mt-2 text-4xl font-black text-slate-950 md:text-5xl">Practical smart-home buying guidance</h1>
-    <p class="mt-4 max-w-3xl text-lg leading-8 text-slate-600">FlowHome helps shoppers compare smart-home products by focusing on compatibility, setup friction, everyday usefulness, deal timing, and long-term ownership tradeoffs.</p>
+    <p class="mt-4 max-w-3xl text-lg leading-8 text-slate-600">We help you check what works with your home, what else you’ll need and how much the setup could cost. You buy directly from the retailer, who handles payment, shipping and returns.</p>
     <div class="mt-6 flex flex-wrap gap-3 text-sm font-bold">
-      <span class="rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-blue-700">Compatibility-first</span>
-      <span class="rounded-full border border-emerald-100 bg-emerald-50 px-4 py-2 text-emerald-700">Quality checked</span>
-      <span class="rounded-full border border-amber-100 bg-amber-50 px-4 py-2 text-amber-700">Amazon Associate disclosure</span>
+      <a href="/#studio" class="inline-flex min-h-11 items-center rounded-xl bg-teal-800 px-4 py-2 text-white">Plan a room →</a>
+      <a href="/compare/" class="inline-flex min-h-11 items-center rounded-xl border border-teal-700 px-4 py-2 text-teal-900">Compare devices →</a>
+      <a href="#affiliate-policy" class="inline-flex min-h-11 items-center px-2 py-2 text-blue-800 underline">How we earn money</a>
     </div>
   </section>
 
@@ -19,7 +19,7 @@ import { EDITORIAL_POLICY, EDITORIAL_TEAM } from '../lib/editorial';
     <p><strong>FlowHome Editorial Team</strong> is an editorial organization, not an individual person. It has no personal degree, certification, or other credential to claim. No hands-on testing is implied unless a page explicitly says so.</p>
     <p><strong>Role:</strong> editorial research and buying guidance. <strong>Methodology:</strong> {EDITORIAL_TEAM.methodology}</p>
     <p><strong>Sources policy:</strong> source links are shown when they are recorded for a page; source URLs must use HTTPS. Missing sources are not replaced with invented citations.</p>
-    <p><strong>Corrections:</strong> if a fact, date, price, or compatibility detail is wrong, contact FlowHome with the page and evidence so the record can be reviewed and corrected.</p>
+    <p><strong>Corrections:</strong> if a fact, date, price, or compatibility detail is wrong, prepare a correction note below.</p>
 
     <h2>Evidence levels and sensitive claims</h2>
     <p>FlowHome labels the basis for a claim honestly: <strong>hands-on tested</strong> only when documented physical testing exists; <strong>research verified</strong> when current sources support the claim; <strong>data evaluated</strong> for structured product or price data; otherwise the claim is <strong>not verified</strong>. No label implies a credential or personal experience.</p>
@@ -30,13 +30,26 @@ import { EDITORIAL_POLICY, EDITORIAL_TEAM } from '../lib/editorial';
     <p>{EDITORIAL_POLICY.localization}</p>
 
     <h2>Corrections process</h2>
-    <p>{EDITORIAL_POLICY.corrections}</p>
+    <p>Record the page, claim and supporting source. This tool only prepares a note on your device. It does not submit a report. No direct reporting channel is available here.</p>
+    <label for="correction">Correction note</label>
+    <textarea id="correction" class="block rounded-xl border p-3 w-full" rows="4" maxlength="2000" autocomplete="off" placeholder="Page URL, claim to check, supporting source. Leave out personal details."></textarea>
+    <button type="button" id="copy-note" class="mt-2 rounded-xl bg-slate-900 p-3 text-white">Copy note</button>
+    <p role="status" id="note-status"></p>
+    <script>
+      const note = document.querySelector<HTMLTextAreaElement>('#correction')!;
+      const status = document.querySelector('#note-status')!;
+      document.querySelector('#copy-note')?.addEventListener('click', async () => {
+        if (!note.value.trim()) { note.focus(); status.textContent = 'Write a note first.'; return; }
+        try { await navigator.clipboard.writeText(note.value); status.textContent = 'Copied locally. Nothing was sent.'; }
+        catch { note.select(); status.textContent = 'Copy the selected text manually. Nothing was sent.'; }
+      });
+    </script>
 
     <h2>What FlowHome optimizes for</h2>
     <p>Smart-home shopping is easy to get wrong because the best product on paper is not always the best product for a real household. FlowHome prioritizes the questions that prevent bad buys: does it fit your ecosystem, does it solve a daily problem, is setup realistic, and does the final price make sense?</p>
 
     <h2 id="affiliate-policy">Affiliate policy</h2>
-    <p>As an Amazon Associate, FlowHome earns from qualifying purchases. Recommendations focus on intended use, documented requirements, and explicit limitations. An affiliate link does not establish a current price, rating, or verified seller package. Affiliate links do not increase your purchase price.</p>
+    <p>As an Amazon Associate, FlowHome earns from qualifying purchases. We may also earn a commission when you follow a retailer link and buy from a partner such as SwitchBot. Affiliate links do not increase your purchase price. Check the package and final total at the store.</p>
 
     <h2>Automation policy</h2>
     <p>Automation assists with discovery, draft generation, quality checks, syndication, and maintenance. Automation does not replace editorial responsibility. Content should still be specific, useful, and honest about tradeoffs before it is treated as publishable.</p>
@@ -45,7 +58,7 @@ import { EDITORIAL_POLICY, EDITORIAL_TEAM } from '../lib/editorial';
     <p>Start with the category or product page that matches your room or problem. Check ecosystem fit first, then compare price, setup requirements, and whether the feature set is actually useful for your household. If a device requires wiring, subscriptions, account access, or privacy-sensitive placement, review those constraints before buying.</p>
 
     <h2>Important limitations</h2>
-    <p>Prices, discounts, stock, bundles, and Amazon availability can change quickly. Always confirm the final product listing, return policy, compatibility details, and delivered price on Amazon before checkout.</p>
+    <p>Prices and stock can change between our last check and your visit. Confirm the exact model, included accessories, return policy and delivered price at the retailer before checkout.</p>
   </article>
   <section class="premium-card mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6" aria-labelledby="about-faq">
     <h2 id="about-faq" class="text-2xl font-black text-slate-950">Common questions</h2>

@@ -3,6 +3,9 @@ title: "Blink Outdoor 4 Review: Wireless Security for Alexa Homes"
 description: "A practical FlowHome review of Blink Outdoor 4 with setup notes, security-camera tradeoffs, compatibility, and buying timing."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Battery power lets you mount the camera away from a power outlet."
+  tradeoff: "It needs a compatible Sync Module. Check whether the package includes one."
 productSlug: blink-outdoor-4
 category: security-camera
 tags: ["smart home", "review", "security-camera", "alexa"]

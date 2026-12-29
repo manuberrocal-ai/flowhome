@@ -90,11 +90,23 @@ test('crawl depth respects nofollow links and page directives but permits noinde
   assert.equal(graph.get('/reachable/').depth, 2);
 });
 
+test('RSS rejects retained deals and missing editorial destinations after build', async t=>{
+  const options=await fixture(t,[{route:'/'},{route:'/best/example/'}]);
+  const check=async url=>{
+    await writeFile(join(options.dist,'rss.xml'),`<rss><channel><item><link>${SITE}${url}</link></item></channel></rss>`);
+    return (await auditBuild(options)).errors.some(e=>e.route==='/rss.xml');
+  };
+  assert.equal(await check('/best/example/'),false);
+  assert.equal(await check('/review/missing/'),true);
+  assert.equal(await check('/deals/#retired'),true);
+});
+
 test('schema requirements follow visible page families and do not invent offers, ratings or articles', () => {
   assert.deepEqual(requiredSchemaTypes('/best/a/', { hasProducts: true }), ['BreadcrumbList', 'ItemList']);
   assert.deepEqual(requiredSchemaTypes('/category/a/', { hasProducts: false }), ['BreadcrumbList']);
-  assert.deepEqual(requiredSchemaTypes('/product/a/'), ['BreadcrumbList', 'Product']);
-  assert.deepEqual(requiredSchemaTypes('/review/a/', { hasReviewProduct: true }), ['BreadcrumbList', 'Review']);
+  assert.deepEqual(requiredSchemaTypes('/product/a/'), ['BreadcrumbList', 'ItemPage']);
+  assert.deepEqual(requiredSchemaTypes('/product/a/', { hasProductOffer: true }), ['BreadcrumbList', 'Product']);
+  assert.deepEqual(requiredSchemaTypes('/review/a/', { hasReviewProduct: true }), ['BreadcrumbList', 'Product', 'Review']);
   assert.deepEqual(requiredSchemaTypes('/review/a/'), ['BreadcrumbList']);
   assert.deepEqual(requiredSchemaTypes('/best/'), []);
 });
@@ -135,29 +147,56 @@ test('full audit requires actual product/list/review schemas and accepts matchin
   const routes = ['/best/guide/', '/category/hubs/', '/category/empty/', '/product/sample/', '/review/sample/'];
   const breadcrumb = (title) => ({ '@type': 'BreadcrumbList', itemListElement: [{ name: title, position: 1, item: `${SITE}/` }] });
   const list = { '@type': 'ItemList', itemListElement: [{ name: 'Sample', url: `${SITE}/product/sample/`, position: 1 }] };
-  const reviewed = { '@type': 'Product', name: 'Sample' };
+  const note = name => ({ '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, name }] });
+  const reviewed = { '@type': 'Product', name: 'Sample', review: {
+    '@type': 'Review', name: 'Sample review', author: { '@type': 'Organization', name: 'Editorial Team' },
+    positiveNotes: note('A useful feature.'), negativeNotes: note('A real limitation.'),
+    reviewBody: 'A useful feature. A real limitation.',
+  } };
   const pages = [
     { route: '/', body: routes.map((route) => `<a href="${route}">${route}</a>`).join('') },
     { route: '/best/guide/', body: '<article class="product-card"><a href="/product/sample/">Sample</a></article><!-- <script type="application/ld+json">{"@type":"ItemList"}</script> -->' },
     { route: '/category/hubs/', body: '<article class="product-card">Sample</article>' },
     { route: '/category/empty/' },
     { route: '/product/sample/', h1: 'Sample' },
-    { route: '/review/sample/', body: '<a data-cta-position="review_summary">Sample</a>' },
+    { route: '/review/sample/', body: '<a data-cta-position="review_summary">Sample</a> Sample review by Editorial Team. A useful feature. A real limitation.' },
   ];
   const options = await fixture(t, pages);
   const failed = await auditBuild(options);
   assert.equal(failed.errors.filter((error) => /Required ItemList/.test(error.message)).length, 2);
   assert.equal(failed.errors.filter((error) => /Required Product/.test(error.message)).length, 1);
+  assert.equal(failed.errors.filter((error) => /Required ItemPage/.test(error.message)).length, 1);
   assert.equal(failed.errors.filter((error) => /Required Review/.test(error.message)).length, 1);
   for (const page of pages.slice(1)) {
     const nodes = [breadcrumb(page.h1 ?? page.route)];
     if (['/best/guide/', '/category/hubs/'].includes(page.route)) nodes.push(list);
-    if (page.route.startsWith('/product/')) nodes.push(reviewed);
-    if (page.route.startsWith('/review/')) nodes.push({ '@type': 'Review', itemReviewed: reviewed });
+    if (page.route.startsWith('/product/')) nodes.push({ '@type': 'ItemPage', name: 'Sample', url: SITE + page.route, image: { url: SITE + '/sample.jpg' } });
+    if (page.route.startsWith('/review/')) nodes.push(reviewed);
     await writeFile(join(options.dist, page.route.slice(1), 'index.html'), html({ ...page, schemas: [{ '@context': 'https://schema.org', '@graph': nodes }] }));
   }
   const passed = await auditBuild(options);
   assert.deepEqual(passed.errors, []);
+  const reviewPage = pages.at(-1);
+  const badNotes = structuredClone(reviewed);
+  badNotes.review.negativeNotes.itemListElement[0].name = 'Not on screen';
+  const noAuthor = structuredClone(reviewed);
+  delete noAuthor.review.author;
+  const missing = structuredClone(reviewed);
+  delete missing.review.negativeNotes;
+  const naked = { '@type': 'Product', name: 'Sample' };
+  for (const [invalid, pattern] of [
+    [naked, /Bare Product/],
+    [{ ...naked, offers: [] }, /Bare Product/],
+    [{ ...naked, offers: {} }, /typed Offer/],
+    [{ ...naked, aggregateRating: {} }, /aggregateRating/],
+    [{ '@type': 'Review', itemReviewed: naked }, /nested once/],
+    [noAuthor, /visible title and author/],
+    [missing, /positive and negative/],
+    [badNotes, /ordered and visible/],
+  ]) {
+    await writeFile(join(options.dist, 'review/sample/index.html'), html({ ...reviewPage, schemas: [breadcrumb(reviewPage.route), invalid] }));
+    assert.ok((await auditBuild(options)).errors.some(error => error.route === reviewPage.route && pattern.test(error.message)), String(pattern));
+  }
 });
 
 test('bad canonical and missing language remain reportable without aborting inventory', async (t) => {

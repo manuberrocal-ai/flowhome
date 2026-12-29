@@ -13,6 +13,12 @@ After acceptance, before `gtm.js`, the runtime queues Google's arguments-object 
 | Event | Allowlisted event-specific fields |
 | --- | --- |
 | `page_view` | `page_type` |
+| `device_select` | `page_type`, `product_slug`, `cta_position` |
+| `setup_start`, `search_empty`, `quiz_expand` | `page_type` |
+| `quiz_no_match` | `page_type`, `result_count` |
+| `setup_task_select`, `setup_no_fit`, `setup_models_saved`, `setup_complete` | `page_type`, `setup_task` |
+| `setup_model_select`, `setup_fit_confirmed`, `setup_addon_add`, `setup_addon_remove`, `setup_review` | `page_type`, `setup_task`, optional `product_slug` |
+| `cj_click`, `retailer_click` | `page_type`, `product_slug`, `cta_position`, optional `setup_task` |
 | `affiliate_click` | `page_type`, `cta_position`, `product_slug`, `category`, `discount` |
 | `list_add` | `page_type`, `cta_position`, `product_slug`, `category` |
 | `quiz_start` | `page_type` |
@@ -51,6 +57,14 @@ After accepted consent only, FlowHome reads and normalizes first-touch `utm_sour
 3. Configure `PUBLIC_APP_ENV=production`, `PUBLIC_ANALYTICS_ENABLED=true`, the reviewed `PUBLIC_GTM_ID`, and matching `PUBLIC_GA4_ID` for the isolated verification artifact; never commit credentials or publish an unverified configuration. Map only this taxonomy in GTM/GA4, prevent optional parameters from carrying over between different events, and verify one accepted event in DebugView using device-only preview, not a global debug flag. Verify the developer-traffic filter before generating test traffic; debug mode alone does not exclude it from reports.
 4. Verify rejected/unset emit zero measurement events and revocation clears optional runtime state and stops subsequent requests. Preserve the evidence; missing DebugView events alone do not prove zero network requests. Provider cookies require separate inspection.
 5. Site-wide rollback restores the verified disabled artifact or rebuilds/publishes with `PUBLIC_ANALYTICS_ENABLED=false`. Removing `PUBLIC_GTM_ID` while leaving analytics enabled fails the build; changing environment variables alone does not alter an existing artifact. Consent revocation independently stops the current visitor's runtime.
+
+## Shopping measurements in V9
+
+The public release and the local studio have separate GTM drafts. Use only the draft generated from the exact build being released. The older site has nine events. The V9 draft has 25. Never publish a container simply because a draft exists.
+
+Only committed choices are counted. Selecting the current model again, opening a shared link, refreshing prices or restoring a plan does not count as a new model selection. The first accepted interaction starts the configurator. The optional review step means pressing the review button. Saving a plan is separate from a store exit. An exit with a validated SwitchBot URL and matching variant SID emits only `cj_click`. Other store links emit `retailer_click`, and Amazon uses `affiliate_click`. The event never includes the destination, the SID, the exact budget or the saved plan.
+
+Do not emit a browser purchase. The private report reconciles CJ postings for the publisher and property, including corrections. Its input SID identifies an entry variant and cannot identify a visitor. See [private reporting](operations/private-measurement.md).
 
 ## Lifecycle boundary (Block 7)
 

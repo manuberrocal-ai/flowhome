@@ -8,7 +8,8 @@ import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parse } from 'yaml';
 import { getInstallationEvidence, getInstallationSummary } from '../src/lib/product-installation.ts';
 import { getIdentityClaim } from '../src/lib/product-identity.ts';
-import { matchesCatalogQuery } from '../src/lib/catalog-filter.js';
+import { catalogDecision, matchesCatalogQuery, isWindowSearch, updateWindowPaths, windowSearchSystem } from '../src/lib/catalog-filter.js';
+import { updateChoiceCounts, showSuggestions, showPending } from '../src/lib/catalog-feedback.js';
 
 const astroRequire = createRequire(import.meta.resolve('astro/package.json'));
 const { transform } = await import(pathToFileURL(astroRequire.resolve('@astrojs/compiler-rs')).href);
@@ -67,13 +68,65 @@ test('Aeotec fallback appears once in the expanded checklist while a distinct su
 const catalog = readFileSync(new URL('../src/pages/products/index.astro', import.meta.url), 'utf8');
 // Execute the actual update body, with only its DOM inputs replaced by fixtures.
 const updateBody = catalog.match(/const update = \(\) => \{([\s\S]*?)\n {6}\};/)[1];
-const update = new Function('items', 'search', 'category', 'installation', 'count', 'empty', 'reset', 'chips', 'guide', 'robotResearch', 'matchesCatalogQuery', updateBody);
-function fixture() {
-  const items = products.map(product => ({ hidden: false, dataset: { ...product, installation: getInstallationEvidence(product)?.assessment ?? '' } }));
-  const search = { value: '' }, category = { value: '' }, installation = { value: '' };
+const update = new Function('document', 'location', 'allowedCategories', 'search', 'category', 'installation', 'count', 'empty', 'reset', 'chips', 'guide', 'robotResearch', 'matchesCatalogQuery', 'window','task','system','limit','extras','quiet','more','shown','stock','stockControl','catalogDecision','updateChoiceCounts','showSuggestions','showPending','isWindowSearch','updateWindowPaths','windowSearchSystem', ts.transpileModule(updateBody, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText);
+function fixture(narrow = false) {
+  const items = products.map(product => ({ hidden: false, querySelector:()=>null, querySelectorAll:()=>[], dataset: { ...product, installation: getInstallationEvidence(product)?.assessment ?? '' } }));
+  const allowedCategories = [...new Set(['', ...products.map(p => p.category)])];
+  const search = { value: '' }, category = { value: '', options: allowedCategories.map(value => ({ value, dataset:{}, textContent:value })), append(option) { this.options.push(option); } }, installation = { value: '', options:[] };
   const count = {}, empty = {}, reset = {}, robotResearch = {};
-  return { search, category, installation, empty, reset, robotResearch, run: () => update(items, search, category, installation, count, empty, reset, [], null, robotResearch, matchesCatalogQuery) };
+  const quiz = {}, task={value:'',options:[]}, system={value:'',options:[]}, limit={value:'',options:[]};
+  const wand = {dataset:{windowKind:'wand'}};
+  const panel = {querySelector:()=>({}),querySelectorAll:()=>[wand]};
+  const document = { querySelector: selector=>selector==='[data-catalog-quiz]' ? quiz : selector==='[data-window-paths]' ? panel : null, querySelectorAll: selector => selector === '[data-catalog-item]' ? items : [], createElement: () => ({}) };
+  const stock={checked:false}, stockControl={querySelector:()=>({})};
+  return { panel,wand,stock,stockControl,quiz,task,system,limit,items, count, search, category, installation, empty, reset, robotResearch, run: () => update(document, { search: '' }, allowedCategories, search, category, installation, count, empty, reset, [], null, robotResearch, matchesCatalogQuery, {setTimeout(){},matchMedia:()=>({matches:narrow})}, task,system,limit,[task,system,limit], 0, {},6,stock,stockControl,catalogDecision,updateChoiceCounts,showSuggestions,showPending,isWindowSearch,updateWindowPaths,windowSearchSystem) };
 }
+
+test('both catalog layouts retain the room, system and item cap across quiz and window handoffs',()=>{
+  for(const narrow of [true,false]) {
+    const state=fixture(narrow);
+    state.search.value='bedroom blinds Alexa';
+    state.limit.value='150';
+    state.run();
+    assert.equal(state.quiz.href,'/quiz/?goal=comfort&space=blinds&ecosystem=alexa&budget=under150');
+    assert.equal(state.wand.href,'/#studio-window-wand-alexa');
+    state.system.value='google';
+    state.run();
+    assert.equal(state.wand.href,'/#studio-window-wand-google');
+    state.search.value='';
+    state.category.value='video-doorbell';
+    state.run();
+    assert.equal(state.panel.hidden,true);
+    assert.equal(state.quiz.href,'/quiz/?goal=security&space=doorbell&ecosystem=google&budget=under150');
+  }
+});
+
+test('Stock filters require an unexpired check and recover all results on expiry',()=>{
+  const state=fixture();
+  state.run();
+  assert.equal(state.stockControl.hidden,true);
+  const offer={dataset:{expiresAt:new Date(Date.now()+60000).toISOString()},matches:()=>false,querySelector:()=>({})};
+  state.items[0].querySelectorAll=()=>[offer];
+  state.stock.checked=true;
+  state.run();
+  assert.equal(state.count.textContent,'1 product of 28');
+  assert.equal(state.reset.disabled,false);
+  assert.equal(state.stockControl.hidden,false);
+  offer.dataset.expiresAt='2020-01-01T00:00:00Z';
+  state.run();
+  assert.equal(state.stock.checked,false);
+  assert.equal(state.count.textContent,'28 products of 28');
+});
+
+test('catalog updates include new rows in queries, totals, filters and removal without guessing setup', () => {
+  const state = fixture(); state.run(); assert.equal(state.count.textContent, '28 products of 28');
+  state.items.push({ hidden: false, querySelector:()=>null, querySelectorAll:()=>[], dataset: { name: 'Demo New Cleaner', brand: 'Fixture', model: 'DEMO-B', category: 'robot-vacuum', installation: '' } });
+  state.search.value = 'demo-b'; state.run(); assert.equal(state.count.textContent, '1 product of 29');
+  state.category.value = 'robot-vacuum'; state.run(); assert.equal(state.count.textContent, '1 product of 29');
+  state.installation.value = 'plug-and-play'; state.run(); assert.equal(state.empty.hidden, false);
+  state.search.value = ''; state.category.value = ''; state.installation.value = ''; state.run(); assert.equal(state.count.textContent, '29 products of 29');
+  state.items.pop(); state.run(); assert.equal(state.count.textContent, '28 products of 28');
+});
 
 test('robot research follows relevant results/category and returns after reset or restored filters', () => {
   const state = fixture();
@@ -105,4 +158,25 @@ test('editorial paths remain in no-JS markup and category directory offers a per
   assert.match(catalog, /categories.map\(category => <a href=\{'\/category\/' \+ category \+ '\/'\}/);
   assert.match(catalog, /id="catalog-empty-reset"/);
   assert.match(catalog, /window.addEventListener\('popstate',[\s\S]*?restore\(\);\s*update\(\);/);
+});
+
+test('catalog carries the selected task and hard constraints to the quiz', () => {
+  const state = fixture();
+  state.task.value='lamp'; state.system.value='alexa'; state.limit.value='50'; state.installation.value='plug-and-play';
+  state.run();
+  assert.equal(state.quiz.href,'/quiz/?goal=comfort&space=lamp&ecosystem=alexa&budget=under50&installation=plug-and-play');
+  assert.equal(state.empty.hidden,false);
+  state.task.value=state.system.value=state.limit.value=state.installation.value='';
+  state.run();
+  assert.equal(state.quiz.href,'/quiz/');
+  assert.equal(state.count.textContent,'28 products of 28');
+  state.task.value='blinds';
+  state.run();
+  assert.equal(state.quiz.href,'/quiz/?goal=comfort&space=blinds');
+  assert.equal(state.count.textContent,'1 product of 28');
+  state.system.value='apple';
+  state.run();
+  assert.equal(state.empty.hidden,false);
+  assert.equal(state.count.textContent,'0 products of 28');
+  assert.equal(state.quiz.href,'/quiz/?goal=comfort&space=blinds&ecosystem=apple');
 });

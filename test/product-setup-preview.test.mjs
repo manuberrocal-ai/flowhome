@@ -74,13 +74,11 @@ test('absent or malformed optional summaries retain the entire first requirement
   assert.equal(getInstallationSummary(null), null);
 });
 
-test('hero buying check uses model evidence, never a category estimate, with an adjacent source path', () => {
+test('home lamp paths lead to model-specific setup evidence', () => {
   const home = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
-  assert.match(home, /getInstallationSummary\(getInstallationEvidence\(data, now\)\)/);
-  assert.match(home, /quote: setupSummary \?\? 'Model-specific setup evidence is not available/);
+  assert.match(home, /p\.data\.slug \+ '\/#installation-checks'/);
+  assert.match(home, /Research-based guidance, not hands-on testing/);
   assert.doesNotMatch(home, /editorialChecks/);
-  assert.match(home, /data-hero-checks href=\{`\$\{heroProducts\[0\].detailsUrl\}#installation-checks`\}/);
-  assert.match(home, /Setup checks &amp; sources/);
 });
 
 test('all current cards have distinct sourced requirements, without invented category fallbacks', () => {

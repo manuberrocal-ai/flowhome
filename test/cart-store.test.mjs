@@ -161,6 +161,8 @@ test('keeps an in-memory cart when storage is unavailable', () => {
 test('builds an Amazon cart URL only for a non-empty cart', () => {
   assert.equal(buildAmazonCartUrl([]), null);
   const url = new URL(buildAmazonCartUrl([{ asin: ASIN, quantity: 2 }, { asin: OTHER_ASIN, quantity: 1 }]));
+  assert.deepEqual(url.searchParams.getAll('AssociateTag'), ['flowhomedev-20']);
+  assert.equal(buildAmazonCartUrl([{ asin: ASIN }], 'flowhome-20'), null);
   assert.equal(url.searchParams.get('ASIN.1'), ASIN);
   assert.equal(url.searchParams.get('Quantity.1'), '1');
 });

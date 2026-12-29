@@ -2,14 +2,11 @@ slug: tapo-c120-security-camera
 asin: B0CH45HPZT
 name: "TP-Link Tapo C120 Security Camera"
 brand: "TP-Link Tapo"
-price: 39.99
-originalPrice: 49.99
-discountPct: 20
 category: security-camera
-affiliateUrl: "https://www.amazon.com/dp/B0CH45HPZT?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B0CH45HPZT?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/security-camera.png"
-ownerRating: 4.4
-ownerRatingCount: 9800
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

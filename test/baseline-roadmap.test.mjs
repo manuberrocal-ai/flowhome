@@ -66,6 +66,7 @@ test('roadmap and CI workflows preserve the documented security gates', async ()
     read('.github/workflows/batched-deploy.yml'),
   ]);
 
+  assert.match(roadmap, /flowhomedev-20/);
   assert.match(roadmap, /flowhome-20/);
   assert.doesNotMatch(roadmap, /AMAZON_ASSOCIATE_TAG=Unknown/);
   assert.match(quality, /name: Manual Quality Verification/);

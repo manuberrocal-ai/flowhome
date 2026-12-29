@@ -2,14 +2,11 @@ slug: aqara-hub-m2
 asin: B08Y1PJZZH
 name: "Aqara Hub M2"
 brand: "Aqara"
-price: 59.99
-originalPrice: 69.99
-discountPct: 14
 category: smart-hub
-affiliateUrl: "https://www.amazon.com/dp/B08Y1PJZZH?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B08Y1PJZZH?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-hub.png"
-ownerRating: 4.3
-ownerRatingCount: 4300
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

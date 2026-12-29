@@ -34,7 +34,9 @@ test('mobile submenus are inert initially and synchronize inert with expansion',
 
 test('Escape closes the focused mobile panel and restores its named trigger', () => {
   assert.match(header, /event\.key !== 'Escape'/);
-  assert.match(header, /panel\.contains\(document\.activeElement\)/);
+  assert.match(header, /panel\.hidden\) return;\s*closePanel\(\);\s*button\.focus\(\)/);
+  assert.match(header, /!panel\.contains\(event\.target as Node\)/);
+  assert.match(header, /'pointerdown', dismissOutside/);
   assert.match(header, /button\.setAttribute\('aria-label', willOpen \? 'Close menu' : 'Open menu'\)/);
   assert.match(header, /panel\.hidden = true;[\s\S]*button\.setAttribute\('aria-expanded', 'false'\);[\s\S]*button\.focus\(\)/);
 });

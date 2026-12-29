@@ -3,6 +3,9 @@ title: "Roborock Q5+ Review: A Smart Robot Vacuum for Routine Floor Care"
 description: "A cautious review of the original Roborock Q5+ robot vacuum, covering PreciSense Precision LiDAR, app control, dock planning, smart-home compatibility, and buying questions."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "LiDAR maps rooms for scheduled cleaning and the dock empties the vacuum."
+  tradeoff: "The original Q5+ is vacuum-only. Check the floor space around the dock."
 productSlug: roborock-q5-plus
 category: robot-vacuum
 tags: ["smart home", "review", "robot-vacuum"]

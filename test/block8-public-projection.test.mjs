@@ -4,7 +4,7 @@ import { projectAuthorizedCommerce } from '../src/lib/blocks/block8/public-proje
 import { NOW, offerFixture, evidenceFixture } from './helpers/block8-fixtures.mjs';
 
 const asin = 'B0FIXTUR01';
-const make = () => { const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhome-20` }); const evidence = evidenceFixture(offer); evidence.knownVariants[0].marketplaceId = asin; return { offer, evidence }; };
+const make = () => { const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhomedev-20` }); const evidence = evidenceFixture(offer); evidence.knownVariants[0].marketplaceId = asin; return { offer, evidence }; };
 
 test('trusted price and availability project without leaking raw records or inventing other fields', () => {
   const { offer, evidence } = make(); const before = JSON.stringify(offer);
@@ -28,7 +28,7 @@ test('availability missing, revoked or expired is omitted while independently pe
 });
 
 test('unreviewed, mismatched, stale, revoked and unauthenticated evidence cannot project a price', () => {
-  for (const patch of [{ source: 'manual' }, { review: 'pending' }, { lifecycle: 'suppressed' }, { price: 99 }, { market: 'CA' }, { expiresAt: NOW }, { capturedAt: 'invalid' }, { affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=wrong-20` }, { affiliateUrl: `https://www.amazon.com/dp/B000000000?tag=flowhome-20` }]) {
+  for (const patch of [{ source: 'manual' }, { review: 'pending' }, { lifecycle: 'suppressed' }, { price: 99 }, { market: 'CA' }, { expiresAt: NOW }, { capturedAt: 'invalid' }, { affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=wrong-20` }, { affiliateUrl: `https://www.amazon.com/dp/B000000000?tag=flowhomedev-20` }]) {
     const { offer, evidence } = make(); Object.assign(offer, patch);
     assert.equal(projectAuthorizedCommerce(asin, offer, evidence, NOW).displayPrice, undefined, JSON.stringify(patch));
   }

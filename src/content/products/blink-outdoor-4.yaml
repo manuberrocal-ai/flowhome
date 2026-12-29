@@ -2,14 +2,11 @@ slug: blink-outdoor-4
 asin: B0B1N5HW22
 name: "Blink Outdoor 4"
 brand: "Blink"
-price: 119.99
-originalPrice: 159.99
-discountPct: 25
 category: security-camera
-affiliateUrl: "https://www.amazon.com/dp/B0B1N5HW22?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B0B1N5HW22?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/security-camera.png"
-ownerRating: 4.3
-ownerRatingCount: 39000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

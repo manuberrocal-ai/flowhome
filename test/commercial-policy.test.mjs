@@ -12,7 +12,7 @@ const DAY = 86_400_000;
 const atAge = (ms) => new Date(Date.parse(CAPTURED) + ms);
 // Synthetic observations only. These labels are not evidence of live API access.
 const product = (overrides = {}) => ({
-  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20',
+  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20',
   price: 100, priceSource: 'amazon-creators-api', priceLastChecked: CAPTURED,
   availabilityStatus: 'in-stock', availabilitySource: 'amazon-creators-api', availabilityLastChecked: CAPTURED,
   ownerRating: 4.7, ownerRatingCount: 100, ratingSource: 'amazon-creators-api', ratingLastChecked: CAPTURED,

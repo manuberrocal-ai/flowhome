@@ -1,0 +1,268 @@
+---
+import { getCollection } from 'astro:content';
+import { devices } from '../lib/setup-plan';
+import { getProductImage } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails';
+const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive && Object.values<string>(devices).includes(p.data.slug))
+  .map(({data:p})=>({slug:p.slug,name:p.name,model:p.model,brand:p.brand,asin:p.asin,affiliateUrl:p.affiliateUrl,
+    thumb:thumbnailPath(getProductImage(p),240)}));
+---
+<section id="my-home" data-home-plans={JSON.stringify(catalog)} hidden>
+  <h2>Saved room plans</h2>
+  <p>Saved in this browser. Check pack sizes at the store.</p>
+  <p class="plan-disclosure">FlowHome may earn a commission from these links.</p>
+  <div data-rooms aria-live="polite"></div>
+  <div class="restore-plan" hidden>
+    <span role="status"></span>
+    <button type="button">Undo removal</button>
+  </div>
+</section>
+<script>
+  import {savedPlans,storeRoom,restoreRoom,shoppingPlan,type PlanModel} from '../lib/home-plans';
+  import {budget,roomNames,checkBudget,needsFit,needsBridge,type Setup} from '../lib/setup-plan';
+  import {getCartStore} from '../lib/cart-store.js';
+  import {cameraKit} from '../lib/camera-kit';
+  const root=document.querySelector<HTMLElement>('[data-home-plans]')!;
+  const models=JSON.parse(root.dataset.homePlans!) as PlanModel[];
+  const store=getCartStore();
+  const target=root.querySelector<HTMLElement>('[data-rooms]')!;
+  const undo=root.querySelector<HTMLElement>('.restore-plan')!;
+  const undoAction=undo.querySelector('button')!;
+  const undoMessage=undo.querySelector('span')!;
+  let removed:{space:string;plan:Setup}|undefined;
+  undoAction.addEventListener('click',()=>{
+    if(!removed || removed.space!==store.getNamespace()) return;
+    if(!restoreRoom(removed.space,removed.plan)) {
+      undoMessage.textContent='The room changed or storage is unavailable. Your newer plan is safe.';
+      return;
+    }
+    const room=removed.plan.room;
+    removed=undefined;
+    renderPlans();
+    document.dispatchEvent(new Event('flowhome:plans-updated'));
+    target.querySelector<HTMLElement>('[data-room-card="'+room+'"] a')?.focus();
+  });
+  function renderPlans(){
+    const space=store.getNamespace();
+    const plans=savedPlans(space);
+    if(removed && (removed.space!==space || plans.some(p=>p.room===removed?.plan.room))) removed=undefined;
+    undo.hidden=!removed;
+    if(removed) undoMessage.textContent=roomNames[removed.plan.room]+' plan removed.';
+    root.hidden=plans.length===0 && !removed;
+    root.toggleAttribute('data-has-plans',plans.length>0);
+    const resume=document.querySelector<HTMLAnchorElement>('[data-resume-room]');
+    if(resume) {
+      resume.href=plans.length===1?'/#room-plan-'+plans[0].room:'/#studio';
+      resume.textContent=plans.length===1?'Return to '+roomNames[plans[0].room].toLowerCase()+' setup':'Return to room configurator';
+    }
+    target.replaceChildren();
+    for(const plan of plans){
+      const card=document.createElement('article');
+      card.dataset.roomCard=plan.room;
+      const title=document.createElement('h3');
+      const room=roomNames[plan.room];
+      const system={apple:'Apple Home',alexa:'Alexa',google:'Google Home',any:''}[plan.system];
+      title.textContent=room+(system?' · '+system:'');
+      const groups=new Map<string,HTMLUListElement>();
+      const {lines,prices:quotes,cartHref}=shoppingPlan(plan,models);
+      card.toggleAttribute('data-transfer-ready',!!cartHref);
+      const blocked=needsFit(plan);
+      for(const {model,profile,count,offer,shop:group,destination,extra} of lines){
+        const list=groups.get(group) ?? document.createElement('ul');
+        groups.set(group,list);
+        const row=document.createElement('li');
+        const item=document.createElement('strong');
+        item.textContent=count+' × '+(model?.name ?? 'Check model');
+        if(extra){
+          const badge=document.createElement('span');
+          badge.className='plan-extra';
+          badge.textContent='Optional';
+          item.append(' ',badge);
+        }
+        if(profile) {
+          const details=document.createElement('a');
+          details.className='room-model';
+          details.href='/product/'+profile.slug+'/';
+          const image=document.createElement('img');
+          image.src=profile.thumb; image.alt=''; image.width=48; image.height=48;
+          details.append(image,item);
+          row.append(details);
+        } else row.append(item);
+        if(extra){
+          const hint=document.createElement('small');
+          hint.className='item-purpose';
+          hint.textContent=(extra.kind==='Separate device'?'Separate device · ':'')+extra.why;
+          row.append(hint);
+        }
+        if(offer) {
+          const line=document.createElement('small');
+          line.textContent=(offer.pack?offer.pack+' · ':'')+'$'+offer.price.toFixed(2)+' each'+(count>1?' · $'+(Math.round(offer.price*100)*count/100).toFixed(2)+' for '+count:'')+
+            ' · Checked '+new Date(offer.observedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+          row.append(line);
+        }
+        if(model && destination) {
+          const a=document.createElement('a');
+          a.href=destination;
+          a.rel='nofollow sponsored noopener noreferrer';
+          a.target='_blank';
+          a.className='store-action';
+          a.textContent=(offer?'Check at ':'Check price on ')+group+' ↗';
+          a.setAttribute('aria-label',a.textContent+' · '+model.name+(extra?' · Optional':''));
+          if(offer||group==='SwitchBot') {
+            a.dataset.fhTrack='retailer_click';
+            a.dataset.shop=group==='SwitchBot'?'switchbot':'retailer';
+          }
+          else a.dataset.fhAmazonCta='';
+          a.dataset.productSlug=model.slug;
+          a.dataset.ctaPosition='saved_room';
+          row.append(a);
+        } else {
+          const missing=document.createElement('small');
+          missing.textContent='Price and availability unverified. Check the exact model before ordering.';
+          row.append(missing);
+          if(model && 'url' in model) {
+            const specs=document.createElement('a');
+            specs.href=model.url;
+            specs.target='_blank';
+            specs.rel='nofollow noopener noreferrer';
+            specs.textContent='Check specs at SwitchBot ↗';
+            specs.setAttribute('aria-label',specs.textContent+' · '+model.name);
+            row.append(specs);
+          }
+        }
+        list.append(row);
+      }
+      const sum=document.createElement('p');
+      const constraint=checkBudget(quotes,plan.ceiling);
+      sum.textContent=needsBridge(plan)?'Choose a compatible '+(plan.system==='apple'?'Matter bridge':'hub')+' for '+system+' before shopping.':
+        blocked?'Reopen your plan and confirm the fit before shopping.':
+        !quotes.length?'No fitting model yet':
+        plan.ceiling && quotes.every(p=>p===undefined)?'$'+plan.ceiling+' limit. Check prices and stock at the store.':
+        (quotes.some(p=>p!==undefined)?budget(quotes):'Check current prices and stock at the store')+
+        (plan.ceiling?' · $'+plan.ceiling+' limit. '+constraint.message:'');
+      const open=document.createElement('a');
+      if(plan.ceiling && quotes.length) sum.dataset.budget=constraint.status;
+      open.href='/#room-plan-'+plan.room;
+      open.textContent=blocked?'Finish setup →':'Edit plan →';
+      open.setAttribute('aria-label',open.textContent+' · '+room);
+      const remove=document.createElement('button');
+      remove.type='button';remove.textContent='Remove plan';
+      remove.setAttribute('aria-label','Remove plan · '+room);
+      remove.addEventListener('click',()=>{
+        if(space===store.getNamespace() && storeRoom(space,plan,true)) {
+          removed={space,plan};
+          renderPlans();
+          document.dispatchEvent(new Event('flowhome:plans-updated'));
+          undoAction.focus();
+        }
+        else remove.textContent='Could not remove';
+      });
+      const top=document.createElement('div');
+      top.className='plan-top';
+      top.append(title,open);
+      card.append(top,sum);
+      if(plan.mode==='camera'){
+        const kit=cameraKit(plan);
+        const note=document.createElement('p');
+        note.className='extra-hint';
+        note.textContent=kit.guidance;
+        card.append(note);
+      }
+      const extras=lines.filter(line=>line.optional);
+      if(extras.length) {
+        const note=document.createElement('p');
+        note.className='extra-hint';
+        const quantity=extras.reduce((total,line)=>total+line.count,0);
+        const selected=quantity===1?'1 optional item':quantity+' optional items';
+        note.textContent=selected+(extras.every(line=>line.offer)?' included in the estimate.':' selected. Check missing prices.')+
+          ' Edit the plan to change your selection.';
+        card.append(note);
+      }
+      if(!blocked && plan.system==='apple' && plan.fit==='wand' && (plan.mode==='movie' || plan.mode==='blinds')) {
+        const note=document.createElement('p');
+        note.textContent=(plan.control==='owned'?'Using your existing Matter bridge. ':'')+
+          'Verify your Apple Home controller and space on the bridge for '+plan.windows+(plan.windows===1?' motor.':' motors.');
+        card.append(note);
+      }
+      for(const [shop,list] of groups) {
+        const heading=document.createElement('h4');
+        heading.textContent=shop;
+        card.append(heading,list);
+      }
+      if(cartHref){
+        const transfer=document.createElement('a');
+        transfer.href=cartHref;
+        transfer.rel='nofollow sponsored noopener noreferrer';
+        transfer.target='_blank';
+        transfer.className='store-action room-transfer';
+        transfer.textContent='Open Amazon cart · '+quotes.length+' units ↗';
+        transfer.dataset.fhAmazonCta='';
+        transfer.dataset.ctaPosition='saved_room_transfer';
+        const check=document.createElement('p');
+        check.textContent='Check these quantities again on Amazon. Adjust them if the seller offers multipacks.';
+        check.className='transfer-note';
+        card.append(check,transfer);
+      }
+      card.append(remove);
+      target.append(card);
+    }
+  }
+  store.subscribe(renderPlans);
+  document.addEventListener('flowhome:retail-rendered',renderPlans);
+  window.addEventListener('pageshow',renderPlans);
+  window.addEventListener('storage',renderPlans);
+  renderPlans();
+  // The fragment target is hidden in static HTML until browser storage loads.
+  if(location.hash==='#my-home' && !root.hidden) root.scrollIntoView({block:'start',behavior:'instant'});
+</script>
+<style>
+  #my-home {margin:18px 0;padding:24px;background:linear-gradient(120deg,#103e63,#081f39);color:#fff;border-radius:22px;scroll-margin-top:90px}
+  h2{font-size:1.7rem;font-weight:760} [data-rooms]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:15px;margin-top:12px}
+  #my-home :global(article){background:#fff;color:#13344c;border-radius:14px;padding:16px;font-size:.92rem;overflow-wrap:anywhere}
+  #my-home :global(.plan-top){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-bottom:5px}
+  #my-home :global(h3){font-weight:780;font-size:1.1rem}
+  #my-home :global(article p){margin-bottom:8px}
+  #my-home :global([data-budget]){padding:10px;background:#fff1df;color:#743812;border-radius:10px;font-weight:650}
+  #my-home :global([data-budget="within"]){background:#ddf7ec;color:#075343}
+  #my-home :global(a),#my-home :global(button){min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:#00655c;text-decoration:underline;text-underline-offset:3px}
+  #my-home :global(article button){font-size:.85rem;color:#526077;margin-top:8px}
+  .restore-plan{background:#e5faf5;color:#10394d;border-radius:12px;padding:10px 14px;margin-top:12px}
+  .restore-plan:not([hidden]){display:flex;align-items:center;gap:4px 16px;justify-content:space-between;flex-wrap:wrap}
+  #my-home:not([data-has-plans])>p{display:none}
+  .plan-disclosure{margin-top:6px;color:#bfefed;font-size:.85rem}
+  #my-home :global(h4){font-size:.85rem;font-weight:700;color:#2c5863;border-top:1px solid #c8dfe6;padding-block:12px 4px}
+  #my-home :global(li){padding-block:6px}
+  #my-home :global(li+li){border-top:1px solid #e4edf0}
+  #my-home :global(.room-model){gap:10px;color:#153751}
+  #my-home :global(.plan-extra){display:inline-block;vertical-align:middle;padding:2px 7px;color:#194f6c;background:#e2f2fa;border-radius:6px;font-size:.78rem;font-weight:700}
+  #my-home :global(.extra-hint){color:#36576c;font-size:.87rem}
+  #my-home :global(.room-model img){background:#f1f7fa;border-radius:9px;object-fit:contain;width:48px;height:48px;flex-shrink:0}
+  #my-home :global(li small){display:block;color:#3a5768;font-size:.83rem}
+  #my-home :global(.item-purpose){margin:4px 0;line-height:1.45}
+  #my-home :global(.store-action){display:flex;justify-content:center;width:100%;max-width:27rem;margin-block:6px;border-radius:9px;padding:9px 12px;color:#fff;background:#00675f;text-decoration:none;text-align:center}
+  #my-home :global([data-transfer-ready] li .store-action){background:#e2f6f3;color:#005a55}
+  #my-home :global(.room-transfer){min-height:50px}
+  #my-home :global(.transfer-note){font-size:.86rem;color:#385262;padding-top:12px;border-top:1px solid #dbe8ef}
+  #my-home :global(.store-action:hover){background:#004f49;color:white}
+  #my-home :global([data-transfer-ready] li .store-action:hover){background:#c2ece8}
+  #my-home :global(:is(a,button):focus-visible){outline:3px solid #04726f;outline-offset:3px}
+  @media(min-width:720px){
+    #my-home :global(article:only-child li){display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,37%);column-gap:14px;align-items:center}
+    #my-home :global(article:only-child li small){grid-column:1}
+    #my-home :global(article:only-child li .store-action){grid-column:2;grid-row:1/4}
+  }
+  @media(max-width:600px){
+    #my-home{padding:15px;line-height:1.45}
+    #my-home>p{font-size:.87rem}
+    #my-home :global(article){padding:13px}
+    #my-home :global(h4){padding-block:8px 2px}
+  }
+  @media(max-width:360px){
+    #my-home{padding:12px}
+    #my-home h2{font-size:1.36rem}
+    #my-home :global(h3){font-size:.96rem}
+    #my-home :global(.plan-top){gap:0 6px}
+    #my-home :global(.plan-top a){font-size:.83rem}
+    #my-home :global(article){padding:11px}
+  }
+</style>

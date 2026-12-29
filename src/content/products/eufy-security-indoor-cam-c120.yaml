@@ -2,14 +2,11 @@ slug: eufy-security-indoor-cam-c120
 asin: B08571VZ3Q
 name: "Eufy Security Indoor Cam C120"
 brand: "Eufy"
-price: 42.99
-originalPrice: 49.99
-discountPct: 14
 category: security-camera
-affiliateUrl: "https://www.amazon.com/dp/B08571VZ3Q?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B08571VZ3Q?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/security-camera.png"
-ownerRating: 4.5
-ownerRatingCount: 14500
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

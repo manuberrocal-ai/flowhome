@@ -1,0 +1,41 @@
+<div class="scene-controls" hidden>
+  <button class="demo-toggle" type="button" aria-controls="scene">
+    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><path class="play" d="m10 8 6 4-6 4z" fill="currentColor"/><path class="stop" d="M9 9h6v6H9z" fill="currentColor"/>
+    </svg><span>Play demo</span>
+  </button>
+  <div class="daylight">
+    <button type="button" aria-label="Show daytime" data-light-level="0">
+      <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      <span>Day</span>
+    </button>
+    <input type="range" aria-label="Simulated lighting from day to night" min="0" max="100" step="1" value="0" aria-valuetext="Daylight" />
+    <button type="button" aria-label="Show nighttime" data-light-level="100">
+      <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M11 3a9 9 0 1 0 10 12A9 9 0 0 1 11 3Z"/><path d="m17 2 1.3 3.6L22 7l-3.7 1.4L17 12l-1.3-3.6L12 7l3.7-1.4Z" stroke="none" fill="currentColor"/></svg>
+      <span>Night</span>
+    </button>
+  </div>
+</div>
+<style>
+  .scene-controls:not([hidden]),.daylight,.scene-controls button { display:flex; align-items:center; }
+  .scene-controls { background:#0b2a46; color:#fff; justify-content:space-between; gap:12px; padding:3px 20px; }
+  .scene-controls button { min-height:44px; font-size:.85rem; font-weight:670; gap:7px; justify-content:center; }
+  .scene-controls button:focus-visible,.daylight input:focus-visible { outline:3px solid white; outline-offset:-2px; }
+  .demo-toggle { color:#90edde; }
+  .demo-toggle:not([data-showing]) .stop,.demo-toggle[data-showing] .play { display:none; }
+  .daylight { flex:1; gap:12px; max-width:60%; min-width:0; }
+  .daylight button:first-child { color:#ffdc93; }
+  .daylight button:last-child { color:#c9e8ff; }
+  .daylight input { min-width:0; flex:1; margin:0; width:100%; height:44px; cursor:ew-resize; accent-color:#83e1d2; appearance:none; background:transparent; touch-action:pan-y pinch-zoom; }
+  .daylight input::-webkit-slider-runnable-track { background:linear-gradient(90deg,#ffd892,#87dacf,#729dc8); height:6px; border-radius:4px; }
+  .daylight input::-webkit-slider-thumb { appearance:none; background:white; border-radius:50%; margin-top:-7px; width:20px; height:20px; border:3px solid #114068; box-shadow:0 0 0 1px #a1f4e6; }
+  .daylight input::-moz-range-track { background:linear-gradient(90deg,#ffd892,#87dacf,#729dc8); height:6px; border-radius:4px; }
+  .daylight input::-moz-range-thumb { width:16px; height:16px; background:white; border-radius:50%; border:3px solid #114068; box-shadow:0 0 0 1px #a1f4e6; }
+  @media(max-width:1023px) {
+    .scene-controls { padding:1px 8px 1px 12px; gap:4px; }
+    .scene-controls button { font-size:.79rem; gap:5px; }
+    .daylight { max-width:65%; gap:0; }
+    .daylight button span { display:none; }
+  }
+  @media(forced-colors:active) { .daylight input { appearance:auto; } }
+</style>

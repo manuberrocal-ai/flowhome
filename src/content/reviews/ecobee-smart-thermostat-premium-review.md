@@ -3,6 +3,9 @@ title: "ecobee Smart Thermostat Premium Review: Room Sensors and HVAC Checks"
 description: "A documentary review of ecobee Premium covering the included room sensor, HVAC compatibility, installation, and untested comfort outcomes."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "The included SmartSensor lets you track temperature in another room."
+  tradeoff: "Check your HVAC system and wiring before choosing this thermostat."
 productSlug: ecobee-smart-thermostat-premium
 category: smart-thermostat
 tags: ["smart home", "review", "smart-thermostat"]

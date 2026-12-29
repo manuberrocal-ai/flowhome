@@ -4,7 +4,7 @@ import test from 'node:test';
 import ts from 'typescript';
 
 const source = await readFile(new URL('../src/lib/analytics.ts', import.meta.url), 'utf8');
-const executable = ts.transpileModule(source.replace('./analytics-fields.js', new URL('../src/lib/analytics-fields.js', import.meta.url).href).replace(
+const executable = ts.transpileModule(source.replace('./cj-switchbot-link',new URL('../src/lib/cj-switchbot-link.ts',import.meta.url).href).replace('./analytics-fields.js', new URL('../src/lib/analytics-fields.js', import.meta.url).href).replace(
   "import { hasAnalyticsConsent, shouldReloadOptionalAnalytics } from './consent';",
   'const hasAnalyticsConsent = () => Boolean(globalThis.__analyticsConsent); const shouldReloadOptionalAnalytics = (loaded, pending = false) => loaded && !pending;',
 ), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
@@ -330,4 +330,93 @@ test('outbound CTA defers a slow dataLayer push without preventing retailer navi
 
   queued.shift()();
   assert.equal(pushes, 1);
+});
+
+test('isolated shopping funnel excludes raw queries and stops on withdrawal', () => {
+  const browser = installBrowser({ consent:false, search:'?q=private-input' });
+  const events = [
+    ['device_select',{page_type:'home',cta_position:'photo',product_slug:'switchbot-blind-tilt'}],
+    ['setup_start',{page_type:'home'}],['setup_fit_confirmed',{page_type:'home'}],
+    ...['setup_task_select','setup_model_select','setup_addon_add','setup_addon_remove','setup_review']
+      .map(event=>[event,{page_type:'home',setup_task:'cleaning'}]),
+    ['setup_models_saved',{page_type:'home'}],['setup_complete',{page_type:'home'}],
+    ['search_empty',{page_type:'search'}], ['quiz_no_match',{page_type:'quiz',result_count:0}],
+    ['quiz_expand',{page_type:'quiz'}], ['list_add',{page_type:'quiz',product_slug:'echo-dot-5th-gen'}],
+    ['quiz_expand',{page_type:'quiz',cta_position:'quiz_light_setup'}],
+    ['affiliate_click',{page_type:'quiz',product_slug:'roborock-q5-plus',cta_position:'quiz_price_check'}],
+    ['affiliate_click',{page_type:'home',product_slug:'tapo-c120-security-camera',category:'security-camera',cta_position:'home_camera_kit'}],
+    ['affiliate_click',{page_type:'home',product_slug:'google-nest-hub-2nd-gen',category:'smart-display',cta_position:'home_room_quick'}],
+    ['compare_open',{page_type:'compare'}],
+    ['retailer_click',{page_type:'quiz',product_slug:'echo-dot-5th-gen',cta_position:'retailer_offer'}],
+    ['affiliate_click',{page_type:'quiz',product_slug:'echo-dot-5th-gen',cta_position:'quiz_result'}],
+  ];
+  for (const consent of [false,true,false]) {
+    globalThis.__analyticsConsent=consent;
+    for (const [event,fields] of events) assert.equal(analytics.trackEvent(event,fields),consent,event);
+    assert.equal(analytics.trackEvent('search_empty',{page_type:'search',query:'private-input'}),false);
+  }
+  assert.deepEqual(browser.dataLayer.map(e=>e.event),events.map(([name])=>name));
+  assert.ok(!JSON.stringify(browser.dataLayer).includes('private-input'));
+  assert.equal(browser.scripts.length,0);
+});
+
+test('a single retailer action identifies its store and placement without sending the plan or budget', async () => {
+  const browser=installBrowser({search:''});
+  const isolated=await import('data:text/javascript;base64,'+Buffer.from(executable).toString('base64')+'#room-outbound');
+  const jobs=[];
+  globalThis.window.setTimeout=fn=>jobs.push(fn);
+  isolated.setupAnalytics();
+  const click=browser.listeners.find(e=>e.name==='click').listener;
+  const link={
+    dataset:{shop:'switchbot',fhTrack:'retailer_click',productSlug:'switchbot-blind-tilt',ceiling:100},
+    hasAttribute:()=>false, closest:()=>null,
+  };
+  for(const [context,selector] of [['plan',''],['studio','[data-studio-item]'],['profile','#store-choices']]) {
+    window.location.pathname='/cart/';
+    link.closest=s=>s===selector?link:null;
+    click({target:{closest:()=>link}});
+    assert.equal(jobs.length,1);
+    jobs.shift()();
+    assert.equal(browser.dataLayer.at(-1).cta_position,'switchbot_'+context);
+    assert.ok(!('ceiling' in browser.dataLayer.at(-1)));
+  }
+  assert.equal(browser.dataLayer.filter(e=>e.event==='retailer_click').length,3);
+  const model='switchbot-k10-pro-combo';
+  const destination='https://us.switch-bot.com/products/'+model+'?variant=12345678901234';
+  const url='https://www.anrdoezrs.net/click-1234-15037301-1234567890123?sid=fh8-12345678901234&url='+encodeURIComponent(destination);
+  Object.assign(link,{tagName:'A',href:url,closest:s=>s==='#studio'?{dataset:{mode:'cleaning'}}:null});
+  link.dataset.productSlug=model;
+  for(const [href,expected] of [[url,'cj_click'],[url.replace('fh8-1','fh8-2'),'retailer_click'],[destination,'retailer_click']]){
+    link.href=href;
+    click({target:{closest:()=>link}});
+    assert.equal(jobs.length,1);
+    jobs.shift()();
+    const result=browser.dataLayer.at(-1);
+    assert.equal(result.event,expected);
+    assert.equal(result.setup_task,'cleaning');
+    assert.equal(result.product_slug,model);
+    assert.doesNotMatch(JSON.stringify(result),/anrdoezrs|fh8-|12345678901234/);
+  }
+  assert.equal(analytics.sanitizeEvent('setup_review',{setup_task:'private-value'}),null);
+  assert.equal(analytics.sanitizeEvent('purchase',{page_type:'home'}),null);
+  assert.equal(browser.dataLayer.filter(e=>e.event==='cj_click').length,1);
+  // The same valid destination must retain its origin on every purchase path.
+  for(const [area,path,selector] of [
+    ['search','/search/','#search-results'],['search','/search/','[data-search-extra]'],
+    ['quiz','/quiz/',''],['studio','/','[data-studio-item]'],['plan','/cart/',''],
+    ['catalog','/products/','[data-catalog-item]'],['profile','/product/','#store-choices'],
+    ['addon','/','[data-extra]'],['viewer','/','[data-viewer-store]']
+  ]){
+    window.location.pathname=path;
+    link.href=url;
+    link.closest=s=>selector&&s.split(/,\s*/).includes(selector)?link:null;
+    click({target:{closest:()=>link}});
+    assert.equal(jobs.length,1);
+    jobs.shift()();
+    const result=browser.dataLayer.at(-1);
+    assert.equal(result.event,'cj_click');
+    assert.equal(result.cta_position,'switchbot_'+area);
+    assert.equal(result.product_slug,model);
+    assert.doesNotMatch(JSON.stringify(result),/anrdoezrs|fh8-|12345678901234/);
+  }
 });
