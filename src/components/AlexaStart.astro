@@ -1,0 +1,56 @@
+---
+import {alexaChoice,alexaGuide} from '../lib/alexa-guide';
+import type {CollectionEntry} from 'astro:content';
+import RoomIcon from './RoomIcon.astro';
+
+interface Props {products: CollectionEntry<'products'>['data'][]}
+const entries=Astro.props.products.map(alexaChoice).filter(choice=>choice!==undefined);
+const groups=[
+  {id:'first-echo',name:'Choosing your first Echo?',items:entries.filter(c=>c.echo)},
+  {id:'existing-echo',name:'Already have an Echo?',items:entries.filter(c=>!c.echo)},
+];
+---
+<section class="alexa-guide-intro" aria-labelledby="choose-alexa" id="alexa-start" tabindex="-1">
+  <div class="intro">
+    <p>U.S. buying guide</p>
+    <h1 id="choose-alexa">{alexaGuide.title}</h1>
+    <p>Pick a task to see what fits your home.</p>
+  </div>
+  <nav class="alexa-start-links" aria-label="Choose your Alexa starting point">
+    {groups.map(({id,name,items})=><div id={id} tabindex="-1">
+      <h2>{name}</h2>
+      {items.length ? <div class="choices">
+        {items.map(({id,icon,task,device,slug})=>
+          <a href={'#'+id} data-fh-track="device_select" data-cta-position="alexa_task" data-product-slug={slug}>
+            <RoomIcon name={icon}/><span>{task}<small>{device}</small></span>
+          </a>)}
+      </div> : <a href="/quiz/">Find a setup for your room</a>}
+    </div>)}
+  </nav>
+</section>
+<style>
+  #alexa-start,#existing-echo,#first-echo{scroll-margin-top:94px}
+  #alexa-start{display:grid;align-items:center;grid-template-columns:4fr 5fr;gap:clamp(24px,4vw,62px);padding:clamp(22px,3.5vw,54px)}
+  .intro p:first-child{color:#91e8da;font-weight:740;font-size:.875rem}
+  h1{font-size:clamp(2rem,3.25vw,3rem);font-weight:800;line-height:1.06;letter-spacing:-.04em;margin:12px 0 16px;text-wrap:balance}
+  .intro p:last-child{color:#dbebf4;line-height:1.5;max-width:37ch}
+  h2{color:white;font-size:1.05rem;line-height:1.25;font-weight:760;margin-bottom:.625rem}
+  nav{display:grid;gap:1.25rem}
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .alexa-start-links .choices a{display:flex;align-items:center;gap:11px;min-height:54px;padding:12px;
+    color:#0b314a;background:#f3fbfc;border:1px solid transparent;border-radius:10px;font-weight:760;
+    line-height:1.22;text-decoration:none;transition:background-color .15s ease}
+  .alexa-start-links #first-echo a{background:#91e8da}
+  .choices :global(svg){color:#075e59;flex:none}
+  small{display:block;font-size:.84rem;font-weight:520;color:#264b61;margin-top:3px}
+  .alexa-start-links .choices a:is(:hover,:focus-visible){background:#ddfff7;outline:2px solid #8fead7;outline-offset:2px}
+  #alexa-start:focus-visible,#existing-echo:focus-visible{outline:3px solid #239b8e;outline-offset:4px}
+  @media(max-width:810px){#alexa-start{grid-template-columns:1fr;gap:18px;padding:20px}h1{font-size:1.82rem;margin:8px 0}.intro p:last-child{max-width:none;font-size:.95rem}nav{gap:16px}}
+  /* Saved list and its item count already stay in the mobile header. */
+  @media(max-width:767px){
+    :global(main:has(#alexa-start) ~ [data-flow-cart-dock]){display:none}
+  }
+  @media(max-width:480px){#alexa-start{padding:16px}.choices{gap:7px}.alexa-start-links .choices a{font-size:.91rem;gap:7px;padding:10px 7px}small{font-size:.78rem}.choices :global(svg){width:19px}}
+  @media(max-width:365px){.choices :global(svg){display:none}h1{font-size:1.62rem}.alexa-start-links .choices a{font-size:.87rem}}
+  @media(prefers-reduced-motion:reduce){.alexa-start-links .choices a{transition:none}}
+</style>

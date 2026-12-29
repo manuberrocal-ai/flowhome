@@ -4,6 +4,12 @@ export interface EditorialSource {
   accessedAt?: string;
 }
 
+// A listing documents the observed variant. It is never a second shopping link.
+export function citedAmazonAsin(value: string): string | undefined {
+  const match = /^https:\/\/(?:www\.)?amazon\.com\/(?:[^/?#]+\/)?(?:dp|gp\/product)\/([a-z0-9]{10})(?:[/?#]|$)/i.exec(value);
+  return match?.[1].toUpperCase();
+}
+
 export type EvidenceLevel = 'hands-on-tested' | 'research-verified' | 'data-evaluated' | 'not-verified';
 
 export const EDITORIAL_POLICY = {

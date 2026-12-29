@@ -1,4 +1,5 @@
 ---
+import EditorialCitation from '../../components/EditorialCitation.astro';
 import '../../styles/v9-product.css';
 import {buyingBrief, documentedRole} from '../../lib/buying-fit';
 import { getCollection } from 'astro:content';
@@ -187,7 +188,7 @@ const verifiedNotices = verifiedCompatibility.notices;
               <details class="mt-2">
                 <summary class="min-h-11 cursor-pointer rounded-sm py-2 font-bold text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Conditions &amp; sources</summary>
                 <p class="mt-3 text-xs leading-5 text-slate-600">FlowHome interpretation of the documentation below, not hands-on testing or a guarantee for your setup. Source dates are documentation checks, not confirmation of today's firmware or seller package.</p>
-                <ul class="mt-3 space-y-2 text-xs leading-5">{decision.sources.map(source => <li><a href={source.url} rel="noopener noreferrer" class="text-blue-700 underline">{source.label}</a> — consulted {source.accessedAt}</li>)}</ul>
+                <ul class="mt-3 space-y-2 text-xs leading-5">{decision.sources.map(source => <li><EditorialCitation source={source} class="text-blue-700 underline" /> — consulted {source.accessedAt}</li>)}</ul>
                 <a href="#installation-checks" class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Check installation requirements &amp; sources</a>
                 {(productReviews.length > 0 || productGuides.length > 0) && <p><a href="#product-reading-title" class="inline-flex min-h-11 items-center rounded-sm text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Read the model research</a></p>}
               </details>
@@ -279,7 +280,7 @@ const verifiedNotices = verifiedCompatibility.notices;
           <dt class="font-bold">{label}</dt>
           <dd class="ml-0">{claim ? <>
             <p>Documented: {claim.value}. {claim.conditions}</p>
-            <ul>{claim.sources.map(source => <li><a href={source.url} rel="noopener noreferrer">{source.label}</a> — consulted {source.accessedAt}</li>)}</ul>
+            <ul>{claim.sources.map(source => <li><EditorialCitation source={source} /> — consulted {source.accessedAt}</li>)}</ul>
             {claim.validUntil && <p class="text-sm">Recheck after {claim.validUntil}; later firmware or service changes may alter this observation.</p>}
           </> : <p>Not verified for this catalog identity.</p>}</dd>
         </div>)}</dl>
@@ -292,7 +293,7 @@ const verifiedNotices = verifiedCompatibility.notices;
           <p><strong>FlowHome setup assessment:</strong> {INSTALLATION_LABELS[installation.assessment]}. This is our estimate from the requirements below, not a hands-on test or a guarantee of difficulty.</p>
           <ul>{installation.requirements.map((requirement) => <li>{requirement}</li>)}</ul>
           <p class="text-sm text-slate-600">Documented model: {installation.model}. Target market: {installation.market}. Follow the manufacturer instructions for your exact hardware and household.</p>
-          <ul class="text-sm">{installation.sources.map((source) => <li><a href={source.url} rel="noopener noreferrer">{source.label}</a> — consulted {source.accessedAt}.</li>)}</ul>
+          <ul class="text-sm">{installation.sources.map((source) => <li><EditorialCitation source={source} /> — consulted {source.accessedAt}.</li>)}</ul>
         </> : <p>Installation requirements are not yet verified for this catalog model. Check the exact variant and the manufacturer instructions before choosing it.</p>}
         <p class="text-sm text-slate-600">The Amazon ASIN, package contents and hardware revision have not been independently matched to these setup requirements. Confirm the exact listing before buying.</p>
       </section>
@@ -318,7 +319,7 @@ const verifiedNotices = verifiedCompatibility.notices;
          <p class="mt-2"><strong>Specs source:</strong> Catalog records, with source references below when available. A recorded feature is not proof of independent verification; confirm the exact model, firmware and installation requirements with the manufacturer.</p>
          {editorial.sources.length === 0 && <p class="mt-2">No primary source citations are recorded for this profile yet.</p>}
          <p class="mt-2"><strong>Disclosure:</strong> {EDITORIAL_TEAM.disclosure}</p>
-         {editorial.sources.length > 0 && <div class="mt-2"><strong>Sources:</strong><ul>{editorial.sources.map((source) => <li><a href={source.url} rel="noopener noreferrer">{source.label}</a>{source.accessedAt && <span> — consulted {source.accessedAt}; documentary source, not a physical test.</span>}</li>)}</ul></div>}
+         {editorial.sources.length > 0 && <div class="mt-2"><strong>Sources:</strong><ul>{editorial.sources.map((source) => <li><EditorialCitation source={source} />{source.accessedAt && <span> — consulted {source.accessedAt}; documentary source, not a physical test.</span>}</li>)}</ul></div>}
       </div>
       </details>
     </section>

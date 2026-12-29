@@ -33,6 +33,12 @@ export function horizontalDrag(surface:HTMLElement, read:()=>number, span:number
   return release;
 }
 
+export function previewModel(hash:string) {
+  if(hash==='#studio-hub')return 'hub';
+  if(hash==='#studio-motor')return 'blinds';
+  return null;
+}
+
 export function initViewer(root:HTMLElement) {
   const dialog=root.querySelector<HTMLDialogElement>('.studio-viewer')!;
   const stage=dialog.querySelector<HTMLElement>('.viewer-scene')!;
@@ -76,27 +82,28 @@ export function initViewer(root:HTMLElement) {
   });
   dialog.addEventListener('close',release);
   window.addEventListener('resize',()=>{ if(dialog.open) rotate(range.valueAsNumber); });
-  for(const b of root.querySelectorAll<HTMLButtonElement>('[data-inspect]')) {
-    bindRoomChoice(b,()=>{
-      const model=b.dataset.inspect;
-      if(model!=='blinds'&&model!=='hub')return;
-      const motor=model==='blinds';
-      dialog.dataset.model=model;
-      dialog.removeAttribute('data-pointer');
-      dialog.querySelector('h3')!.textContent=motor?'SwitchBot Blind Tilt':'SwitchBot Hub 2';
-      dialog.querySelector<HTMLAnchorElement>('.studio-review')!.href='/product/'+devices[model]+'/#installation-checks';
-      // LiveCatalog owns price, link validation and expiry, even while the dialog is open.
-      for(const panel of dialog.querySelectorAll<HTMLElement>('[data-viewer-store]')){
-        panel.hidden=panel.dataset.productCardSlug!==devices[model];
-      }
-      dialog.querySelector('[data-viewer-note]')!.textContent=motor?
-        'The motor turns the wand to angle the slats. It does not raise the blind. Check your wand and mounting space.':
-        'Place the hub within Bluetooth reach of the blinds. Check 2.4 GHz Wi-Fi and keep the sensor cable away from heat.';
-      if(!ready) { geometry(); ready=true; }
-      separate(false);
-      dialog.showModal();
-      dialog.scrollTop=0;
-      rotate(-32);
-    });
+  function inspect(model:string|undefined) {
+    if(model!=='blinds'&&model!=='hub')return;
+    const motor=model==='blinds';
+    dialog.dataset.model=model;
+    dialog.removeAttribute('data-pointer');
+    dialog.querySelector('h3')!.textContent=motor?'SwitchBot Blind Tilt':'SwitchBot Hub 2';
+    dialog.querySelector<HTMLAnchorElement>('.studio-review')!.href='/product/'+devices[model]+'/#installation-checks';
+    // LiveCatalog owns price, link validation and expiry, even while the dialog is open.
+    for(const panel of dialog.querySelectorAll<HTMLElement>('[data-viewer-store]')){
+      panel.hidden=panel.dataset.productCardSlug!==devices[model];
+    }
+    dialog.querySelector('[data-viewer-note]')!.textContent=motor?
+      'The motor turns the wand to angle the slats. It does not raise the blind. Check your wand and mounting space.':
+      'Place the hub within Bluetooth reach of the blinds. Check 2.4 GHz Wi-Fi and keep the sensor cable away from heat.';
+    if(!ready) { geometry(); ready=true; }
+    separate(false);
+    dialog.showModal();
+    dialog.scrollTop=0;
+    rotate(-32);
   }
+  for(const b of root.querySelectorAll<HTMLButtonElement>('[data-inspect]')) {
+    bindRoomChoice(b,()=>inspect(b.dataset.inspect));
+  }
+  return inspect;
 }

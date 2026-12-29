@@ -1,0 +1,42 @@
+---
+import RoomIcon from './RoomIcon.astro';
+import {starterPaths} from '../lib/guide-paths';
+---
+<div class="first-task">
+  <div class="starter-intro">
+    <p class="eyebrow">Smart home starter kit</p>
+    <h1>What should your smart home do first?</h1>
+    <p>Pick one task to see what you need and what you can reuse.</p>
+  </div>
+  <nav aria-label="Choose your first smart home project">
+    {starterPaths.map(({icon,title,description,href})=>
+      <a href={href} data-guide-path>
+        <span class="symbol"><RoomIcon name={icon}/></span>
+        <span><strong>{title}</strong><small>{description}</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>)}
+  </nav>
+</div>
+<style>
+  .first-task{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:clamp(22px,4vw,60px);
+    background:linear-gradient(118deg,#103f66,#081f38);color:#deeff8;border-radius:20px;padding:clamp(22px,3.5vw,52px)}
+  .first-task .eyebrow{font-size:.875rem;font-weight:750;color:#9ee9dc;letter-spacing:.04em}
+  .starter-intro h1{font-size:clamp(1.8rem,3.2vw,3rem);font-weight:800;letter-spacing:-.04em;line-height:1.09;
+    text-wrap:balance;color:white;margin:10px 0 14px}
+  .starter-intro p:last-child{max-width:38ch;line-height:1.5}
+  nav{display:grid;gap:10px}
+  nav a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:74px;
+    padding:14px 16px;background:#f8fdfd;color:#0c304c;border:2px solid transparent;border-radius:13px;
+    box-shadow:0 4px 13px #04162724;text-decoration:none;line-height:1.24}
+  nav a:is(:focus-visible,:hover){background:#e2faf6;border-color:#60d8c6}
+  nav a:focus-visible{outline:3px solid #b9ffea;outline-offset:2px}
+  .symbol{display:grid;place-items:center;min-width:38px;min-height:38px;background:#d6f3f1;color:#07585a;border-radius:50%}
+  strong,small{display:block}strong{font-weight:780}small{font-size:.89rem;line-height:1.35;color:#345367;margin-top:3px}
+  .arrow{font-size:1.3rem;font-weight:700;color:#05675f}
+  @media(prefers-reduced-motion:no-preference){.arrow{transition:transform .18s ease}nav a:is(:hover,:focus-visible) .arrow{transform:translateX(3px)}}
+  @media(max-width:760px){
+    .first-task{grid-template-columns:minmax(0,1fr);gap:16px;padding:clamp(14px,4.5vw,22px)}
+    .starter-intro h1{margin:6px 0 10px}
+    nav a{gap:9px;padding:11px 10px}.symbol{min-width:32px;min-height:32px}nav{gap:8px}
+  }
+</style>

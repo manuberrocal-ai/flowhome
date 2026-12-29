@@ -8,7 +8,7 @@ const hooks=registerHooks({resolve(spec,ctx,next){
   return next(['./scene-gestures','./room-motion','./setup-plan'].includes(spec)?spec+'.ts':spec,ctx);
 }});
 const {initScene}=await import('../src/lib/studio-scene.ts');
-const {initViewer}=await import('../src/lib/scene-gestures.ts');
+const {initViewer,previewModel}=await import('../src/lib/scene-gestures.ts');
 hooks.deregister();
 
 class Control extends EventTarget {
@@ -41,6 +41,13 @@ class Control extends EventTarget {
   send(name,init={}){this.dispatchEvent(Object.assign(new Event(name),init));}
   append(){}
 }
+test('only exact 3D links open a preview without a model selection',()=>{
+  assert.equal(previewModel('#studio-hub'),'hub');
+  assert.equal(previewModel('#studio-motor'),'blinds');
+  for(const hash of ['#studio','#studio-blinds','#studio-model-outdoor','#studio-hub-extra','#studio-motor/',''])
+    assert.equal(previewModel(hash),null);
+});
+
 test('3D view keeps store and installation on the same device across openings',t=>{
   const prev={document:globalThis.document,window:globalThis.window};
   t.after(()=>{for(const [k,v] of Object.entries(prev))if(v===undefined)delete globalThis[k];else globalThis[k]=v;});
@@ -52,7 +59,17 @@ test('3D view keeps store and installation on the same device across openings',t
   const panels=['switchbot-blind-tilt','switchbot-hub-2'].map(productCardSlug=>({dataset:{productCardSlug}}));
   root.children.set('[data-inspect]',selectors);
   dialog.children.set('[data-viewer-store]',panels);
-  initViewer(root);
+  const inspect=initViewer(root);
+  let clicks=0;
+  for(const b of selectors)b.addEventListener('click',()=>{clicks++;});
+  for(const [hash,slug] of [['#studio-hub','switchbot-hub-2'],['#studio-motor','switchbot-blind-tilt']]){
+    inspect(previewModel(hash));
+    assert.equal(dialog.open,true);
+    assert.equal(clicks,0);
+    assert.equal(dialog.querySelector('.studio-review').href,'/product/'+slug+'/#installation-checks');
+    assert.deepEqual(panels.filter(p=>!p.hidden).map(p=>p.dataset.productCardSlug),[slug]);
+    dialog.open=false;
+  }
   for(const [index,slug] of [[0,'switchbot-hub-2'],[1,'switchbot-blind-tilt'],[0,'switchbot-hub-2']]){
     dialog.scrollTop=310;
     selectors[index].send('click',{detail:0});

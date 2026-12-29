@@ -110,7 +110,19 @@ test('both templates render shared breadcrumb data and serialize only visible pr
   assert.match(pages.guide, /Evidence basis: \{evidenceLabel\}/);
   assert.match(pages.guide, /No hands-on test or human review is recorded/);
   assert.match(pages.guide, /No source citations are recorded for this guide/);
-  assert.match(pages.guide, /href=\{source\.url\}/);
+  assert.match(pages.guide, /<EditorialCitation source=\{source\}/);
   assert.match(pages.guide, /EDITORIAL_TEAM\.methodology/);
   assert.match(pages.guide, /EDITORIAL_TEAM\.disclosure/);
+});
+
+test('the shared citation keeps documentary links and renders listing identity without a second exit', async () => {
+  const citation = await readFile(new URL('../src/components/EditorialCitation.astro', import.meta.url), 'utf8');
+  assert.match(citation, /citedAmazonAsin\(source\.url\)/);
+  assert.match(citation, /<span data-amazon-reference=\{asin\}>\{source\.label\}/);
+  assert.match(citation, /href=\{source\.url\} rel="noopener noreferrer">\{source\.label\}<\/a>/);
+  for (const file of ['pages/best/[slug]', 'pages/product/[slug]', 'layouts/ReviewLayout']) {
+    const template = await readFile(new URL('../src/'+file+'.astro', import.meta.url), 'utf8');
+    assert.match(template, /<EditorialCitation source=\{source\}/);
+    assert.doesNotMatch(template, /href=\{source\.url\}/);
+  }
 });

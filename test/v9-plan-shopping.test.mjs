@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {checkBudget, readSetup} from '../src/lib/setup-plan.ts';
 import {savedPlans, storeRoom, restoreRoom, shoppingPlan} from '../src/lib/home-plans.ts';
 import {publishOffers} from '../src/lib/local-offers.ts';
+import {canTransferAmazonAsin,completeAmazonSelection} from '../src/lib/cart-store.js';
 
 const bedroom=readSetup({room:'bedroom',fit:'wand',windows:2,control:'remote',system:'apple',measured:true,ceiling:200});
 const catalog=['switchbot-blind-tilt','switchbot-hub-2'].map(slug=>{
@@ -11,6 +12,39 @@ const catalog=['switchbot-blind-tilt','switchbot-hub-2'].map(slug=>{
   return Object.fromEntries(['slug','asin','name','brand','model','affiliateUrl'].map(key=>[
     key,new RegExp('^'+key+': "?([^"\\r\\n]+)"?$','m').exec(source)[1]
   ]));
+});
+
+test('Complete transfers reject missing models, duplicate identities and changed quantities',()=>{
+  const main={asin:'B0CH45HPZT',count:2};
+  for(const missing of [null,{}, {asin:'unknown',count:1},{...main,count:1},
+    ...[0,10,1.5,'2',undefined].map(count=>({asin:'B091FXQQMQ',count}))]){
+    assert.equal(completeAmazonSelection([main,missing]),null);
+    assert.equal(completeAmazonSelection([missing,main]),null);
+  }
+  assert.equal(completeAmazonSelection([]),null);
+  assert.equal(canTransferAmazonAsin('B091FXQQMQ'),true);
+  const cart=new URL(completeAmazonSelection([main,{asin:'B091FXQQMQ',count:9}]));
+  assert.deepEqual(Object.fromEntries(cart.searchParams),{AssociateTag:'flowhomedev-20',
+    'ASIN.1':main.asin,'Quantity.1':'2','ASIN.2':'B091FXQQMQ','Quantity.2':'9'});
+});
+
+test('A saved display plan cannot transfer only the optional plug when the primary listing is unavailable',()=>{
+  const state=readSetup({mode:'voice',room:'living',system:'google',pick:'nest',extras:['plug']});
+  const model=(slug,asin)=>({slug,asin,affiliateUrl:'https://www.amazon.com/dp/'+asin+'?tag=flowhomedev-20'});
+  const plug=model('tp-link-kasa-smart-plug-mini','B091FXQQMQ');
+  const display=model('google-nest-hub-2nd-gen','B012345678');
+  const bad=[undefined,{...display,affiliateUrl:plug.affiliateUrl},model(display.slug,plug.asin)];
+  for(const primary of bad){
+    const result=shoppingPlan(state,[primary,plug].filter(Boolean));
+    assert.equal(result.lines.length,2);
+    assert.equal(result.lines[1].destination,plug.affiliateUrl);
+    assert.equal(result.lines[1].optional,true);
+    if(primary?.asin!==plug.asin)assert.equal(result.lines[0].destination,undefined);
+    assert.equal(result.cartHref,null);
+  }
+  const valid=shoppingPlan(state,[display,plug]);
+  const params=new URL(valid.cartHref).searchParams;
+  assert.deepEqual([params.get('ASIN.1'),params.get('ASIN.2')],[display.asin,plug.asin]);
 });
 
 test('Two windows and one bridge reach a single tagged Amazon cart without exporting room data or guessing prices',()=>{

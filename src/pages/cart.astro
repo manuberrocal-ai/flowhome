@@ -106,5 +106,6 @@ import HomePlans from '../components/HomePlans.astro';
   .flow-cart-page:has(:global(#my-home[data-has-plans]))>div:first-child p{display:none}
   @media(max-width:460px){[data-cart-interactive] {grid-template-columns:minmax(0,1fr)}}
   [data-cart-interactive]:has([data-cart-page-transfer][hidden]) {grid-template-columns:minmax(0,1fr)}
-  .flow-cart-page:has(:global(#my-home:not([hidden]))) [data-cart-interactive]:has([data-cart-page-transfer][hidden]):has([data-cart-page-recovery][hidden]) {display:none}
+  /* A saved model can need review even when the transfer is hidden. */
+  .flow-cart-page:has(:global(#my-home:not([hidden]))) [data-cart-interactive]:has([data-cart-page-empty]:not([hidden])):has([data-cart-page-recovery][hidden]) {display:none}
 </style>

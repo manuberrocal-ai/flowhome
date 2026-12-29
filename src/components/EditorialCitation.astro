@@ -1,0 +1,16 @@
+---
+import { citedAmazonAsin, type EditorialSource } from '../lib/editorial';
+
+interface Props {
+  source: EditorialSource;
+  class?: string;
+}
+
+const { source, class: linkClass } = Astro.props;
+const asin = citedAmazonAsin(source.url);
+---
+{asin ? (
+  <span data-amazon-reference={asin}>{source.label}{!source.label.toUpperCase().includes(asin) && ` (ASIN ${asin})`}</span>
+) : (
+  <a class={linkClass} href={source.url} rel="noopener noreferrer">{source.label}</a>
+)}

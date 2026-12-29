@@ -1,4 +1,5 @@
 ---
+import EditorialCitation from '../components/EditorialCitation.astro';
 import {packageNote} from '../lib/buying-fit';
 import {c120Model,c120Models,c120Pair,c120Path,isNestDisplay} from '../lib/c120';
 import BaseLayout from './BaseLayout.astro';
@@ -135,7 +136,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
       <p class="mt-2"><strong>Price source:</strong> Prices are shown only with current, authorized Amazon data. Manual catalog values and expired observations are withheld. Confirm price and availability on Amazon before purchasing.</p>
        <p class="mt-2"><strong>How to read this review:</strong> Treat each section as buying guidance built from public data, not a controlled lab test. Check model-specific manufacturer documentation for compatibility and installation requirements; confirm the exact seller package, price, and availability on Amazon before purchasing.</p>
        <p class="mt-2"><strong>Disclosure:</strong> {EDITORIAL_TEAM.disclosure}</p>
-       {editorial.sources.length > 0 && <div class="mt-2"><strong>Sources:</strong><ul>{editorial.sources.map((source) => <li><a href={source.url} rel="noopener noreferrer">{source.label}</a>{source.accessedAt ? ` (accessed ${source.accessedAt})` : ''}</li>)}</ul></div>}
+       {editorial.sources.length > 0 && <div class="mt-2"><strong>Sources:</strong><ul>{editorial.sources.map((source) => <li><EditorialCitation source={source} />{source.accessedAt ? ` (accessed ${source.accessedAt})` : ''}</li>)}</ul></div>}
     </div>
   </section>
   {product && <nav class="mt-8 flex flex-wrap gap-3 text-sm font-bold" aria-label="Review navigation">
