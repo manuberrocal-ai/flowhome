@@ -3,6 +3,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { feedGuides } from '../src/lib/feed-guides.js';
+import { serializeSitemapEntry } from '../scripts/config/sitemap-updates.mjs';
 import { analyzeLinkGraph, auditBuild, inspectPageMetadata, inventoryCsv, requiredSchemaTypes, resolveInternalLink } from '../scripts/qa/seo-audit.mjs';
 
 const SITE = 'https://flowhome.dev';
@@ -99,6 +101,42 @@ test('RSS rejects retained deals and missing editorial destinations after build'
   assert.equal(await check('/best/example/'),false);
   assert.equal(await check('/review/missing/'),true);
   assert.equal(await check('/deals/#retired'),true);
+});
+
+test('feed editions cover the two comparisons and three plans with stable, verified dates', () => {
+  const expected = [
+    '/compare/eufy-security-indoor-cam-c120-vs-tapo-c120-security-camera/',
+    '/compare/smart-plug-vs-smart-bulb/', '/plans/automate-blinds/', '/plans/front-door/', '/plans/smart-lamp/',
+  ];
+  assert.deepEqual(feedGuides.map(guide => guide.link).sort(), expected);
+  for (const {link, title, description, pubDate} of feedGuides) {
+    const verified = serializeSitemapEntry({url: SITE + link});
+    assert.equal(pubDate.toISOString(), '2026-12-29T00:00:00.000Z');
+    assert.ok(verified.lastmod >= pubDate.toISOString().slice(0, 10));
+    assert.ok(title.length > 20 && description.length > 60);
+    assert.doesNotMatch(title + description, /<|https?:|\$|in stock|deal price|affiliateUrl|tag=/i);
+  }
+});
+
+test('RSS checks missing, repeated, mislabeled and unapproved guides against the built site', async t => {
+  const path = '/plans/front-door/';
+  const options = await fixture(t, [{route:'/'},{route:path},{route:'/compare/other/'},{route:'/product/other/'},{route:'/best/hidden/',robots:'noindex'}]);
+  const fails = async () => (await auditBuild(options)).errors.some(e => e.route === '/rss.xml');
+  const write = async content => {
+    await writeFile(join(options.dist, 'rss.xml'), `<rss><channel>${content}</channel></rss>`);
+    return fails();
+  };
+  const item = `<item><link>${SITE}${path}</link><guid isPermaLink="true">${SITE}${path}</guid><pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate></item>`;
+  assert.equal(await fails(), true);
+  assert.equal(await write(item), false);
+  assert.equal(await write(item + item), true);
+  assert.equal(await write(item.replace('29 Dec', '28 Dec')), true);
+  assert.equal(await write(item.replace('isPermaLink="true"', 'isPermaLink="false"')), true);
+  for (const route of ['/plans/missing/','/compare/other/','/product/other/','/best/hidden/','/deals/','/plans/front-door/?tag=test']) {
+    assert.equal(await write(item + `<item><link>${SITE}${route}</link></item>`), true, route);
+  }
+  assert.equal(await write(item.replace('</link>', '</link><link>https://example.com/</link>')), true);
+  assert.equal(await write(item.replace(SITE, 'https://example.com')), true);
 });
 
 test('schema requirements follow visible page families and do not invent offers, ratings or articles', () => {

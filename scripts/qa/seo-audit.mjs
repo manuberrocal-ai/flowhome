@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, opendir, readFile, stat, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { feedGuides } from '../../src/lib/feed-guides.js';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const DIST = resolve(ROOT, 'dist');
@@ -223,17 +224,6 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
   const pagesByRoute = new Map(contentFiles.map((file) => [routeForHtml(file, dist), file]));
   const sections = new Map();
   const sectionLinks = [];
-  const feed=join(dist,'rss.xml');
-  if (allFiles.includes(feed)) {
-    const xml=await readFile(feed,'utf8');
-    const entries=[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
-    if (!entries.length) addError('/rss.xml','No editorial items found.');
-    for (const [,item] of entries) {
-      const url=item.match(/<link>([^<]+)<\/link>/i)?.[1];
-      if (!url?.startsWith(SITE+'/') || !/^\/(?:best|review)\/[a-z0-9-]+\/$/.test(url.slice(SITE.length)) ||
-        !pagesByRoute.has(url.slice(SITE.length))) addError('/rss.xml','Each RSS item must point to a built review or guide.');
-    }
-  }
   const indexableRoutes = new Set();
   const canonicalRoutes = new Map();
   const titleRoutes = new Map();
@@ -415,6 +405,35 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
     if (!page.indexable || page.route === '/') continue;
     if (page.inlinkCount === 0) addError(page.route, 'Indexable sitemap route has no discovered internal inbound link.');
     if (page.depth === null) addError(page.route, 'Indexable route is unreachable from home through crawlable internal links.');
+  }
+
+  const feed = join(dist, 'rss.xml');
+  const editions = new Map(feedGuides.map(guide => [guide.link, guide.pubDate.toUTCString()]));
+  const expected = [...editions.keys()].filter(route => pagesByRoute.has(route));
+  if (allFiles.includes(feed)) {
+    const xml = await readFile(feed, 'utf8');
+    const entries = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)];
+    const seen = new Set();
+    if (!entries.length) addError('/rss.xml', 'No editorial items found.');
+    for (const [,item] of entries) {
+      const links = [...item.matchAll(/<link>([^<]+)<\/link>/gi)];
+      const url = links[0]?.[1];
+      const path = url?.startsWith(SITE + '/') ? url.slice(SITE.length) : '';
+      const allowed = /^\/(?:best|review)\/[a-z0-9-]+\/$/.test(path) || editions.has(path);
+      if (links.length !== 1 || !allowed || !indexableRoutes.has(path)) {
+        addError('/rss.xml', 'Each RSS item must point to one indexable review or editorial guide.');
+        continue;
+      }
+      if (seen.has(path)) addError('/rss.xml', 'Duplicate feed item: ' + path);
+      seen.add(path);
+      if (editions.has(path) && (!item.includes(`<guid isPermaLink="true">${url}</guid>`) ||
+        !item.includes(`<pubDate>${editions.get(path)}</pubDate>`))) {
+        addError('/rss.xml', 'Wrong editorial date or guide identity: ' + path);
+      }
+    }
+    for (const path of expected) if (!seen.has(path)) addError('/rss.xml', 'Missing guide: ' + path);
+  } else if (expected.length) {
+    addError('/rss.xml', 'Guides built without their feed.');
   }
 
   const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
