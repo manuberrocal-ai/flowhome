@@ -1,4 +1,45 @@
-import { catalogFacets, recoveryQueries } from './catalog-filter.js';
+import { catalogFacets, priceCoverage, recoveryQueries } from './catalog-filter.js';
+
+export function priceFeedback(rows, filters) {
+  const { eligible, priced, above } = priceCoverage(rows, filters);
+  const visible = Boolean(filters.limit) || priced > 0;
+  const missing = eligible - priced;
+  let note = '';
+  let reason = '';
+  if (eligible && !priced) {
+    note = 'No verified prices for this selection. Check the item price at the store.';
+  } else if (missing) {
+    note = 'Verified prices cover ' + priced + ' of ' + eligible + ' models that meet your other filters.';
+  }
+  if (filters.limit && eligible && above === priced) {
+    const cap = '$' + filters.limit;
+    if (above) reason = above === 1 ? 'One verified price is above ' + cap + '.' : 'All ' + above + ' verified prices are above ' + cap + '.';
+    if (missing) reason += (reason ? ' ' : '') + 'Check ' + (missing === 1 ? 'one model' : missing + ' models') +
+      ' at the store to see if ' + (missing === 1 ? 'it fits' : 'they fit') + ' your ' + cap + ' limit.';
+  }
+  return { visible, note, reason, missing };
+}
+
+export function showPricePaths(list, pending, feedback) {
+  // For a short list, surface every otherwise eligible model. A broader
+  // selection needs narrowing, not an arbitrary recommendation by name.
+  const options = feedback.reason && feedback.missing <= 3
+    ? pending.filter(({ missing, product }) => missing.length === 1 && missing[0] === 'price' &&
+      !product.liveGenerated && /^[a-z0-9-]+$/.test(product.slug || ''))
+    : [];
+  const key = JSON.stringify(options.map(({ product }) => [product.slug, product.name]));
+  if (list.dataset.pricePaths === key) return;
+  list.dataset.pricePaths = key;
+  list.hidden = !options.length;
+  list.replaceChildren();
+  for (const { product } of options) {
+    const link = document.createElement('a');
+    link.href = '/product/' + product.slug + '/';
+    link.className = 'flex min-h-11 items-center justify-between gap-3 rounded-xl border border-teal-200 bg-white px-4 py-3 text-left text-sm font-bold text-teal-900 hover:bg-teal-50';
+    link.textContent = 'Check ' + product.name + ' →';
+    list.append(link);
+  }
+}
 
 export function showSuggestions(container, products, query, choose) {
   if (!container) return;

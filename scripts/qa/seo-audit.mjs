@@ -189,6 +189,23 @@ export function inventoryCsv(pages) {
   return `${columns.join(',')}\r\n${[...pages].sort((a, b) => a.route.localeCompare(b.route)).map((page) => columns.map((key) => cell(page[key])).join(',')).join('\r\n')}\r\n`;
 }
 
+// A page can exist even when the section linked from a buying guide is gone.
+// Only anchors present in the built HTML count, never script strings.
+export function sectionIds(markup) {
+  const ids = new Set();
+  for (const [tag] of documentMarkup(markup).matchAll(/<[a-z][^>]*\sid\s*=[^>]*>/gi)) {
+    const id = attributes(tag).get('id');
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
+export function hasSection(ids, hash) {
+  const value = hash.slice(1).split(':~:')[0];
+  if (!value || value.toLowerCase() === 'top') return true;
+  try { return ids.has(decodeURIComponent(value)); } catch { return false; }
+}
+
 export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join(ROOT, 'public', '_redirects') } = {}) {
   const output = reportPath ?? await outputPath();
   try { await stat(dist); } catch { throw new Error('dist/ is missing. Run npm.cmd run build before npm.cmd run seo:audit.'); }
@@ -204,6 +221,8 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
   const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
   const contentFiles = htmlFiles.filter((file) => !isVerificationHtml(file));
   const pagesByRoute = new Map(contentFiles.map((file) => [routeForHtml(file, dist), file]));
+  const sections = new Map();
+  const sectionLinks = [];
   const feed=join(dist,'rss.xml');
   if (allFiles.includes(feed)) {
     const xml=await readFile(feed,'utf8');
@@ -294,6 +313,7 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
   for (const [route, file] of pagesByRoute) {
     const html = await readFile(file, 'utf8');
     const markup = documentMarkup(html);
+    sections.set(route, sectionIds(markup));
     const text = visibleText(html);
     const special404 = route === '/404/';
     const metadata = inspectPageMetadata(html, route);
@@ -356,6 +376,9 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
       const attrs = attributes(match[0]); const href = attrs.get('href');
       const destination = resolveInternalLink(href, route); if (!destination) continue;
       page.links += 1; const target = assertKnownTarget(route, destination.href);
+      if (destination.hash && pagesByRoute.has(target)) {
+        sectionLinks.push({ route, target, href, hash: destination.hash });
+      }
       if (target && pagesByRoute.has(target) && target !== route) {
         page.outlinks.push(target);
         if (!(attrs.get('rel') || '').toLowerCase().split(/\s+/).includes('nofollow')) page.crawlOutlinks.push(target);
@@ -383,6 +406,9 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
     for (const required of page.requiredSchemas) if (!page.schemas.includes(required)) addError(route, `Required ${required} schema is missing for this rendered page family.`);
   }
 
+  for (const { route, target, href, hash } of sectionLinks) {
+    if (!hasSection(sections.get(target), hash)) addError(route, `Internal link section is missing from build: ${href}.`);
+  }
   const graph = new Map(analyzeLinkGraph(report.pages).map((page) => [page.route, page]));
   for (const page of report.pages) {
     Object.assign(page, graph.get(page.route));

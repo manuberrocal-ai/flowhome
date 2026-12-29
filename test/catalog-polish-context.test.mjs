@@ -9,7 +9,7 @@ import { parse } from 'yaml';
 import { getInstallationEvidence, getInstallationSummary } from '../src/lib/product-installation.ts';
 import { getIdentityClaim } from '../src/lib/product-identity.ts';
 import { catalogDecision, matchesCatalogQuery, isWindowSearch, updateWindowPaths, windowSearchSystem } from '../src/lib/catalog-filter.js';
-import { updateChoiceCounts, showSuggestions, showPending } from '../src/lib/catalog-feedback.js';
+import { priceFeedback, showPricePaths, updateChoiceCounts, showSuggestions, showPending } from '../src/lib/catalog-feedback.js';
 
 const astroRequire = createRequire(import.meta.resolve('astro/package.json'));
 const { transform } = await import(pathToFileURL(astroRequire.resolve('@astrojs/compiler-rs')).href);
@@ -68,7 +68,9 @@ test('Aeotec fallback appears once in the expanded checklist while a distinct su
 const catalog = readFileSync(new URL('../src/pages/products/index.astro', import.meta.url), 'utf8');
 // Execute the actual update body, with only its DOM inputs replaced by fixtures.
 const updateBody = catalog.match(/const update = \(\) => \{([\s\S]*?)\n {6}\};/)[1];
-const update = new Function('document', 'location', 'allowedCategories', 'search', 'category', 'installation', 'count', 'empty', 'reset', 'chips', 'guide', 'robotResearch', 'matchesCatalogQuery', 'window','task','system','limit','extras','quiet','more','shown','stock','stockControl','catalogDecision','updateChoiceCounts','showSuggestions','showPending','isWindowSearch','updateWindowPaths','windowSearchSystem', ts.transpileModule(updateBody, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText);
+const update = new Function('document', 'location', 'allowedCategories', 'search', 'category', 'installation', 'count', 'empty', 'reset', 'chips', 'guide', 'robotResearch', 'matchesCatalogQuery', 'window','task','system','limit','extras','quiet','more','shown','stock','stockControl','catalogDecision','updateChoiceCounts','showSuggestions','showPending','isWindowSearch','updateWindowPaths','windowSearchSystem',
+  'priceFeedback','showPricePaths','priceFilter','priceNote','priceSummary','paths',
+  ts.transpileModule(updateBody, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText);
 function fixture(narrow = false) {
   const items = products.map(product => ({ hidden: false, querySelector:()=>null, querySelectorAll:()=>[], dataset: { ...product, installation: getInstallationEvidence(product)?.assessment ?? '' } }));
   const allowedCategories = [...new Set(['', ...products.map(p => p.category)])];
@@ -79,8 +81,33 @@ function fixture(narrow = false) {
   const panel = {querySelector:()=>({}),querySelectorAll:()=>[wand]};
   const document = { querySelector: selector=>selector==='[data-catalog-quiz]' ? quiz : selector==='[data-window-paths]' ? panel : null, querySelectorAll: selector => selector === '[data-catalog-item]' ? items : [], createElement: () => ({}) };
   const stock={checked:false}, stockControl={querySelector:()=>({})};
-  return { panel,wand,stock,stockControl,quiz,task,system,limit,items, count, search, category, installation, empty, reset, robotResearch, run: () => update(document, { search: '' }, allowedCategories, search, category, installation, count, empty, reset, [], null, robotResearch, matchesCatalogQuery, {setTimeout(){},matchMedia:()=>({matches:narrow})}, task,system,limit,[task,system,limit], 0, {},6,stock,stockControl,catalogDecision,updateChoiceCounts,showSuggestions,showPending,isWindowSearch,updateWindowPaths,windowSearchSystem) };
+  const priceFilter={}, priceNote={}, priceSummary={}, paths={dataset:{}, replaceChildren(){}, append(){}};
+  return { panel,wand,stock,stockControl,quiz,task,system,limit,items, count, search, category, installation, empty, reset, robotResearch, priceFilter, priceNote, priceSummary,
+    run: () => update(document, { search: '' }, allowedCategories, search, category, installation, count, empty, reset, [], null, robotResearch, matchesCatalogQuery, {setTimeout(){},matchMedia:()=>({matches:narrow})}, task,system,limit,[task,system,limit], 0, {},6,stock,stockControl,catalogDecision,updateChoiceCounts,showSuggestions,showPending,isWindowSearch,updateWindowPaths,windowSearchSystem,
+      priceFeedback,showPricePaths,priceFilter,priceNote,priceSummary,paths) };
 }
+
+test('price cap and coverage react to new and expired evidence without relaxing the buyer’s limit',()=>{
+  const state=fixture();
+  state.run();
+  assert.ok(state.priceFilter.hidden && state.priceSummary.hidden);
+  assert.match(state.priceNote.textContent,/No verified prices/);
+  const row=state.items[0];
+  row.dataset.price='47';
+  row.dataset.until=new Date(Date.now()+60_000).toISOString();
+  state.run();
+  assert.equal(state.priceFilter.hidden,false);
+  assert.match(state.priceNote.textContent,/1 of 28/);
+  state.limit.value='50';
+  state.run();
+  assert.equal(state.count.textContent,'1 product of 28');
+  row.dataset.until=new Date(0).toISOString();
+  state.run();
+  assert.equal(state.count.textContent,'0 products of 28');
+  assert.equal(state.limit.value,'50');
+  assert.equal(state.priceFilter.hidden,false);
+  assert.match(state.priceNote.textContent,/No verified prices/);
+});
 
 test('both catalog layouts retain the room, system and item cap across quiz and window handoffs',()=>{
   for(const narrow of [true,false]) {

@@ -1,3 +1,5 @@
+import {nestReference} from './amazon-options.ts';
+
 export const CART_STORAGE_KEY = 'flowhome-amazon-list';
 export const CART_STORAGE_VERSION = 2;
 export const CART_CHANGE_EVENT = 'flowhome:cart-change';
@@ -203,11 +205,13 @@ export function getUniqueItemCount(items) {
 }
 
 export function canTransferAmazonAsin(asin) {
-  return typeof asin === 'string' && ASIN_PATTERN.test(asin);
+  return typeof asin === 'string' && asin !== nestReference && ASIN_PATTERN.test(asin);
 }
 
 export function buildAmazonCartUrl(items, associateTag = 'flowhomedev-20', units = new Map()) {
-  const normalizedItems = normalizeCartItems(items).filter((item) => canTransferAmazonAsin(item.asin));
+  const all = normalizeCartItems(items);
+  if (all.some(item => item.asin === nestReference)) return null;
+  const normalizedItems = all.filter((item) => canTransferAmazonAsin(item.asin));
   if (!normalizedItems.length) return null;
   if (associateTag !== 'flowhomedev-20') return null;
   const params = new URLSearchParams({ AssociateTag: associateTag });

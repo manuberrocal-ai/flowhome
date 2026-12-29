@@ -11,6 +11,8 @@ import LampPreview from '../components/LampPreview.astro';
 import RoomEffects from '../components/RoomEffects.astro';
 import RoomControls from '../components/RoomControls.astro';
 import SetupStudio from '../components/SetupStudio.astro';
+import StudioFallback from '../components/StudioFallback.astro';
+import { c120Path } from '../lib/c120';
 import ConnectedRoom from '../components/ConnectedRoom.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
@@ -28,6 +30,14 @@ const roomModel = (slug: string) => {
   if (!item) throw new Error('Missing room model ' + slug);
   return item.data;
 };
+const guides = [
+  ['Alexa & Echo', 'Which device first?', 'echo-dot-5th-gen', '/best/best-alexa-smart-home-devices/'],
+  ['C120 cameras', 'Tapo or eufy?', 'tapo-c120-security-camera', c120Path],
+  ['Nest Hub', 'Can I watch my Tapo?', 'google-nest-hub-2nd-gen', '/product/tapo-c120-security-camera/#nest-view'],
+  ['Window blinds', 'Will a motor fit?', 'switchbot-blind-tilt', '/plans/automate-blinds/'],
+  ['Smart lighting', 'Plug or bulb?', 'wyze-bulb-color', '/plans/smart-lamp/'],
+  ['Front door', 'Wired or battery?', 'ring-video-doorbell-wired', '/plans/front-door/'],
+];
 const needs = [
   { label: 'Automate a window blind', href: '/plans/automate-blinds/', icon: 'blinds' },
   { label: 'Keep floors clean', href: '/best/best-robot-vacuums-for-smart-homes/', icon: 'floor' },
@@ -43,7 +53,7 @@ const needs = [
       <span class="room-night" aria-hidden="true"></span>
       <span class="room-depth" aria-hidden="true"></span>
       <h1 id="home-heading">Smart devices<br /> <em>that fit your home.</em></h1>
-      <p class="v4-lead">Tap a device or pin to see it work.<span> Check what fits before you buy.</span></p>
+      <p class="v4-lead"><span>Tap a device to try it. </span><a class="guide-jump" href="#buying-guides">Buying guides ↓</a></p>
       <div class="room-picker" role="group" aria-label="Choose a room" hidden>
         {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
           <RoomIcon name={room.id} />{room.name}
@@ -132,22 +142,21 @@ const needs = [
     <a href="/compare/"><RoomIcon name="compare" /> Compare the details <span aria-hidden="true">↗</span></a>
     <a href="/cart/" data-list-strip><RoomIcon name="save" /> My saved devices <span aria-hidden="true">↗</span></a>
   </nav>
-  <nav class="v8-routes" aria-label="Project guides">
-    <a href="/plans/automate-blinds/"><RoomIcon name="blinds" /><span>Will a motor fit my blinds?</span></a>
-    <a href="/plans/smart-lamp/"><RoomIcon name="lighting" /><span>Smart plug or smart bulb?</span></a>
-    <a href="/plans/front-door/"><RoomIcon name="camera" /><span>Which camera fits my entrance?</span></a>
+  <nav class="buying-guides" id="buying-guides" aria-labelledby="guide-title" tabindex="-1">
+    <div class="guide-heading"><h2 id="guide-title">Buying guides</h2><small>Product illustrations</small></div>
+    <div class="guide-links">
+      {guides.map(([label, question, slug, href]) => (
+        <a href={href}>
+          <img src={thumbnailPath(getProductImage(roomModel(slug)), 240)} width="72" height="72" alt="" loading="lazy" decoding="async" />
+          <span><strong>{label}</strong>{question}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
   </nav>
   <LiveCatalog featured />
-  <noscript>
-    <nav class="v9-guides-only" aria-label="Plan without the simulator">
-      <strong>Plan your setup with a step-by-step guide</strong>
-      <a href="/plans/automate-blinds/">Measure your window</a>
-      <a href="/plans/smart-lamp/">Automate a lamp</a>
-      <a href="/plans/front-door/">Plan a camera</a>
-      <a href="/category/robot-vacuum/">Compare robot vacuums</a>
-    </nav>
-  </noscript>
   <SetupStudio />
+  <StudioFallback products={products} />
   <section class="editorial-section" aria-labelledby="home-start-heading" data-home-guide-paths>
     <div class="editorial-heading"><h2 id="home-start-heading">Start with your space</h2><a href="/quiz/" data-room-quiz class="editorial-link">Take the setup quiz →</a></div>
     <nav aria-label="Buying guides by setup need" class="editorial-guide-grid">
@@ -342,7 +351,7 @@ const needs = [
       const key=(e as CustomEvent).detail as string;
       if(key!==explorer.dataset.task)select(key,true,false);
     });
-    const active=document.querySelector<HTMLElement>('#studio:not([hidden])')?.dataset.mode;
+    const active=document.querySelector<HTMLElement>('#studio:not([inert])')?.dataset.mode;
     const opened=linkedChoice();
     select(opened ?? (active!=='movie'?active:undefined) ?? explorer.dataset.task!, true, false);
     if(opened) document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:opened}));

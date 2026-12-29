@@ -8,10 +8,7 @@
 .v4-room-copy .v4-task-picker{margin-top:15px}
 .v4-room-explorer .v4-room-copy .room-picker{margin-top:20px}
 .v4-room-explorer .v4-task-picker button{min-height:48px}
-.v8-routes{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin:18px auto 34px}
-.v8-routes a{display:flex;align-items:center;gap:15px;padding:19px;background:#ecf5f8;color:#0a3858;border-radius:16px;border:1px solid #d2e6ea;font-weight:720}
-.v8-routes svg,.v8-memory button svg,.studio-model>svg{width:30px;height:30px;flex-shrink:0}
-.v8-routes a:after{content:'→';margin-left:auto}
+.v8-memory button svg,.studio-model>svg{width:30px;height:30px;flex-shrink:0}
 .setup-studio .studio-options.v8-tiers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .studio-options.v8-tiers button {display:flex;flex-direction:column;align-items:start;padding:10px 12px;gap:2px;justify-content:center;border-radius:11px}
 .v8-tiers small{font-size:.76rem;font-weight:540}
@@ -32,7 +29,6 @@
 .v8-memory button{padding:10px 16px;min-height:44px;background:#113855;color:white;border-radius:11px;margin-top:12px;font-weight:700}
 .setup-studio .studio-console{align-self:start}
 @media(min-width:881px){.setup-studio .studio-grid>div:first-child{position:sticky;top:88px;align-self:start}.setup-studio .studio-grid{--split:min(58.8477%,100% - 380px);background:linear-gradient(to right,#0b2949 var(--split),white var(--split))}}
-@media(max-width:880px){.v8-routes{grid-template-columns:1fr;gap:8px}.v8-routes a{padding:12px}}
 @media(max-width:767px){
  .v4-room-explorer .v4-room-copy h1{font-size:clamp(1.28rem,5.9vw,1.95rem);margin:0 0 6px;text-wrap:balance}
  .v4-room-explorer .v4-room-copy h1 em{white-space:nowrap}
@@ -48,6 +44,6 @@
 }
 @media(max-width:380px){.v4-room-explorer .room-picker button{flex-direction:column;gap:1px}.v4-room-explorer .v4-room-copy h1{font-size:5.45vw}}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){
- .v8-routes a,.studio-options.v8-tiers button,.v4-room-copy .studio-launch{transition:transform .2s cubic-bezier(.2,.75,.3,1)}
- .v8-routes a:hover,.studio-options.v8-tiers button:hover,.v4-room-copy .studio-launch:hover{transform:translateY(-2px)}
+ .studio-options.v8-tiers button,.v4-room-copy .studio-launch{transition:transform .2s cubic-bezier(.2,.75,.3,1)}
+ .studio-options.v8-tiers button:hover,.v4-room-copy .studio-launch:hover{transform:translateY(-2px)}
 }

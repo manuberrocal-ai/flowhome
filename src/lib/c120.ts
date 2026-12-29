@@ -1,4 +1,4 @@
-import {buildAffiliateUrl} from './amazon.ts';
+import {approvedDestination} from './amazon-options.ts';
 import {cameras} from './camera-kit.ts';
 
 export const c120Models = {
@@ -46,7 +46,7 @@ const keys = ['tapo','eufy'] as const;
 
 function matches(p:Product, target:{slug:string; asin:string; model:string}) {
   return p.catalogActive === true && p.slug === target.slug && p.asin === target.asin &&
-    p.model === target.model && p.affiliateUrl === buildAffiliateUrl(target.asin);
+    p.model === target.model && !!p.affiliateUrl && p.affiliateUrl === approvedDestination(target);
 }
 export function c120Model(p:Product) {
   const key = keys.find(id => matches(p,c120Models[id]));

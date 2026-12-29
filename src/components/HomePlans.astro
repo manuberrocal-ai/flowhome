@@ -21,6 +21,7 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
   import {savedPlans,storeRoom,restoreRoom,shoppingPlan,type PlanModel} from '../lib/home-plans';
   import {budget,roomNames,checkBudget,needsFit,needsBridge,type Setup} from '../lib/setup-plan';
   import {getCartStore} from '../lib/cart-store.js';
+  import {isSearchOnly} from '../lib/amazon-options';
   import {cameraKit} from '../lib/camera-kit';
   const root=document.querySelector<HTMLElement>('[data-home-plans]')!;
   const models=JSON.parse(root.dataset.homePlans!) as PlanModel[];
@@ -106,7 +107,7 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
           a.rel='nofollow sponsored noopener noreferrer';
           a.target='_blank';
           a.className='store-action';
-          a.textContent=(offer?'Check at ':'Check price on ')+group+' ↗';
+          a.textContent=profile && isSearchOnly(profile) && group==='Amazon'?'Search Amazon ↗':(offer?'Check at ':'Check price on ')+group+' ↗';
           a.setAttribute('aria-label',a.textContent+' · '+model.name+(extra?' · Optional':''));
           if(offer||group==='SwitchBot') {
             a.dataset.fhTrack='retailer_click';

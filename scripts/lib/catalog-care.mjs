@@ -1,5 +1,6 @@
 import { getDealStatus } from '../../src/lib/deal-state.ts';
 import { getCommerceData } from '../../src/lib/commerce-data.ts';
+import { approvedDestination, isSearchOnly } from '../../src/lib/amazon-options.ts';
 import { linkHealth, validateCommercialLink } from '../maintenance/link-check.mjs';
 import { ASIN_PATTERN, amazonConfiguration, createAmazonClient } from './amazon-creators.mjs';
 
@@ -88,7 +89,9 @@ export function catalogCare({catalog,deals,views,market,sources,changes,lookup,n
   const promotions=summarizeDeals(rows,views,now);
   const bySlug=new Map(views.map(v=>[v.slug,v]));
   const catalogReview=catalog.map(p=>{
-    const linkValid=validProduct(p,catalog);
+    const search=isSearchOnly(p) && p.affiliateUrl===approvedDestination(p) &&
+      unique(catalog,'asin',p.asin) && unique(catalog,'slug',p.slug);
+    const linkValid=search || validProduct(p,catalog);
     const health=linkHealth(p,now);
     const observed=getCommerceData(p,now);
     const held=(p.price!=null && !observed.isPriceFresh) || ((p.ownerRating!=null || p.ownerRatingCount!=null) && !observed.isRatingFresh)
@@ -106,12 +109,12 @@ export function catalogCare({catalog,deals,views,market,sources,changes,lookup,n
     const monitor=sources?.checks?.find(r=>linkValid && r.slug===p.slug)??null;
     if(monitor) boundary(monitor.validUntil);
     const failedSources=(sources?.issues??[]).filter(i=>i.slug===p.slug).map(i=>i.source);
-    const view=bySlug.get(p.slug);
+    const view=!search && bySlug.get(p.slug);
     return {slug:p.slug,asin:p.asin,brand:p.brand,model:p.model??p.name,linkValid,lastPriceCheck:p.priceLastChecked??null,
       lastRatingCheck:p.ratingLastChecked??null,metadata:health.status,held,ambiguousStore:matches.length>1,references,note,monitor,failedSources,
       variant:p.slug==='arlo-essential-outdoor-camera'?'conflicting_pack':p.slug==='tp-link-kasa-smart-plug-mini'?'check_EP10P2_two_pack':'confirm_seller_package',
       currentRetailerOffer:!!view,amazonAvailability:'not_checked',
-      amazonIdentity:!linkValid?'blocked':usable?lookup.results[p.asin]??'not_checked':'not_checked',
+      amazonIdentity:!linkValid?'blocked':search?'seller_selection':usable?lookup.results[p.asin]??'not_checked':'not_checked',
       // A different channel and package. Never use the brand's observations on the Amazon CTA.
       manufacturer:store ? {store:store.store,sku:store.sku,variant:store.variant,market:'US',url:store.url,change:change?.kind??null,observedAt:store.observedAt,
         validUntil:store.validUntil,price:store.price,available:store.available} : null};

@@ -60,7 +60,11 @@ test('Room profiles continue to match active product listings with the expected 
     const source=readFileSync(new URL('../src/content/products/'+slug+'.yaml',import.meta.url),'utf8');
     assert.match(source,/^catalogActive:\s+true$/m);
     const asin=/^asin:\s+([A-Z0-9]{10})$/m.exec(source)[1];
-    assert.ok(source.includes('https://www.amazon.com/dp/'+asin+'?tag=flowhomedev-20'));
+    if(key==='nest'){
+      assert.equal(asin,'B08R8N3Q7C');
+      assert.ok(source.includes('https://www.amazon.com/s?k=Google%20Nest%20Hub%202nd%20Gen%207%20inch%20smart%20display&tag=flowhomedev-20'));
+      assert.ok(!source.includes('/dp/'+asin));
+    }else assert.ok(source.includes('https://www.amazon.com/dp/'+asin+'?tag=flowhomedev-20'));
   }
 });
 

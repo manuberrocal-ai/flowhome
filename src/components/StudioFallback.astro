@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { roomDestination } from '../lib/room-routes';
+import { c120Path } from '../lib/c120';
+import { cameras, cameraLink } from '../lib/camera-kit';
+
+interface Props { products: CollectionEntry<'products'>[] }
+const { products } = Astro.props;
+
+// Keep links usable when the configurator bundle is delayed or unavailable.
+// Never infer compatibility or add anything to the saved list on arrival.
+const options = [
+  ['studio-blinds', 'Automate a window', '/plans/automate-blinds/#window-types', 'Identify your window covering'],
+  ['studio-window-wand', 'Blinds with a tilt wand', '/plans/automate-blinds/#wand', 'Check the wand diameter'],
+  ['studio-window-curtain', 'Curtains', '/plans/automate-blinds/#window-types', 'Check your rod or track'],
+  ['studio-window-roller', 'Roller shades', '/plans/automate-blinds/#window-types', 'Check the roller mechanism'],
+  ['studio-motor', 'SwitchBot Blind Tilt', '/plans/automate-blinds/#wand', 'Check your wand before buying'],
+  ['studio-hub', 'SwitchBot Hub 2', '/product/switchbot-hub-2/#installation-checks', 'Check the hub requirements'],
+  ['studio-lighting', 'Automate a lamp', '/plans/smart-lamp/', 'Choose a plug or a bulb'],
+  ['studio-cleaning', 'Robot vacuums', '/best/best-robot-vacuums-for-smart-homes/', 'Compare vacuums for your floors'],
+];
+for (const { data } of products) {
+  const path = roomDestination(data.slug);
+  if (!path.startsWith('/#studio-model-')) continue;
+  options.push([path.slice(2), data.name, '/product/' + data.slug + '/#installation-checks', 'See setup requirements']);
+}
+options.push(
+  [cameraLink(cameras.camera, 'alexa').slice(2), 'Blink Outdoor 4 with Alexa', '/product/blink-outdoor-4/#installation-checks', 'Check setup requirements'],
+  [cameraLink(cameras.tapo, 'alexa').slice(2), 'Tapo C120 with Alexa', c120Path, 'Compare C120 cameras'],
+  [cameraLink(cameras.tapo, 'google').slice(2), 'Tapo C120 with Google Home', '/product/tapo-c120-security-camera/#nest-view', 'Check Nest Hub live view limits'],
+);
+---
+<section class="studio-fallback studio-default" aria-label="Room planning guides">
+  <h2>Plan your room</h2>
+  <p>The interactive planner hasn’t loaded. Compare devices and check what fits with our buying guides.</p>
+  <a href="#buying-guides">Choose a buying guide ↑</a>
+  <a href="/category/robot-vacuum/">Compare robot vacuums →</a>
+</section>
+{options.map(([id, name, href, label]) => (
+  <section id={id} tabindex="-1" class="studio-fallback" aria-label={name}>
+    <h2>{name}</h2>
+    <p>The interactive planner hasn’t loaded. You can still check what fits.</p>
+    <a href={href}>{label} →</a>
+  </section>
+))}
+
+<style>
+  .studio-fallback { display:none; scroll-margin-top:96px; }
+  :global(#studio[inert]:target) ~ .studio-default,
+  :global(#studio[inert]) ~ .studio-fallback:target {
+    display:block; padding:clamp(18px,4vw,32px); margin:22px 0; background:#e6f4f6;
+    color:#092f48; border-radius:16px; border:1px solid #adced4;
+  }
+  h2 { font-weight:750; font-size:1.35rem; line-height:1.25; margin-bottom:8px; }
+  a { display:inline-flex; align-items:center; min-height:48px; margin-top:8px; color:#00645b; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+  .studio-default a + a { display:flex; width:fit-content; margin-top:0; }
+</style>

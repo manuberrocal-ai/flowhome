@@ -2,7 +2,7 @@ import { BUDGET_QUIZ_OPTIONS, ECOSYSTEM_QUIZ_OPTIONS, GOAL_QUIZ_OPTIONS, fitGaps
   type QuizState, type QuizProduct, type QuizInstallation } from './quiz-recommend.ts';
 import { dockFit } from './dock-fit.ts';
 export { dockFit } from './dock-fit.ts';
-import { buildAffiliateUrl } from './amazon.ts';
+import { approvedDestination } from './amazon-options.ts';
 
 // A missing price is the only open question we can resolve at a retailer.
 // A known over-budget offer or a missing compatibility check never qualifies.
@@ -19,8 +19,8 @@ export function quizLimit(state:QuizState){
 
 export function priceCheckLink(product:QuizProduct,state:QuizState,now=new Date()){
   if(!priceCheckOnly(product,state,now) || typeof product.asin!=='string' || !/^[A-Z0-9]{10}$/.test(product.asin)) return null;
-  const url=buildAffiliateUrl(product.asin);
-  return product.amazonUrl===url && product.affiliateUrl===url ? url : null;
+  const url=approvedDestination(product);
+  return url && product.amazonUrl===url && product.affiliateUrl===url ? url : null;
 }
 
 // Describe one change, never make it silently. Reuse the caller's room pool
