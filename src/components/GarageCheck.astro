@@ -1,0 +1,96 @@
+---
+import { garage } from '../lib/garage-fit';
+---
+<div class="motor-fit" id="garage-check">
+  <a class="motor-lookup" href={garage.checker} target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>
+    Check motor at Meross ↗
+  </a>
+  <details data-motor-result hidden>
+    <summary>I have my result</summary>
+    <fieldset>
+      <legend>What did Meross say about your model?</legend>
+      <div class="motor-options">
+        <label><input type="radio" name="motor-check" value="direct" autocomplete="off" />Direct fit</label>
+        <label><input type="radio" name="motor-check" value="accessory" autocomplete="off" />Needs accessory</label>
+        <label><input type="radio" name="motor-check" value="unclear" autocomplete="off" />No match or unsure</label>
+      </div>
+    </fieldset>
+    <button type="button" hidden>Clear result</button>
+  </details>
+  <div role="status" aria-live="polite" aria-atomic="true">
+    <div class="motor-answer" hidden>
+      <strong></strong>
+      <p></p>
+      <a target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+</div>
+<script>
+  import {motorAdvice} from '../lib/garage-fit';
+  const check=document.querySelector<HTMLElement>('#garage-check');
+  if(check){
+    const details=check.querySelector<HTMLDetailsElement>('[data-motor-result]')!;
+    const answer=check.querySelector<HTMLElement>('.motor-answer')!;
+    const link=answer.querySelector('a')!;
+    const clear=details.querySelector('button')!;
+    const options=details.querySelectorAll<HTMLInputElement>('input');
+    function refresh(){
+      const advice=motorAdvice(Array.from(options).find(x=>x.checked)?.value??'');
+      document.body.toggleAttribute('data-motor-hold',!!advice?.hold);
+      answer.hidden=clear.hidden=!advice;
+      if(advice){
+        answer.querySelector('strong')!.textContent=advice.title;
+        answer.querySelector('p')!.textContent=advice.text;
+        link.textContent=advice.action+' ↗';
+        link.href=advice.url;
+      }else link.removeAttribute('href');
+    }
+    details.hidden=false;
+    details.addEventListener('change',refresh);
+    clear.addEventListener('click',()=>{
+      for(const item of options)item.checked=false;
+      refresh();
+      details.querySelector('summary')!.focus();
+    });
+    window.addEventListener('pageshow',refresh);
+    refresh();
+  }
+</script>
+<style>
+  .motor-fit {scroll-margin-top:100px;display:flex;align-items:center;gap:2px 16px;flex-wrap:wrap;margin:8px 0 4px;font-size:.92rem}
+  .motor-fit a,.motor-fit summary,.motor-fit button {cursor:pointer;color:#005e56;font-weight:720;min-height:44px;line-height:1.34}
+  .motor-fit a {display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+  .motor-fit .motor-lookup {background:#d8f5ef;padding:10px 14px;border-radius:11px;gap:8px;text-decoration:none;border:1px solid #86cec1}
+  .motor-fit .motor-lookup:hover {background:#c2eee5}
+  .motor-lookup svg {width:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  details[open],.motor-fit [role=status] {width:100%}
+  summary {padding:12px 0}
+  legend {color:#163954;font-weight:720;margin-bottom:7px}
+  .motor-options {display:flex;gap:6px;flex-wrap:wrap}
+  .motor-options label {display:flex;align-items:center;gap:6px;background:white;border:1px solid #a9bbc7;border-radius:10px;padding:9px;min-height:46px;cursor:pointer;font-size:.86rem}
+  .motor-options label:has(:checked) {background:#093853;color:white;border-color:#093853}
+  input {width:16px;height:16px;accent-color:#00635d}
+  .motor-fit :is(a,summary,button):focus-visible,.motor-options label:has(:focus-visible) {outline:3px solid #1467ae;outline-offset:3px}
+  .motor-answer {background:#e2f5f2;padding:14px 16px 4px;border-radius:12px;margin:0 0 10px;line-height:1.45}
+  .motor-answer p {margin-top:4px}
+  :global(body[data-motor-hold]) .motor-answer {color:#502e08;background:#fff0d7}
+  :global([data-motor-help]) {display:none}
+  @media(min-width:1024px){
+    :global(body[data-motor-hold] [data-motor-help]) {display:block}
+  }
+  :global(body[data-motor-hold] [data-fh-amazon-cta][data-product-slug="meross-smart-garage-door-opener"]),
+  :global(body[data-motor-hold] .v9-profile .premium-action + p),
+  :global(body[data-motor-hold] .sticky-cta),
+  :global(body[data-motor-hold] [data-garage-sidebar]),
+  :global(body[data-motor-hold] .v9-profile [data-package]),
+  :global(body[data-motor-hold] #store-choices) {display:none!important}
+  @media(max-width:580px){
+    .motor-fit .motor-lookup,.motor-fit details {width:100%;justify-content:center}
+    .motor-options label {flex:auto}
+  }
+  @media(max-width:360px){
+    .motor-fit .motor-lookup {font-size:.86rem;padding-inline:6px}
+    .motor-fit {margin-bottom:0;row-gap:0}
+  }
+</style>

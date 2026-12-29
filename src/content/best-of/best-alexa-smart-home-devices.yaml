@@ -1,10 +1,13 @@
 slug: best-alexa-smart-home-devices
-title: "Alexa Smart Home Buying Guide: Devices and Setup Checks"
-description: "An Alexa-oriented shortlist with model, wiring, storage, and account checks before purchase."
+title: "Choose your Alexa setup"
+description: "Voice, screen, or an accessory for your existing Echo? Start with the job you want done, then check the model and setup."
+comparisonSlug: echo-dot-5th-gen-vs-echo-show-8-3rd-gen
+comparisonLabel: "Compare Echo Dot vs. Echo Show 8"
 category: smart-speaker
 maxPrice: 250
 productSlugs:
   - echo-dot-5th-gen
+  - echo-show-8-3rd-gen
   - tp-link-kasa-smart-plug-mini
   - blink-outdoor-4
   - ring-video-doorbell-wired

@@ -113,22 +113,27 @@ export function setupCartPage() {
   const count = document.querySelector('[data-cart-page-count]');
   const total = document.querySelector('[data-cart-page-total]');
   const buy = document.querySelector('[data-cart-page-buy]');
+  const transfer = document.querySelector('[data-cart-page-transfer]');
   const clear = document.querySelector('[data-cart-page-clear]');
   const feedback = document.querySelector('[data-cart-page-feedback]');
   const recovery = document.querySelector('[data-cart-page-recovery]');
   const resetSavedList = document.querySelector('[data-cart-page-reset-saved-list]');
 
-  const render = (items) => {
-    const uniqueCount = getUniqueItemCount(items);
-    if (count) count.textContent = String(uniqueCount);
+  const comparison = document.querySelector('#saved-comparison');
+  const briefs = new Map(JSON.parse(comparison?.dataset?.briefs || '[]').map(b=>[b.asin,b]));
+  const paths = JSON.parse(comparison?.dataset?.paths || '[]');
+  const choice = new Map();
+  const valid = i => briefs.get(i.asin)?.slug === i.slug && briefs.has(i.asin);
+  const updateTransfer = (items) => {
+    const selected = items.filter(i=> valid(i) && choice.has(i.asin));
+    const units = selected.reduce((n,i)=>n+choice.get(i.asin),0);
+    if (count) count.textContent = String(units);
     if (total) total.textContent = 'Check on Amazon';
-    if (empty) empty.hidden = items.length > 0;
-    if (recovery) recovery.hidden = !store.getRecoveryState().hasCorruptSavedList;
-    if (feedback) feedback.textContent = items.length
-      ? `${uniqueCount} product${uniqueCount === 1 ? '' : 's'} ready to open on Amazon.`
-      : 'Your list is empty. Add products before opening Amazon.';
+    if (feedback) feedback.textContent = units
+      ? selected.map(i=>choice.get(i.asin)+' × '+briefs.get(i.asin).name).join(' · ')
+      : items.length ? 'Select a model and quantity to continue.' : '';
     if (buy instanceof HTMLAnchorElement) {
-      const destination = buildAmazonCartUrl(items);
+      const destination = buildAmazonCartUrl(selected, undefined, choice);
       if (destination) {
         buy.href = destination;
         buy.removeAttribute('aria-disabled');
@@ -141,6 +146,35 @@ export function setupCartPage() {
         buy.classList.add('is-disabled');
       }
     }
+  };
+  const updateChoice = (event) => {
+    const row = event.target.closest('[data-asin]');
+    if(!row) return;
+    const key=row.dataset.asin;
+    const check=row.querySelector('[data-select-transfer]');
+    const qty=row.querySelector('select');
+    if (!check || !qty) return;
+    qty.disabled = !check.checked;
+    if(check.checked) choice.set(key,Number(qty.value));
+    else choice.delete(key);
+    updateTransfer(store.getItems());
+  };
+  list?.addEventListener('change',updateChoice);
+  const render = (items) => {
+    if (empty) empty.hidden = items.length > 0;
+    if (transfer) transfer.hidden = items.length === 0;
+    if (clear) clear.hidden = items.length === 0;
+    if (recovery) recovery.hidden = !store.getRecoveryState().hasCorruptSavedList;
+    for(const key of choice.keys()) if(!items.some(i=>valid(i) && i.asin===key)) choice.delete(key);
+    updateTransfer(items);
+    if (comparison) {
+      const known=items.filter(valid).map(i=>briefs.get(i.asin));
+      const pair=paths.find(p=>p.slugs.length===known.length && known.every(b=>p.slugs.includes(b.slug)));
+      comparison.hidden = known.length<2;
+      comparison.innerHTML = pair ? `<a class="editorial-button" data-fh-track="compare_open" data-cta-position="saved_list" href="${escapeHtml(pair.href)}">Compare saved models →</a>` :
+        `<details><summary class="cursor-pointer font-bold py-3 text-teal-900" data-fh-track="compare_open" data-cta-position="saved_list">Compare saved models by use and installation</summary>
+        <div class="grid gap-3 md:grid-cols-2">${known.map(b=>`<article class="rounded-xl bg-white p-4"><a class="font-bold underline" href="/product/${encodeURIComponent(b.slug)}/">${escapeHtml(b.name)}</a><p>${escapeHtml(b.effort)}</p><p class="my-2">${escapeHtml(b.use)}</p><p>${escapeHtml(b.skip || b.cost)}</p></article>`).join('')}</div></details>`;
+    }
     if (!list) return;
     list.innerHTML = items.map((item) => {
       const productUrl = item.url || `/product/${item.slug}/`;
@@ -149,7 +183,9 @@ export function setupCartPage() {
         <div class="min-w-0">
           <p class="text-xs text-slate-600" data-image-source-caption>${escapeHtml(getIllustrationCaption(item))}</p>
           <a href="${escapeHtml(productUrl)}" class="flow-cart-page-item__name">${escapeHtml(item.name)}</a>
-          <p class="mt-1 text-sm font-bold text-slate-500">Check current price on Amazon</p>
+          <p class="my-2 text-sm text-slate-700">${valid(item) ? escapeHtml(briefs.get(item.asin).pack) : 'Model unavailable. Check your saved reference before buying.'}</p>
+          ${valid(item) ? `<div class="transfer-line"><label><input type="checkbox" data-select-transfer ${choice.has(item.asin)?'checked':''} aria-label="Select ${escapeHtml(item.name)} for Amazon"> Include</label>
+          <label>Qty <select aria-label="Quantity for ${escapeHtml(item.name)}" ${choice.has(item.asin)?'':'disabled'}>${Array.from({length:9},(_,i)=>`<option ${choice.get(item.asin)===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>` : ''}
           <div class="flow-cart-page-item__controls mt-3">
             <button type="button" class="flow-cart-page-remove" data-cart-page-remove>Remove</button>
           </div>
@@ -176,6 +212,7 @@ export function setupCartPage() {
   render(store.initialize());
   const unsubscribe = store.subscribe(render);
   const cleanup = () => {
+    list?.removeEventListener('change', updateChoice);
     list?.removeEventListener('click', onListClick);
     clear?.removeEventListener('click', onClear);
     resetSavedList?.removeEventListener('click', onReset);

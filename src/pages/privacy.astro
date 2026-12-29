@@ -1,22 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { publicConfig } from '../lib/public-config';
+import { analyticsPrivacyCopy } from '../lib/analytics-privacy-copy.js';
+const analyticsCopy = analyticsPrivacyCopy(publicConfig.analyticsEnabled);
 ---
 <BaseLayout title="Privacy choices | FlowHome" description="How FlowHome uses essential storage and optional analytics." canonicalURL="https://flowhome.dev/privacy/">
   <article class="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-10">
     <p class="text-sm font-black uppercase tracking-wide text-blue-700">Privacy</p>
     <h1 class="mt-2 text-4xl font-black text-slate-950">Your privacy choices</h1>
     <div class="prose prose-slate mt-6 max-w-none">
-      <p>FlowHome works without optional analytics. We ask before loading Google Tag Manager (GTM) or Microsoft Clarity, and you can change or revoke that choice at any time.</p>
+      <p data-analytics-privacy-status>{analyticsCopy.status} FlowHome works without optional analytics, and you can change or revoke your saved choice at any time.</p>
       <h2>Essential local storage</h2>
-      <p>We use local storage for your FlowHome cart, account and authentication state, and this versioned consent preference. These features are necessary to keep your list and chosen settings working on this device.</p>
+      <p>This browser stores your saved devices and privacy choice. The room configurator remembers preview settings on this device. Use Reset preview to clear them without removing saved products. {publicConfig.authEnabled ? 'Signing in also stores your session on this device.' : 'Sign-in and account sync are unavailable here.'}</p>
       <h2>Optional analytics</h2>
-      <p>If you accept, FlowHome loads GTM and Microsoft Clarity to measure site interactions such as Amazon outbound clicks, comparison opens, quiz choices, calculator use, and RSS follows. They are not loaded and no analytics events are sent before acceptance. Rejecting or revoking consent stops FlowHome from sending further optional analytics events.</p>
-      <h2>Optional lifecycle email</h2>
-      <p>Email preferences are separate from analytics consent. FlowHome only stores lifecycle preferences after explicit email consent, and an email preference never enables GTM or Clarity. You can unsubscribe immediately, export, or delete lifecycle data from <a href="/preferences/">email preferences</a>. RSS remains available without an account or email.</p>
-      <h2>Amazon links</h2>
+      <p>When optional analytics are enabled and you accept, Google Tag Manager (GTM) can load configured analytics providers, such as Google Analytics or Microsoft Clarity, to measure interactions including Amazon outbound clicks, comparisons, quiz choices, calculator use, and RSS follows. Saving a choice does not activate a disabled service. Optional analytics are not loaded and no measurement events are sent before acceptance.</p>
+      <p>Rejecting or revoking consent stops further optional measurement from FlowHome; it does not delete information already sent to a provider. Previously stored provider cookies may remain. Your browser's site-data controls can remove them, but clearing all FlowHome site data also removes your saved list and privacy choice.</p>
+      <h2>Optional email</h2>
+      <p>Email preferences are separate from analytics consent. Email preferences never enable GTM or Clarity. {publicConfig.authEnabled ? <a href="/preferences/">Manage email preferences.</a> : "Email management, sign-in and account sync are unavailable in this version."} RSS remains available without an account or email.</p>
+      <p>You can review or delete individual room plans in <a href="/cart/#my-home">your saved list</a>. Resetting the preview leaves those plans in place.</p>
+      <h2>Retailer links</h2>
+      <p>Some SwitchBot links go through CJ to attribute a purchase. The affiliate network and retailer handle your visit under their own privacy policies. <a href="/about/#affiliate-policy">Read how FlowHome earns commissions</a>.</p>
       <p>Some links take you to Amazon. Amazon may set or read its own cookies under its privacy policy. FlowHome may earn from qualifying purchases, at no extra cost to you.</p>
     </div>
-    <div class="mt-8 flex flex-wrap gap-3">
+    <p role="status" id="choice-status"></p>
+    <div id="privacy-controls" class="mt-8 flex flex-wrap gap-3 scroll-mt-24">
       <button type="button" class="min-h-11 rounded-xl bg-slate-950 px-4 py-2 font-bold text-white" data-consent-action="accepted">Accept optional analytics</button>
       <button type="button" class="min-h-11 rounded-xl border border-slate-300 px-4 py-2 font-bold text-slate-800" data-consent-action="rejected">Reject optional analytics</button>
       <button type="button" class="min-h-11 rounded-xl border border-red-200 px-4 py-2 font-bold text-red-800" data-consent-action="revoke">Revoke consent</button>

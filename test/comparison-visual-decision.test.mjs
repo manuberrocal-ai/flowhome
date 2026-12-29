@@ -63,5 +63,6 @@ test('comparison regions keep named keyboard access and column identity in both 
   assert.match(html, /aria-label="Scrollable feature and commerce records"/);
   assert.equal((html.match(/scope="col"/g) ?? []).length, 6);
   const layout = readFileSync(new URL('../src/layouts/CompareLayout.astro', import.meta.url), 'utf8');
-  for (const target of ['comparison-table', 'quick-decision', 'evidence-limits', 'comparison-methodology']) assert.ok(layout.includes(`href="#${target}"`));
+  for (const target of ['comparison-table', 'evidence-limits', 'comparison-methodology']) assert.ok(layout.includes(`href="#${target}"`));
+  assert.match(layout, /comparisonSlug === 'echo-dot-5th-gen-vs-echo-show-8-3rd-gen' \? '#alexa-choice-heading' : '#quick-decision'/);
 });

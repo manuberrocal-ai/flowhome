@@ -2,10 +2,10 @@ import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 
 export async function GET(context) {
-  const [reviews, guides, deals] = await Promise.all([
+  // Feed readers retain entries past their expiry. Keep retailer offers on /deals/.
+  const [reviews, guides] = await Promise.all([
     getCollection('reviews'),
     getCollection('best-of'),
-    getCollection('deals'),
   ]);
   const items = [
     ...reviews.map((item) => ({
@@ -16,14 +16,10 @@ export async function GET(context) {
       type: 'best-of', title: item.data.title, description: item.data.description,
       pubDate: item.data.pubDate, link: `/best/${item.data.slug}/`,
     })),
-    ...deals.map((item) => ({
-      type: 'deal', title: item.data.title, description: `Deal information for ${item.data.title}. Verify price and availability before buying.`,
-      pubDate: item.data.startDate, link: `/deals/#${item.data.slug}`,
-    })),
   ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf() || a.type.localeCompare(b.type) || a.link.localeCompare(b.link));
   return rss({
     title: 'FlowHome Smart Home Reviews',
-    description: 'Smart home reviews, deals, comparisons, and buying guides.',
+    description: 'Smart home reviews, comparisons, and buying guides.',
     site: context.site,
     customData:
       `<language>en-us</language>` +

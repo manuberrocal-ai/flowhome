@@ -19,17 +19,12 @@ const testDir = 'test';
 const productYamls = readdirSync('src/content/products').filter((f) => f.endsWith('.yaml')).map((f) => join('src/content/products', f));
 
 // P0#1 Hero atómico
-test('C1 - Hero carousel swaps products atomically with single article, not stacked slides', () => {
-  const hero = read(src('lib/hero-carousel.js'));
+test('C1 - Editorial home retains crawlable choices without stacked carousel slides', () => {
   const index = read(src('pages/index.astro'));
-  assert.match(hero, /export function setupHeroCarousel/);
-  assert.match(hero, /export function applyProduct/);
-  assert.match(hero, /normalizeProduct/);
-  assert.match(hero, /prefers-reduced-motion: reduce/);
-  assert.match(index, /data-hero-slide/);
-  assert.equal((index.match(/<article[^>]*data-hero-slide/g) ?? []).length, 1, 'only one hero article rendered SSR');
-  assert.match(index, /data-hero-dot=\{index\}/, 'hero dots generated dynamically via Astro map');
-  assert.match(index, /showcaseProducts = featuredProducts\.slice\(0,\s*4\)/, 'four showcase products leave distinct entries for the grid');
+  assert.match(index, /Choose what to automate/);
+  assert.doesNotMatch(index, /data-hero-slide|setupHeroCarousel/);
+  assert.match(index, /<LiveCatalog featured/);
+  assert.ok(index.indexOf('<LiveCatalog featured') < index.indexOf('id="lamp-heading"'));
 });
 
 test('C1b - Hero respects reduced motion, pausing setInterval on interaction and respecting visibilitychange', () => {
@@ -64,11 +59,11 @@ test('C3 - Amazon CTAs are direct (no AuthGuardModal, no fhRequireAuth, no data-
   assert.match(quiz, /rel="nofollow sponsored noopener noreferrer"/);
 });
 
-test('C3b - Amazon Associates tag flowhome-20 present on every Amazon href across product YAMLs', () => {
+test('C3b - Amazon Associates tag flowhomedev-20 present on every Amazon href across product YAMLs', () => {
   for (const file of productYamls) {
     const content = read(file);
     if (!/affiliateUrl:\s*"https:\/\/www\.amazon\.com/.test(content)) continue;
-    assert.match(content, /tag=flowhome-20/, `${file} missing flowhome-20 tag`);
+    assert.match(content, /tag=flowhomedev-20/, `${file} missing flowhomedev-20 tag`);
   }
 });
 
@@ -79,7 +74,8 @@ test('C4 - Deal-state utility filters expired deals and softens the UI', () => {
   assert.match(deal, /export function getDealStatus/);
   assert.match(deal, /expired/);
   const index = read(src('pages/index.astro'));
-  assert.match(index, /getDealStatus/);
+  assert.match(read(src('components/DealCard.astro')), /getDealStatus/);
+  assert.doesNotMatch(index, /discountPct:|getCollection\('deals'\)/);
 });
 
 // P0#5 Taxonomía + relacionados tipados
@@ -111,7 +107,7 @@ test('C6 - Owner ratings and editorial ratings are separate; JSON-LD never aggre
 test('C7 - Availability appears in JSON-LD only with exact authorized source, valid status and age below 24h', () => {
   const now = new Date('2026-09-04T12:00:00Z');
   const product = {
-    name: 'Test', asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20',
+    name: 'Test', asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20',
     price: 80, priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-04T11:00:00Z',
     availabilityStatus: 'in-stock', availabilitySource: 'amazon-creators-api', availabilityLastChecked: '2026-09-04T11:00:00Z',
   };
@@ -135,7 +131,7 @@ test('C8 - Quiz has five-question flow, URL state, save actions, and at most fou
   assert.match(q, /serializeQuizState/);
   assert.match(q, /parseQuizState/);
   assert.match(q, /catalogActive/);
-  const candidates = Array.from({ length: 10 }, (_, index) => ({ slug: `camera-${index}`, category: 'security-camera', catalogActive: true }));
+  const candidates = Array.from({ length: 10 }, (_, index) => ({ model:'Mock', installation:{model:'Mock',market:'US',assessment:'plug-and-play',requirements:['Synthetic test setup'],sources:[{label:'Test only',url:'https://example.com/test',accessedAt:'2026-07-01'}]}, slug: `camera-${index}`, category: 'security-camera', catalogActive: true }));
   const selection = selectRecommendationResult({ goal: 'security', ecosystem: 'open', budget: 'open', installation: 'advanced', extra: 'open' }, candidates, 99);
   assert.equal(selection.recommendations.length, 4);
   const page = read(src('pages/quiz.astro'));
@@ -231,14 +227,15 @@ test('C13 - Product cards expose distinct actions (Amazon CTA, details, list) wi
   assert.doesNotMatch(mediaLink, /aria-label=/, 'The image link must retain its visible category and illustration caption in its name');
 });
 
-test('C13b - Hero controls use SVG arrows with aria-label on the button, not raw < > literals', () => {
+test('C13b - Need links have text labels independent of decorative icons', () => {
   const index = read(src('pages/index.astro'));
-  assert.match(index, /<button[^>]*hero-prev[^>]*aria-label="Previous product">/);
-  assert.match(index, /<button[^>]*hero-next[^>]*aria-label="Next product">/);
-  assert.match(index, /<svg viewBox="0 0 20 20"[^>]*aria-hidden="true"/);
+  const rooms = JSON.parse(read(join('data', 'rooms.json')));
+  assert.equal(rooms[0].items[0].label, 'Cleaning');
+  assert.ok(rooms.every(room => room.items.every(item => item.label.trim())));
+  assert.ok(index.includes("aria-label={'Explore '+item.label.toLowerCase()"));
+  assert.match(index, /\{need.label\}/);
 });
 
-// P2#14 Reveal/lazy load
 test('C14 - Essential content renders by default while critical and below-fold images have explicit loading contracts', () => {
   const card = read(src('components/ProductCard.astro'));
   assert.match(card, /loading="lazy"/);
@@ -248,17 +245,12 @@ test('C14 - Essential content renders by default while critical and below-fold i
   assert.match(product, /fetchpriority="high"/);
   assert.match(product, /data-fallback-src/);
   const index = read(src('pages/index.astro'));
-  assert.match(index, /preloadImage=\{heroProducts\[0\]\?\.image\}/);
-  assert.match(index, /data-hero-image[\s\S]*loading="eager"[\s\S]*fetchpriority="high"[\s\S]*data-fallback-src/);
   // Distant independent regions may skip layout, never essential above-fold content.
   // The region contract and scroll/focus checks cover that bounded optimization.
   assert.doesNotMatch(index, /content-visibility:\s*hidden|data-reveal/);
   assert.doesNotMatch(index, /\.hero-surface\s*\{[^}]*content-visibility/);
-  assert.match(index, /@media print\s*\{\s*\.featured-products \.product-card, \.home-review-notes\s*\{ content-visibility: visible;/);
   const base = read(src('layouts/BaseLayout.astro'));
   assert.match(base, /safePreloadImage && <link rel="preload" as="image" href=\{safePreloadImage\} imagesrcset=\{preloadImageSrcset\} imagesizes=\{preloadImageSizes\} fetchpriority="high"/);
-  assert.match(index, /preloadImageSrcset=\{heroProducts\[0\]\?\.imageSrcset\}/);
-  assert.match(index, /srcset=\{heroProducts\[0\]\.imageSrcset\} sizes=\{heroProducts\[0\]\.imageSizes\}/);
   assert.doesNotMatch(base, /preloadImage && <link rel="preload"/);
 });
 
@@ -267,10 +259,8 @@ test('C15 - Style system keeps 44px touch targets on hero carousel + mobile menu
   assert.ok(fileExists(join(testDir, 'style-system.test.mjs')));
   const css = read(src('styles/global.css'));
   assert.match(css, /min-h-11|min-height:\s*2\.75rem|44px/);
-  const home = read(src('pages/index.astro'));
-  assert.match(home, /grid min-w-0 home-hero-layout/);
-  assert.match(home, /\.home-hero-layout \{ grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(home, /hero-dot-controls flex min-w-0 max-w-full flex-wrap gap-0/);
+  const editorial = read(src('styles/editorial.css'));
+  assert.match(editorial, /min-height: 60px/);
   const consent = read(src('components/ConsentBanner.astro'));
   assert.doesNotMatch(consent, /class="fixed/);
   const base = read(src('layouts/BaseLayout.astro'));

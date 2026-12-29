@@ -29,8 +29,8 @@ export const comparisonConfigs = [
   },
   {
     slugs: ['eufy-security-indoor-cam-c120', 'tapo-c120-security-camera'],
-    title: 'Eufy Security Indoor Cam C120 vs Tapo C120',
-    description: 'Compare C120 camera identities, placement, power, storage choices, and integration limits.',
+    title: 'Tapo C120 vs eufy Indoor Cam C120',
+    description: 'Which C120 fits your home? Compare indoor and outdoor placement, power outlets and microSD limits for the Tapo and eufy cameras.',
     angle: 'Similar C120 names do not identify the same manufacturer, installation limits, or recording workflow.',
     guidance: 'Check each camera model, installation documentation, storage requirements and desired assistant function separately. Do not transfer indoor or outdoor suitability, HomeKit limits, or service terms between these products.',
   },

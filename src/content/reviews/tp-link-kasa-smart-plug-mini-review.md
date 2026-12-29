@@ -3,6 +3,9 @@ title: "Kasa EP10P2 Review: Two-Pack Identity and On/Off Control Checks"
 description: "A documentary review of Kasa EP10P2 covering its two-pack identity, load and setup checks, and unresolved energy-monitoring evidence."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Use the two EP10 plugs to switch separate devices on or off."
+  tradeoff: "Energy monitoring is unconfirmed for this pack. Choose another model if you need usage data."
 productSlug: tp-link-kasa-smart-plug-mini
 category: smart-plug
 tags: ["smart home", "review", "smart-plug"]

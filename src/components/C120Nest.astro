@@ -1,0 +1,33 @@
+---
+import {c120Sources} from '../lib/c120';
+interface Props {cameraPage: boolean}
+const {cameraPage}=Astro.props;
+---
+<section id="nest-view" aria-labelledby="nest-view-title">
+  <div class="heading">
+    <svg width="44" height="42" viewBox="0 0 48 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="44" height="29" rx="5"/><path d="m16 33-3 6h22l-3-6M21 13v11l9-5.5z"/>
+    </svg>
+    <h2 id="nest-view-title">Can I watch the Tapo C120 on a Google Nest Hub?</h2>
+  </div>
+  <p>Yes, for quick checks. TP-Link says the Google Assistant stream stops after <strong>10 minutes</strong>. Ask again to restart it. If you need a continuous view, skip this pairing.</p>
+  <p>Set up the camera in Tapo and link it in Google Home. Ask Google to show the camera by name. The stream uses the internet, even if you record to a local card.</p>
+  <nav aria-label="Tapo and Nest Hub setup">
+    <a class="editorial-button" href={cameraPage ? '#store-choices' : '/product/tapo-c120-security-camera/#nest-view'}>
+      {cameraPage ? 'See Tapo C120 buying options ↑' : 'Check the Tapo C120 setup →'}
+    </a>
+    <a class="guide" href={c120Sources.tapoGoogle}>TP-Link streaming guide ↗</a>
+  </nav>
+  <p class="scope">Based on TP-Link documentation. Check support for your device version and account. FlowHome hasn’t tested this pairing.</p>
+</section>
+<style>
+  section {color:#123857;background:linear-gradient(120deg,#e3f7f3,#eef5fb);padding:clamp(1rem,3vw,2rem);scroll-margin-top:92px;border-block:1px solid #bedee4}
+  .heading,nav {display:flex;align-items:center;gap:.8rem}
+  svg {flex-shrink:0;color:#00665c}
+  h2 {color:#102f4b;font-size:clamp(1.13rem,2.5vw,1.55rem);font-weight:800;line-height:1.23;letter-spacing:-.025em}
+  p {max-width:65ch;line-height:1.5;margin-top:.7rem}
+  nav {flex-wrap:wrap;margin-top:1rem;gap:.35rem 1rem}
+  .guide {display:inline-flex;align-items:center;color:#075757;text-decoration:underline;font-weight:700;min-height:44px}
+  a:focus-visible {outline:3px solid #174672;outline-offset:3px}
+  .scope {font-size:.85rem;color:#37526a}
+</style>

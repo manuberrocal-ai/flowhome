@@ -1,0 +1,203 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { buildAffiliateUrl } from '../lib/amazon';
+import { rentalFit } from '../lib/rental-fit';
+import { dockFit } from '../lib/dock-fit';
+import { packageNote } from '../lib/buying-fit';
+import { getProductImage, getProductImageAlt, getProductImageSourceLabel } from '../lib/product-art';
+import { getProductThumbnailSet } from '../lib/product-thumbnails.js';
+import RoomIcon from './RoomIcon.astro';
+
+interface Props { products: CollectionEntry<'products'>['data'][]; }
+const {products}=Astro.props;
+const options=[
+  {kind:'dock',icon:'floor-map',title:'Fit a vacuum dock',hint:'Measure the floor space',extra:'Measure from the edge of the dock, leaving room for the base itself. Use the smaller gap on either side.'},
+  {kind:'shelf',icon:'devices',title:'Watch a room',hint:'A shelf camera without screws',extra:'Use the supplied adapter indoors and 2.4 GHz Wi-Fi. Local recording requires a separate microSD card.'},
+  {kind:'bulbs',icon:'lighting',title:'Light two lamps',hint:'Replace bulbs, keep the switches',extra:'Check that the bridge has power and you can connect it to the router.'},
+];
+const groups=options.map(o=>({...o,items:products.filter(p=>rentalFit(p)?.kind===o.kind)})).filter(g=>g.items.length);
+---
+<section class="rental" aria-labelledby="rent-heading">
+  <header>
+    <img src="/images/editorial/living-room-640.webp" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(min-width:970px) 42vw, 100vw" decoding="async" loading="eager" width="640" height="427" alt=""/>
+    <div>
+      <p>Renter’s guide · US</p>
+      <h1 id="rent-heading">Smart home,<br/><em>no drilling.</em></h1>
+      <span>Choose a setup you can take with you. Check your lease and get any permission you need.</span>
+    </div>
+  </header>
+  <div class="tasks">
+    <h2>What do you want to do?</h2>
+    {groups.map(group=>
+      <details id={'rental-'+group.kind}>
+        <summary>
+          <span class="mark"><RoomIcon name={group.icon}/></span>
+          <span>{group.title}<small>{group.hint}</small></span>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l6 6 6-6"/></svg>
+        </summary>
+        <div class="inside">
+          <p>{group.kind!=='dock' && rentalFit(group.items[0])?.tip} {group.extra}</p>
+          {group.kind==='dock' && <fieldset data-dock-inputs hidden>
+            <legend>Clear space in inches</legend>
+            <div class="measures">
+              {['front','side','above'].map((axis,i)=><label>{['In front','Each side','Above'][i]}<input type="number" inputmode="decimal" min="0" step="any" data-axis={axis} autocomplete="off" aria-describedby="measure-note"/></label>)}
+            </div>
+            <small id="measure-note">Check all three gaps. Targets round up the larger US or metric clearance in each manual. Allow extra space.</small>
+            <div class="status"><output aria-live="polite">Enter your measurements to compare.</output><button type="button" data-clear-gaps>Clear</button></div>
+            <a class="editorial-link" data-see-match hidden>See matching dock ↓</a>
+          </fieldset>}
+          <div class="models">
+            {group.items.map(p=>{
+              const dock=dockFit(p);
+              const link=p.asin && /^[A-Z0-9]{10}$/.test(p.asin) && buildAffiliateUrl(p.asin)===p.affiliateUrl;
+              return <article id={'rent-'+p.slug} tabindex="-1" data-rental-model={p.slug} data-dock-name={dock?.name} data-target={dock?JSON.stringify(dock.inches):undefined}>
+                <div class="identity">
+                  <img src={getProductImage(p)} srcset={getProductThumbnailSet(p)} sizes="70px" loading="lazy" decoding="async" alt={getProductImageAlt(p)} width="70" height="70"/>
+                  <div><h3>{p.name}</h3>
+                    {dock && <p class="gap-line">Allow {dock.inches.front}″ in front, {dock.inches.side}″ on each side and {dock.inches.above}″ above.</p>}
+                  </div>
+                </div>
+                {dock && <><p class="result" data-gap-result hidden></p><p>{dock.check} {p.slug==='roborock-q5-plus' && 'Use a secure physical barrier near drops.'}</p></>}
+                <p class="pack-note" data-package>{packageNote(p)}</p>
+                {link && <a class="editorial-button" href={p.affiliateUrl} aria-label={'Check price on Amazon for '+p.name} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="rental_guide">Check price on Amazon ↗</a>}
+                <a class="editorial-link" href={'/product/'+p.slug+'/#installation-checks'}>Check setup &amp; package →</a>
+                <small>{getProductImageSourceLabel(p)}</small>
+              </article>;
+            })}
+          </div>
+          <small>Check the current price and availability at the store. FlowHome may earn a commission.</small>
+        </div>
+      </details>
+    )}
+    <form action="/products/" method="get" data-rental-catalog hidden>
+      <button class="all editorial-link" type="submit" name="task" value="rental">Browse removable setups →</button>
+    </form>
+  </div>
+</section>
+
+<script>
+  import {measureDock,spaces} from '../lib/dock-fit';
+  const catalog=document.querySelector<HTMLFormElement>('[data-rental-catalog]');
+  if(catalog)catalog.hidden=false;
+  function openTask(){
+    const anchor=location.hash.slice(1);
+    if(!['rental-dock','rental-shelf','rental-bulbs'].includes(anchor))return;
+    const task=document.getElementById(anchor);
+    if(task instanceof HTMLDetailsElement){
+      task.open=true;
+      task.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }
+  openTask();
+  window.addEventListener('hashchange',openTask);
+  const panel=document.querySelector<HTMLFieldSetElement>('[data-dock-inputs]');
+  if(panel){
+    const inputs=spaces.map(axis=>panel.querySelector<HTMLInputElement>('[data-axis="'+axis+'"]')!);
+    const models=Array.from(document.querySelectorAll<HTMLElement>('[data-rental-model][data-target]'));
+    const status=panel.querySelector('output')!;
+    const jump=panel.querySelector<HTMLAnchorElement>('[data-see-match]')!;
+    const labels={front:'in front',side:'on each side',above:'above'};
+    function update(){
+      const [front,side,above]=inputs.map(i=>i.value);
+      const active=inputs.some(i=>i.value!=='' || i.validity.badInput);
+      const passing:HTMLElement[]=[];
+      let complete=true;
+      for(const model of models){
+        const target=JSON.parse(model.dataset.target!);
+        const {met,short,missing}=measureDock(target,{front,side,above});
+        if(met)passing.push(model);
+        if(missing.length)complete=false;
+        const message=model.querySelector<HTMLElement>('[data-gap-result]')!;
+        message.hidden=!active;
+        message.dataset.fit=String(met);
+        message.textContent=met?'Meets the three space targets. Check the floor and surroundings.':
+          short.length?'Allow '+short.map(k=>target[k]+'″ '+labels[k]).join(', ')+'.':'Check '+missing.map(k=>labels[k]).join(', ')+'.';
+        const buy=model.querySelector<HTMLAnchorElement>('[data-fh-amazon-cta]');
+        if(buy)buy.hidden=active && !met;
+      }
+      // Keep the first visible recommendation and the first keyboard stop in sync.
+      const preferred=passing.length===1?passing[0]:models[0];
+      const list=preferred?.parentElement;
+      if(list && list.firstElementChild!==preferred)list.prepend(preferred);
+      jump.hidden=passing.length!==1;
+      if(!jump.hidden)jump.href='#'+passing[0].id;
+      else jump.removeAttribute('href');
+      status.textContent=!active?'Enter your measurements to compare.':!complete?'Enter three distances of zero or more.':
+        !passing.length?'No dock meets all three targets. Try another location.':
+        passing.length===1?passing[0].dataset.dockName+' meets the space targets.':'Both docks meet the space targets.';
+    }
+    panel.addEventListener('input',update);
+    panel.querySelector('button')!.addEventListener('click',()=>{inputs.forEach(i=>i.value='');update();inputs[0].focus()});
+    window.addEventListener('pageshow',update);
+    update();
+    panel.hidden=false;
+  }
+</script>
+
+<style>
+  .rental {display:grid;gap:1.3rem;margin-top:1.2rem;align-items:start}
+  .rental [hidden] {display:none!important}
+  header {position:relative;overflow:hidden;background:#102f49;color:white;border-radius:1.25rem;box-shadow:0 10px 24px #14395724}
+  header img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% center}
+  header div {position:relative;background:linear-gradient(102deg,#081d31fc 5%,#092944df 49%,#0a253954);display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(1.25rem,3vw,2.25rem)}
+  header p {font-size:.76rem;color:#91f2e3;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  h1 {font-weight:800;font-size:clamp(2.1rem,4.1vw,3.6rem);line-height:1;letter-spacing:-.05em;margin:.7rem 0}
+  em {font-family:Georgia,serif;font-weight:500;color:#aff6e9}
+  header span {max-width:31ch;font-size:.94rem;line-height:1.45;text-shadow:0 1px 4px #0c213c}
+  .tasks {min-width:0}
+  h2 {font-size:clamp(1.22rem,2vw,1.65rem);line-height:1.25;font-weight:800;letter-spacing:-.03em;margin:0 0 .9rem}
+  details {background:white;border:1px solid #cddbd9;border-radius:1rem;margin-bottom:.7rem;box-shadow:0 4px 13px #102f4909;scroll-margin-top:8.5rem}
+  article {scroll-margin-top:6rem}
+  article:target {border-color:#00665c}
+  summary {display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;list-style:none;cursor:pointer;padding:1rem;font-weight:750;line-height:1.25;font-size:1.06rem;min-height:5rem;color:#102f49}
+  summary::-webkit-details-marker {display:none}
+  .mark {width:2.65rem;height:2.65rem;display:grid;place-items:center;background:#e0f3ed;color:#00665c;border-radius:50%}
+  details[open], details:hover {border-color:#008171}
+  details[open] .mark {background:#00665c;color:white}
+  summary>svg {color:#00665c}
+  details[open] summary>svg {transform:rotate(180deg)}
+  summary:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid #0d66a0;outline-offset:2px;border-radius:.5rem}
+  small {display:block;font-size:.77rem;line-height:1.4;color:#455a68;font-weight:450}
+  summary small {margin-top:.2rem;font-size:.86rem}
+  .all {margin-top:.1rem}
+  .inside {padding:0 1rem 1rem;font-size:.95rem;line-height:1.45}
+  fieldset {min-width:0;margin:.7rem 0 .25rem;background:#eef7f5;padding:.75rem;border-radius:.7rem}
+  legend {font-weight:750;padding-top:.65rem;color:#0c554e}
+  .measures {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-bottom:.45rem}
+  label {font-size:.82rem;line-height:1.3;font-weight:700}
+  input {display:block;width:100%;min-height:44px;font-size:1rem;padding:0 .4rem;background:white;border-radius:.5rem;border:1px solid #698687;margin-top:.35rem}
+  .status {display:flex;align-items:center;justify-content:space-between;gap:.65rem;margin-top:.3rem;font-size:.84rem;color:#163f41}
+  button {cursor:pointer;font-weight:700;color:#00665c;text-decoration:underline;min-height:44px;min-width:44px}
+  .models {display:grid;gap:.8rem;margin:.85rem 0}
+  article {display:flex;flex-direction:column;min-width:0;align-items:start;padding:.9rem;border-radius:.8rem;background:#f7f9fa;border:1px solid #dce3e5;font-size:.875rem}
+  .identity {display:flex;align-items:center;gap:.8rem;margin-bottom:.55rem}
+  .identity img {width:70px;max-width:27%;object-fit:contain;mix-blend-mode:multiply}
+  h3 {font-weight:750;font-size:1.1rem;line-height:1.24}
+  .gap-line {margin-top:.25rem;font-size:.8rem;color:#24516a}
+  .pack-note {margin:.6rem 0 .8rem;font-size:.8rem;color:#3f5667}
+  .result {font-weight:750;color:#8b3c0c;margin-bottom:.4rem}
+  .result[data-fit=true] {color:#00665c}
+  .editorial-button {width:100%;text-align:center;margin-top:auto;padding:.65rem;font-size:.95rem}
+  @media(min-width:960px){
+    .rental {grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(1.4rem,3vw,2.5rem)}
+    header div {min-height:398px;background:linear-gradient(15deg,#061b2efc,#072740bd 49%,#11233215)}
+    header {position:sticky;top:6rem}
+    .tasks {padding-top:.4rem}
+  }
+  @media(min-width:650px) and (max-width:959px),(min-width:1200px){
+    .models:has(article:nth-child(2)) {grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:430px){
+    summary {padding:.7rem;gap:.6rem;font-size:1rem;min-height:4.6rem}
+    .mark {width:2.2rem;height:2.2rem}
+    summary small {font-size:.8rem}
+    .inside {padding:0 .7rem .75rem}
+    header span {font-size:.875rem}
+    .rental {margin-top:.6rem}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    summary>svg,.mark {transition:transform .2s ease,background-color .18s ease}
+    details[open] .inside {animation:unfold .2s ease-out}
+    @keyframes unfold {from {opacity:.65;transform:translateY(-4px)}}
+  }
+</style>

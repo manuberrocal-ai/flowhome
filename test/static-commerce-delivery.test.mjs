@@ -10,7 +10,7 @@ import { flowhomeEnvironment } from '../scripts/config/astro-environment.mjs';
 
 const now = '2026-09-06T12:00:00Z';
 const fresh = Object.freeze({
-  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20',
+  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20',
   price: 9876.54, originalPrice: 19753.08, discountPct: 50,
   priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-06T11:00:00Z',
   availabilityStatus: 'in-stock', availabilitySource: 'amazon-creators-api', availabilityLastChecked: '2026-09-06T11:00:00Z',

@@ -1,0 +1,95 @@
+---
+import RoomIcon from './RoomIcon.astro';
+const settings = [
+  {id:'switch', name:'On / off', title:'A smart plug may be enough.', text:'Does your lamp turn back on when power returns? If so, check its wattage against the plug’s load limit.'},
+  {id:'dim', name:'Dim', title:'Look for a dimmable smart bulb.', text:'Check the socket and shade clearance. Leave the lamp switched on and adjust brightness in the app.'},
+  {id:'color', name:'Color', title:'Choose a color bulb.', text:'A plug can switch power. To change the light itself, check for color support, fixture restrictions and Wi-Fi requirements.'},
+];
+---
+<div class="lamp-lab" data-lamp-mode="switch" hidden>
+  <div class="lamp-photo">
+    <img src="/images/editorial/bedroom-640.webp" width="640" height="427" loading="lazy" decoding="async" alt="Illustration of a bedside lamp with a fabric shade." />
+    <span class="lamp-tint"></span><span class="lamp-glow"></span>
+    <small>Simulated light</small>
+  </div>
+  <div class="lamp-options">
+    <p id="lamp-prompt">What should your lamp do?</p>
+    <div role="group" aria-labelledby="lamp-prompt">
+      {settings.map((choice,i) => <button type="button" data-light={choice.id} aria-controls="lamp-answer" aria-pressed={i===0?'true':'false'}>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          {i===0?<path d="M12 2v10M7 5a9 9 0 1 0 10 0"/>:i===1?<path d="M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16v16a8 8 0 0 0 0-16Z" fill-rule="evenodd" fill="currentColor"/>:<><circle cx="12" cy="8" r="5"/><circle cx="8" cy="15" r="5"/><circle cx="16" cy="15" r="5"/></>}
+        </svg>{choice.name}
+      </button>)}
+    </div>
+    <div id="lamp-answer" role="status" aria-live="polite">
+      {settings.map((choice,i) => <div data-light-answer={choice.id} hidden={i!==0}>
+        <h3><RoomIcon name={i===0?'bedside':'lighting'} />{choice.title}</h3><p>{choice.text}</p>
+        <a href={i===0?'/compare/smart-plug-vs-smart-bulb/#lamp-plug':'/compare/smart-plug-vs-smart-bulb/#lamp-bulb'}>{i===0?'Check Kasa plug fit':'Check Wyze bulb fit'} →</a>
+      </div>)}
+    </div>
+    <button type="button" hidden data-open-studio="lighting">Adjust in the room →</button>
+  </div>
+</div>
+<script>
+  const lab = document.querySelector<HTMLElement>('.lamp-lab');
+  if (lab) {
+    const controls = lab.querySelectorAll<HTMLButtonElement>('[data-light]');
+    const answers = lab.querySelectorAll<HTMLElement>('[data-light-answer]');
+    function display(value:string,keyboard:boolean) {
+      lab!.dataset.keyboard = String(keyboard);
+      lab!.dataset.lampMode = value;
+      controls.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.light===value)));
+      answers.forEach(panel => panel.hidden = panel.dataset.lightAnswer !== value);
+    }
+    controls.forEach(control => control.addEventListener('click', event => {
+      display(control.dataset.light!,event.detail===0);
+      document.dispatchEvent(new CustomEvent('flowhome:lamp-choice',{detail:control.dataset.light}));
+    }));
+    document.addEventListener('flowhome:studio-light',event=>{
+      const value=(event as CustomEvent).detail;
+      if(value!==lab.dataset.lampMode) display(value,true);
+    });
+    display(document.querySelector<HTMLElement>('[data-room-explorer]')?.dataset.studioLight || 'switch',true);
+    lab.hidden = false;
+  }
+</script>
+<style>
+  .lamp-lab:not([hidden]) { display:grid; grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr); background:#09243d; color:white; border-radius:14px; margin:22px 0; overflow:hidden; }
+  .lamp-photo { position:relative; overflow:hidden; isolation:isolate; }
+  .lamp-photo img,.lamp-photo span { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 38%; }
+  .lamp-photo small { position:absolute; bottom:12px; left:12px; background:#061e36de; border-radius:6px; padding:4px 10px; font-size:.75rem; }
+  .lamp-tint,.lamp-glow { opacity:0; }
+  .lamp-tint { background:#08172c; }
+  .lamp-glow { background:radial-gradient(ellipse at 49% 30%,#ffe6c29c,transparent 44%); mix-blend-mode:screen; }
+  [data-lamp-mode=dim] .lamp-tint { opacity:.68; }
+  [data-lamp-mode=dim] .lamp-glow { opacity:.52; transform:scale(.86); }
+  [data-lamp-mode=color] .lamp-tint { background:#5366da; mix-blend-mode:color; opacity:.93; }
+  [data-lamp-mode=color] .lamp-glow { background:radial-gradient(ellipse at 49% 30%,#8be6ff,transparent 62%); opacity:.9; }
+  .lamp-options { padding:clamp(20px,3vw,36px); }
+  #lamp-prompt { color:var(--v4-mint); font-weight:700; }
+  .lamp-options [role=group] { display:flex; gap:8px; margin:14px 0 20px; }
+  .lamp-options button { display:flex; align-items:center; justify-content:center; gap:7px; padding:6px 14px; border:1px solid #7391a7; border-radius:9px; font-weight:650; }
+  .lamp-options button[aria-pressed=true] { color:#0d2a42; background:var(--v4-mint); }
+  .lamp-options button:active { transform:none; }
+  .lamp-options :is(button,a):focus-visible { outline:3px solid white; outline-offset:2px; }
+  #lamp-answer { display:grid; }
+  #lamp-answer > div { grid-area:1/1; display:flex; flex-direction:column; align-items:start; }
+  #lamp-answer > div[hidden] { visibility:hidden; }
+  #lamp-answer h3 { display:flex; gap:9px; align-items:center; font-size:1.16rem; font-weight:750; line-height:1.24; }
+  #lamp-answer p { font-size:.92rem; margin:10px 0; line-height:1.5; color:#e5f3ff; }
+  #lamp-answer a { margin-top:auto; display:inline-flex; align-items:center; min-height:44px; color:var(--v4-mint); font-weight:750; }
+  @media(prefers-reduced-motion:no-preference) {
+    .lamp-lab[data-keyboard=false] .lamp-photo span { transition:opacity 220ms var(--v4-ease),transform 260ms var(--v4-ease); }
+  }
+  @media(max-width:920px) {
+    .lamp-options button { padding:5px 8px; font-size:.85rem; gap:5px; }
+  }
+  @media(max-width:767px) {
+    .lamp-lab:not([hidden]) { grid-template-columns:minmax(0,1fr); }
+    .lamp-photo { aspect-ratio:1.95; }
+    .lamp-options { padding:16px; }
+    .lamp-options [role=group] { gap:5px; }
+    .lamp-options button { flex:1; padding:4px; font-size:.8rem; }
+  }
+  @media(max-width:390px) { .lamp-options button svg { display:none; } }
+</style>

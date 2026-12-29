@@ -9,16 +9,16 @@ import { selectRecommendationResult, getRecommendationReasons } from '../src/lib
 const product = parse(readFileSync(new URL('../src/content/products/tp-link-kasa-smart-plug-mini.yaml', import.meta.url), 'utf8'));
 const review = readFileSync(new URL('../src/content/reviews/tp-link-kasa-smart-plug-mini-review.md', import.meta.url), 'utf8');
 
-test('Kasa retail identity preserves commerce and disputed energy remains unknown', () => {
+test('Kasa retains its package, destination and historical dates without stale amounts or ratings', () => {
   assert.equal(product.asin, 'B091FXQQMQ');
   assert.equal(product.model, 'EP10 (EP10P2 two-pack)');
   assert.equal(product.energyMonitoring, undefined);
   assert.equal(getFeatureEvidenceLabel(product, 'energyMonitoring'), 'Not verified');
   assert.equal(getInstallationEvidence(product)?.assessment, 'plug-and-play');
-  assert.equal(product.affiliateUrl, 'https://www.amazon.com/dp/B091FXQQMQ?tag=flowhome-20');
+  assert.equal(product.affiliateUrl, 'https://www.amazon.com/dp/B091FXQQMQ?tag=flowhomedev-20');
   assert.equal(product.priceLastChecked, '2026-06-28');
   assert.equal(product.ratingLastChecked, '2026-06-28');
-  assert.deepEqual([product.price, product.originalPrice, product.ownerRating, product.ownerRatingCount], [22.99, 29.99, 4.6, 78000]);
+  assert.deepEqual([product.price, product.originalPrice, product.discountPct, product.ownerRating, product.ownerRatingCount], [undefined, undefined, undefined, null, null]);
   assert.equal(product.sources.length, 4);
   assert.ok(product.sources.every((source) => source.accessedAt === '2026-09-05'));
 });

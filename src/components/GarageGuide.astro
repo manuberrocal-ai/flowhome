@@ -1,0 +1,116 @@
+---
+import {garage} from '../lib/garage-fit';
+const steps=[
+  ['Motor','Read the motor label','Look up the brand and full model number of your existing garage door opener. A handheld remote can have a different number. Resolve any accessory requirement before ordering.','Meross motor lookup',garage.checker],
+  ['Wi-Fi','Check signal and power','Check for 2.4 GHz Wi-Fi at the opener and a power source for the controller. A strong signal in the house can fade inside the garage.','Controller requirements',garage.kit],
+  ['Sensor','Plan the sensor cable','The door sensor tells the app whether the door is open or closed. Meross lists a 23 ft (7 m) lead. Measure the planned cable route and verify the length in the kit you choose.','Sensor and kit details',garage.kit]
+];
+---
+<section class="garage-plan" id="garage-setup" aria-labelledby="garage-title" data-part="1">
+  <h2 id="garage-title">Meross MSG100 setup checks</h2>
+  <div class="garage-body">
+    <figure>
+      <div class="cutaway">
+        <svg viewBox="0 0 400 260" role="img" aria-label="Illustrated garage with an overhead motor, Wi-Fi near the controller and a sensor beside the door">
+          <defs>
+            <linearGradient id="bay" x2=".65" y2="1"><stop stop-color="#186080"/><stop offset="1" stop-color="#081e36"/></linearGradient>
+            <linearGradient id="slat" x2="0" y2="1"><stop stop-color="#698ead"/><stop offset="1" stop-color="#3e6384"/></linearGradient>
+            <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#305371"/><stop offset="1" stop-color="#173754"/></linearGradient>
+            <pattern id="panels" width="36" height="24" patternUnits="userSpaceOnUse"><rect width="36" height="22" rx="2" fill="url(#slat)"/></pattern>
+          </defs>
+          <rect width="400" height="260" fill="url(#bay)"/>
+          <path fill="#113452" d="M0 0h400l-70 52H70z"/>
+          <path d="M0 260v-27l70-41h260l70 41v27" fill="url(#floor)"/>
+          <path d="M70 52v140m260 0V52M0 0l70 52h260l70-52M0 233l70-41h260l70 41M125 192l-60 68m210-68 60 68m-135 0v-68M0 237h400M36 212h328" stroke="#94bfd3" stroke-opacity=".24" fill="none"/>
+          <rect x="95" y="83" width="210" height="110" rx="3" fill="#061d33" stroke="#9ebdd1" stroke-width="4"/>
+          <rect x="101" y="91" width="198" height="99" fill="url(#panels)"/>
+          {Array.from({length:5},(_,i)=><rect x={107+i*38} y="99" height="15" width="33" rx="1.8" fill="#17374f" stroke="#93aebf" stroke-width="2"/>)}
+          <path d="M34 38l61 46m210 0 61-46M200 81V40" stroke="#8eacbf" fill="none" stroke-width="5"/>
+          <g class="feature motor">
+            <path d="M168 14v29m62-29v29" stroke="#bddeee" stroke-width="3"/>
+            <rect x="158" y="36" width="82" height="34" rx="10" fill="#092137"/>
+            <rect x="159" y="34" width="82" height="29" rx="9" fill="#e1edf4"/>
+            <rect x="169" y="41" width="62" height="15" rx="4" fill="#264363"/>
+            <path d="M177 49h27" stroke="#85e9db" stroke-width="3"/><circle cx="222" cy="49" r="3" fill="#ffd383"/>
+          </g>
+          <g class="feature signal" fill="none" stroke="#63ead8" stroke-width="3.5" stroke-linecap="round">
+            <path d="M267 40q17-14 34 0M273 47q11-9 22 0M280 54q4-4 8 0"/>
+            <rect x="264" y="64" width="40" height="11" fill="#e3fbff" stroke="none" rx="5"/>
+          </g>
+          <g class="feature sensor">
+            <rect x="291" y="152" width="8" height="19" fill="#fff" rx="2"/>
+            <rect x="305" y="150" width="10" height="23" fill="#8af4db" rx="2"/>
+            <circle cx="310" cy="156" r="2" fill="#006766"/>
+          </g>
+          <path d="M150 220h100" stroke="#839fb9" stroke-width="3" stroke-linecap="round"/>
+          <path d="M44 184v-58h29v58z" fill="#1b3e58" stroke="#63829c" stroke-width="2"/>
+          <path d="M45 143h26m-26 20h26" stroke="#63829c" stroke-width="2"/>
+        </svg>
+        <div class="pins" hidden>
+          {steps.map(([label],i)=><button type="button" aria-label={'Show '+label+' check'} aria-controls={'garage-step-'+i} aria-pressed={i===0?'true':'false'}>{i+1}</button>)}
+        </div>
+      </div>
+      <figcaption>Illustration only. Follow the manuals for your motor and kit.</figcaption>
+    </figure>
+    <div class="steps">
+      {steps.map(([,heading,body,link,url],i)=><details id={'garage-step-'+i} name="garage-step" open={i===0}>
+        <summary><span>{i+1}</span>{heading}</summary>
+        <p>{body}</p>
+        <a href={url} target="_blank" rel="noopener noreferrer">{link} ↗</a>
+      </details>)}
+    </div>
+  </div>
+  <p class="safety">If the wiring is unclear, stop and ask a qualified installer. Never bridge unidentified terminals. Check the opener’s safety instructions before enabling remote operation.</p>
+  <p class="kit"><strong>Using Apple Home?</strong> Confirm the HomeKit logo on the exact package. The MSG100 family name alone doesn’t confirm the version. <a href={garage.homeKit} rel="noopener noreferrer" target="_blank">Meross HomeKit guide ↗</a></p>
+</section>
+<script>
+  const guide=document.querySelector<HTMLElement>('#garage-setup');
+  if(guide){
+    const options=Array.from(guide.querySelectorAll<HTMLDetailsElement>('details'));
+    const pins=guide.querySelector<HTMLElement>('.pins')!;
+    const buttons=Array.from(pins.querySelectorAll('button'));
+    const sync=()=>{
+      const current=options.findIndex(item=>item.open);
+      guide.dataset.part=String(current+1);
+      buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===current)));
+    };
+    options.forEach((item,i)=>{
+      item.addEventListener('toggle',sync);
+      buttons[i].addEventListener('click',()=>{
+        options.forEach((section,j)=>section.open=j===i);
+        sync();
+      });
+    });
+    pins.hidden=false;
+    sync();
+  }
+</script>
+<style>
+  .garage-plan{padding:clamp(16px,3vw,32px);border-bottom:1px solid #d9e6eb;scroll-margin-top:88px;line-height:1.5}
+  h2{font-size:clamp(1.35rem,2.3vw,1.8rem);font-weight:800;line-height:1.15;letter-spacing:-.03em;text-wrap:balance;margin-bottom:18px;color:#092d49}
+  .garage-body{display:grid;gap:12px 20px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(288px,100%),1fr))}
+  .cutaway{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px #0b2e451a}
+  svg{display:block;width:100%}
+  .feature{opacity:.58}
+  [data-part="1"] .motor,[data-part="2"] .signal,[data-part="3"] .sensor,[data-part="0"] .feature{opacity:1}
+  figcaption{margin-top:10px;color:#526579;font-size:.8rem}
+  .pins button{position:absolute;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#092a47;color:white;border:2px solid white;box-shadow:0 3px 10px #06192da6;transform:translate(-50%,-50%);font-weight:800;touch-action:manipulation}
+  .pins button:first-child{left:28%;top:19%}
+  .pins button:nth-child(2){left:86%;top:21%}
+  .pins button:nth-child(3){left:61%;top:67%}
+  .pins button[aria-pressed=true]{color:#052638;background:#77efda;box-shadow:0 0 0 5px #7ef2dd55,0 4px 14px #051c32aa}
+  .pins button:focus-visible{outline:3px solid #ffde83;outline-offset:3px}
+  .steps{font-size:.91rem}
+  details{border-bottom:1px solid #ccdee5;scroll-margin-top:92px}
+  summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;font-weight:750}
+  summary::-webkit-details-marker{display:none}
+  summary span{display:grid;place-items:center;width:26px;aspect-ratio:1;flex:none;color:#0b3b5c;background:#e3f2f5;border-radius:50%;font-size:.8rem}
+  details[open] summary span{background:#075953;color:white}
+  summary::after{content:'+';margin-left:auto;font-size:1.2rem}
+  details[open] summary::after{content:'−'}
+  .safety,.kit{font-size:.9rem;margin-top:14px}
+  .safety{background:#fff5df;color:#603d0a;border-left:3px solid #d89835;padding:12px 15px;border-radius:0 9px 9px 0}
+  a{display:inline-flex;align-items:center;min-height:44px;font-weight:730;color:#00645e;text-decoration:underline;text-underline-offset:3px}
+  :is(summary,a):focus-visible{outline:3px solid #125787;outline-offset:2px}
+  @media(prefers-reduced-motion:no-preference){.feature,.pins button{transition:opacity 170ms ease,background 150ms ease,box-shadow 160ms ease}}
+</style>

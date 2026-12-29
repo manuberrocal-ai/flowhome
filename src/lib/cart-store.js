@@ -202,14 +202,16 @@ export function getUniqueItemCount(items) {
   return normalizeCartItems(items).length;
 }
 
-export function buildAmazonCartUrl(items, associateTag = 'flowhome-20') {
+export function buildAmazonCartUrl(items, associateTag = 'flowhomedev-20', units = new Map()) {
   const normalizedItems = normalizeCartItems(items).filter((item) => Boolean(cleanAsin(item.asin)));
   if (!normalizedItems.length) return null;
-  const params = new URLSearchParams({ AssociateTag: cleanText(associateTag, 'flowhome-20') });
+  if (associateTag !== 'flowhomedev-20') return null;
+  const params = new URLSearchParams({ AssociateTag: associateTag });
   normalizedItems.forEach((item, index) => {
     const position = index + 1;
     params.set(`ASIN.${position}`, item.asin);
-    params.set(`Quantity.${position}`, '1');
+    const amount = units.get(item.asin);
+    params.set(`Quantity.${position}`, String(Number.isInteger(amount) && amount >= 1 && amount <= 9 ? amount : 1));
   });
   return `https://www.amazon.com/gp/aws/cart/add.html?${params.toString()}`;
 }

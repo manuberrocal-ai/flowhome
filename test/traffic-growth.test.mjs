@@ -11,11 +11,11 @@ test('syndication canonical is slug-based and URL-safe', () => {
   assert.doesNotMatch(source, /canonical:.*replace\(\/\\\.md\$\/\)/);
 });
 
-test('RSS includes dated reviews, guides and deals with deterministic ordering', () => {
+test('RSS keeps dated reviews and guides in deterministic order without expiring deal fragments', () => {
   const source = read('src/pages/rss.xml.js');
   assert.match(source, /getCollection\('reviews'\)/);
   assert.match(source, /getCollection\('best-of'\)/);
-  assert.match(source, /getCollection\('deals'\)/);
+  assert.doesNotMatch(source, /getCollection\('deals'\)|\/deals\/#|dealPrice/);
   assert.match(source, /pubDate: item\.data\.(pubDate|startDate)/);
   assert.match(source, /sort\(\(a, b\) => b\.pubDate\.valueOf\(\) - a\.pubDate\.valueOf\(\)/);
   assert.doesNotMatch(source, /items:[\s\S]*affiliateUrl/);

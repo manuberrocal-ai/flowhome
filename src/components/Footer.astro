@@ -3,88 +3,36 @@ const year = new Date().getFullYear();
 const qrUrl = '/images/quiz-qr.svg';
 ---
 
-<footer class="footer-surface brand-aurora-surface relative isolate mt-16 overflow-hidden border-t border-slate-800 text-slate-300">
-  <div class="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-9 lg:px-8">
-    <div class="footer-surface-orb pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/15 blur-3xl"></div>
-    <div class="footer-surface-orb pointer-events-none absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-blue-700/20 blur-3xl"></div>
-    <div class="footer-surface-orb pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-400/5 blur-3xl"></div>
-
-    <div class="relative grid gap-5 lg:grid-cols-[1.35fr_0.85fr] lg:gap-6">
-      <section class="footer-surface-panel rounded-[1.75rem] border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-slate-950/30 sm:p-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <a href="/" class="flex w-fit items-center gap-3 rounded-xl bg-white px-3 py-2" aria-label="FlowHome home">
+<footer class="site-end">
+  <div class="end-wrap">
+    <div class="end-top">
+      <div>
+        <a href="/" class="flex w-fit items-center gap-3 rounded-xl bg-white px-3 py-2" aria-label="FlowHome home">
             <img src="/images/flowhome-logo.png" srcset="/images/flowhome-logo-430.png 430w, /images/flowhome-logo.png 1076w" sizes="190px" alt="FlowHome" class="h-10 w-auto max-w-full object-contain" width="1076" height="250" loading="lazy" decoding="async" />
           </a>
-          <span class="inline-flex w-fit rounded-full border border-orange-400/30 bg-orange-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.18em] text-orange-200">Deal-aware guides</span>
+        <p>Smart home guides for U.S. households. Check what works with your devices before you buy.</p>
+        <a href="/cart/" class="end-list">My saved devices <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="end-quiz">
+        <img id="public-quiz-code" src={qrUrl} alt="QR code for the FlowHome recommendation quiz" width="116" height="116" loading="eager" decoding="async" />
+        <div>
+          <h2>Where should I start?</h2>
+          <a href="/quiz/">Take the setup quiz</a>
+          <div class="quiz-sharing">
+          <button type="button" class="qr-toggle" aria-controls="public-quiz-code" aria-expanded="false">Show QR</button>
+          <button type="button" class="native-share" hidden>Share</button>
+          <button type="button" class="footer-share" data-share-url="https://flowhome.dev/quiz/">Copy quiz link</button></div>
+          <small>QR &amp; sharing open the public site<br />flowhome.dev/quiz/</small>
+          <p class="footer-share-status" aria-live="polite"></p>
         </div>
-
-        <p class="mt-4 max-w-2xl text-sm leading-6 text-slate-300">
-          Smart-home buying guides and comparison tools for the US market. Compare setup requirements and ecosystem fit, then confirm current prices and customer feedback on Amazon.
-        </p>
-
-        <div class="mt-5 grid gap-2 sm:grid-cols-3">
-          <a href="/quiz/" class="footer-cta-card">
-            <span class="footer-icon bg-blue-400/15 text-blue-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2Z"/></svg></span>
-            <span class="text-xs font-black uppercase tracking-[0.16em] text-blue-200">Start here</span>
-            <span class="mt-1 block text-base font-extrabold text-white">Take the quiz</span>
-          </a>
-          <a href="/deals/" class="footer-cta-card">
-            <span class="footer-icon bg-orange-400/15 text-orange-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.59 13.41 11 3.82A2.8 2.8 0 0 0 9.02 3H4a1 1 0 0 0-1 1v5.02c0 .74.3 1.45.82 1.98l9.59 9.59a2 2 0 0 0 2.83 0l4.35-4.35a2 2 0 0 0 0-2.83Z"/><path d="M7.5 7.5h.01"/></svg></span>
-            <span class="text-xs font-black uppercase tracking-[0.16em] text-orange-200">Save money</span>
-            <span class="mt-1 block text-base font-extrabold text-white">Check deals</span>
-          </a>
-          <a href="/calculator/" class="footer-cta-card">
-            <span class="footer-icon bg-emerald-400/15 text-emerald-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-7"/></svg></span>
-            <span class="text-xs font-black uppercase tracking-[0.16em] text-emerald-200">Plan better</span>
-            <span class="mt-1 block text-base font-extrabold text-white">Estimate savings</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="footer-surface-panel footer-qr-card flex min-h-full flex-col justify-between rounded-[1.75rem] border border-cyan-200/10 bg-gradient-to-br from-white/[0.075] via-white/[0.04] to-cyan-400/[0.055] p-5 shadow-2xl shadow-slate-950/30">
-        <div class="footer-qr-main flex flex-col gap-4 sm:flex-row sm:items-center">
-          <div class="footer-qr-media relative mx-auto shrink-0 sm:mx-0">
-            <div class="absolute inset-0 rounded-[1.8rem] bg-cyan-400/20 blur-xl"></div>
-            <div class="relative rounded-[1.55rem] border border-cyan-200/20 bg-slate-950/80 p-3 shadow-lg shadow-slate-950/50">
-              <div class="footer-qr-frame rounded-[1.05rem] bg-white p-2 ring-1 ring-cyan-200/50">
-                <img src={qrUrl} alt="QR code for the FlowHome recommendation quiz" class="footer-qr-img h-28 w-28 rounded-lg" width="116" height="116" loading="lazy" decoding="async" />
-              </div>
-              <div class="mt-2 flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-cyan-100">
-                <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span> Mobile ready
-              </div>
-            </div>
-          </div>
-          <div class="footer-qr-copy min-w-0 text-center sm:text-left">
-            <span class="inline-flex rounded-full bg-cyan-400/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-cyan-100 ring-1 ring-cyan-200/15">Quick scan</span>
-            <h2 class="footer-qr-title mt-3 font-heading text-xl font-extrabold text-white">Scan your next setup</h2>
-            <p class="footer-qr-text mt-2 text-sm leading-6 text-slate-300">Open the quiz on your phone and get a faster smart-home shortlist.</p>
-            <button type="button" class="footer-share footer-qr-button mt-4 rounded-full bg-gradient-to-r from-cyan-100 to-white px-4 py-2 text-sm font-black text-slate-950 shadow-sm shadow-cyan-400/20 transition hover:-translate-y-0.5 hover:from-cyan-50 hover:to-white" data-share-url="https://flowhome.dev/quiz/">Copy quiz link</button>
-            <p class="footer-share-status mt-2 text-xs font-bold text-emerald-300" aria-live="polite"></p>
-          </div>
-        </div>
-
-        <div class="footer-proof-grid mt-4 grid gap-2">
-          <div class="footer-proof-chip">
-            <span class="footer-proof-icon text-cyan-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span>
-            <span class="footer-proof-label text-[10px] font-black uppercase tracking-[0.14em] text-cyan-100">Clear picks</span>
-          </div>
-          <div class="footer-proof-chip">
-            <span class="footer-proof-icon text-emerald-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>
-            <span class="footer-proof-label text-[10px] font-black uppercase tracking-[0.14em] text-emerald-100">Fast shortlist</span>
-          </div>
-          <div class="footer-proof-chip">
-            <span class="footer-proof-icon text-blue-200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z"/><path d="M9 12l2 2 4-5"/></svg></span>
-            <span class="footer-proof-label text-[10px] font-black uppercase tracking-[0.14em] text-blue-100">No noise</span>
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
-
-    <div class="footer-surface-panel relative mx-auto mt-7 grid max-w-5xl gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+    <nav aria-label="Footer" class="end-nav">
       <div>
         <h2 class="footer-heading"><span class="footer-heading-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg></span>Shop</h2>
         <ul class="mt-2 space-y-1.5 text-sm">
           <li><a href="/products/" class="footer-link">All products</a></li>
+          <li><a href="/plans/automate-blinds/" class="footer-link">Blinds &amp; curtains</a></li>
           <li><a href="/deals/" class="footer-link">Deals</a></li>
           <li><a href="/category/security-camera/" class="footer-link">Security cameras</a></li>
           <li><a href="/category/robot-vacuum/" class="footer-link">Robot vacuums</a></li>
@@ -102,9 +50,10 @@ const qrUrl = '/images/quiz-qr.svg';
       <div>
         <h2 class="footer-heading"><span class="footer-heading-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-3 3-3-3 3-3Z"/></svg></span>Tools</h2>
         <ul class="mt-2 space-y-1.5 text-sm">
-          <li><a href="/quiz/" class="footer-link">Recommendation quiz</a></li>
+          <li><a href="/quiz/" class="footer-link">Setup quiz</a></li>
           <li><a href="/calculator/" class="footer-link">Savings calculator</a></li>
           <li><a href="/search/" class="footer-link">Search</a></li>
+          <li><a href="/compare/" class="footer-link">Compare models</a></li>
           <li><a href="/rss.xml" class="footer-link">RSS</a></li>
         </ul>
       </div>
@@ -114,25 +63,89 @@ const qrUrl = '/images/quiz-qr.svg';
            <li><a href="/about/" class="footer-link">About FlowHome</a></li>
            <li><a href="/about/#affiliate-policy" class="footer-link">Affiliate policy</a></li>
             <li><a href="/privacy/" class="footer-link">Privacy choices</a></li>
-            <li><a href="/preferences/" class="footer-link">Email preferences</a></li>
+            <li><a href="/preferences/" class="footer-link">Email availability</a></li>
            <li><button type="button" class="footer-link min-h-11 text-left" data-consent-open>Manage analytics choices</button></li>
            <li><a href="/sitemap-index.xml" class="footer-link">Sitemap</a></li>
         </ul>
       </div>
-    </div>
-  </div>
-
-  <div class="relative z-10 border-t border-slate-800 bg-slate-950 px-4 py-3 text-center text-xs text-slate-200">
-    &copy; {year} FlowHome. As an Amazon Associate we earn from qualifying purchases.
+    </nav>
+    <div class="end-terms">&copy; {year} FlowHome. As an Amazon Associate we earn from qualifying purchases.</div>
   </div>
 </footer>
 
 <script>
+  import {readPlanFragment} from '../lib/setup-plan';
   (() => {
+    const studio = document.querySelector<HTMLElement>('#studio');
+    const reset = studio?.querySelector<HTMLButtonElement>('[data-reset]');
+    if (studio && reset) {
+      const local = ['127.0.0.1','localhost'].includes(location.hostname);
+      const tools = document.createElement('div');
+      tools.className='v9-share-plan';
+      const copy=document.createElement('button');
+      copy.type='button';
+      copy.textContent=local?'Copy local setup link':'Copy setup link';
+      const note=document.createElement('span');
+      note.setAttribute('role','status');
+      note.textContent=local?'Opens on this computer only. Budget stays private.':'Includes room and device choices. Your budget stays private.';
+      const output=document.createElement('input');
+      output.hidden=true;
+      output.readOnly=true;
+      output.setAttribute('aria-label','Setup link');
+      copy.addEventListener('click',async()=>{
+        const part=studio.dataset.planFragment || '';
+        if(!readPlanFragment(part)) {note.textContent='Choose a setup first.';return;}
+        const url=new URL('/'+part,location.origin).href;
+        output.hidden=true;
+        try {
+          await navigator.clipboard.writeText(url);
+          note.textContent=local?'Copied for this computer only. Recheck measurements when opening.':'Link copied. Measurements and budget are not shared.';
+        } catch {
+          output.value=url;
+          output.hidden=false;
+          note.textContent='Select and copy the link below.';
+          output.select();
+        }
+      });
+      tools.append(copy,note,output);
+      reset.parentElement?.after(tools);
+    }
     const button = document.querySelector('.footer-share');
     const status = document.querySelector('.footer-share-status');
     if (!button) return;
 
+    // The footer has its own list link. Keep the floating shortcut off the QR and links.
+    const footer = button.closest('footer');
+    if (footer && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        footer.classList.toggle('in-view', entry.isIntersecting);
+      });
+      observer.observe(footer);
+    }
+    const toggle = document.querySelector<HTMLButtonElement>('.qr-toggle')!;
+    const qr = document.querySelector<HTMLImageElement>('#public-quiz-code')!;
+    const expand = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Hide QR' : 'Show QR';
+      qr.classList.toggle('revealed', open);
+      if (open) qr.scrollIntoView({block:'nearest',behavior:'instant'});
+    };
+    toggle.addEventListener('click', () => expand(toggle.getAttribute('aria-expanded') !== 'true'));
+    toggle.closest('.end-quiz')?.addEventListener('keydown', (e) => {
+      if (e instanceof KeyboardEvent && e.key === 'Escape' && qr.classList.contains('revealed')) {
+        expand(false);
+        toggle.focus();
+      }
+    });
+    matchMedia('(min-width:1024px)').addEventListener('change', () => expand(false));
+    const share = document.querySelector<HTMLButtonElement>('.native-share')!;
+    if (typeof navigator.share === 'function') {
+      share.hidden = false;
+      share.onclick = async () => {
+        try { await navigator.share({title: 'FlowHome setup quiz', url: button.getAttribute('data-share-url')!}); }
+        catch (err) { if (status && (err as Error).name !== 'AbortError') status.textContent = 'Use Copy quiz link instead.'; }
+      };
+    }
     button.addEventListener('click', async () => {
       const url = button.getAttribute('data-share-url') || 'https://flowhome.dev/';
       try {
@@ -146,131 +159,72 @@ const qrUrl = '/images/quiz-qr.svg';
   })();
 </script>
 
-<style is:global>
-  .footer-surface {
-    background: #020617;
+<style>
+  :global(.v9-share-plan){display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;padding:6px 16px 16px;color:#25455f}
+  :global(.v9-share-plan button){color:#006760;text-decoration:underline;text-underline-offset:3px;min-height:44px;font-weight:720}
+  :global(.v9-share-plan input){flex-basis:100%;padding:10px;background:#fff;color:#11314b;min-width:0}
+  .site-end { margin-top:3rem; background:linear-gradient(144deg,#104978,#0c2a4a 44%,#05172c 80%,#031022); color:#d0e3ef; border-top:4px solid #68cfbf; }
+  .end-wrap { max-width:80rem; margin:auto; padding-inline:clamp(20px,4vw,48px); }
+  .end-top, .end-quiz, .footer-heading { display:flex; align-items:center; gap:22px; }
+  .end-top { position:relative; justify-content:space-between; padding:38px 0; isolation:isolate; }
+  .end-top::before {
+    content:""; position:absolute; z-index:-1; pointer-events:none;
+    width:clamp(155px,18vw,224px); aspect-ratio:1.12; top:50%; left:49%;
+    transform:translate(-50%,-50%);
+    background:linear-gradient(150deg,#8fd2ff,#44e3ce);
+    mask:url('/images/flowhome-logo-mark.png') center/contain no-repeat;
+    opacity:.22;
   }
-
-  .footer-qr-main {
-    flex-wrap: wrap;
+  @media (min-width:768px) and (max-width:1199px) {
+    .end-top > div:first-child { max-width:37%; }
+    .end-top::before { left:46%; width:15vw; }
+    .end-quiz { padding-left:16px; gap:16px; }
   }
-  .footer-qr-media {
-    max-width: 100%;
+  .end-top p { max-width:48ch; line-height:1.6; font-size:.94rem; margin-top:14px; }
+  .end-list, .end-quiz a, .footer-share { display:inline-flex; align-items:center; min-height:44px; color:#83e1d2; font-weight:750; font-size:.94rem; }
+  .end-list span { margin-left:12px; transition: transform 180ms ease; }
+  .end-quiz { border-left:1px solid #3b536c; padding-left:clamp(20px,4vw,54px); }
+  .end-quiz img { padding:6px; border-radius:8px; background:white; }
+  .end-quiz h2 { font-size:1.25rem; color:white; font-weight:700; }
+  .footer-share { color:#d0e3ef; margin-left:20px; font-weight:500; }
+  .end-quiz .footer-share-status { margin:0; overflow-wrap:anywhere; }
+  .end-nav { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; padding:32px 0; border-block:1px solid #3b536c; }
+  .footer-heading { font-size:1rem; font-weight:700; color:white; gap:.65rem; }
+  .footer-heading-icon svg { width:19px; height:19px; stroke-width:1.8; color:#83e1d2; }
+  .footer-link { display:inline-flex; align-items:center; min-height:32px; color:#d0e3ef; }
+  button.footer-link { min-height:44px; }
+  .site-end :focus-visible { outline:3px solid #83e1d2; outline-offset:3px; }
+  .end-terms { padding:22px 0; font-size:.83rem; }
+  .site-end :is(.footer-link,.end-list,.end-quiz a,.footer-share):hover { color:white; text-decoration:underline; text-underline-offset:4px; }
+  @media (prefers-reduced-motion:no-preference) and (hover:hover) {
+    .end-list:hover span { transform:translateX(4px); }
   }
-  .footer-qr-frame {
-    width: fit-content;
-    max-width: 100%;
+  .end-quiz { width:min(42%,380px); gap:16px; padding-left:16px; }
+  .end-quiz img { flex:none; }
+  .end-quiz small { display:block; margin-top:8px; font-size:13px; line-height:1.5; }
+  .end-quiz h2 { font-size:1.1rem; }
+  .end-quiz .footer-share { margin:0; }
+  .quiz-sharing { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+  .quiz-sharing button { color:#b9f7ee; font-size:14px; min-height:44px; text-decoration:underline; }
+  .native-share[hidden], .qr-toggle { display:none; }
+  @media(max-width:1023px) {
+    .end-quiz { flex-direction:column-reverse; align-items:start; width:100%; max-width:310px; }
+    .end-quiz img:not(.revealed) { display:none; }
+    .qr-toggle { display:block; }
+    .end-quiz img.revealed { margin-bottom:12px; }
   }
-  .footer-qr-img {
-    display: block;
-    height: 6.25rem !important;
-    width: 6.25rem !important;
-    max-width: 6.25rem !important;
-    object-fit: contain;
+  @media(min-width:768px) and (max-width:1023px) {
+    .end-quiz { width:40%; }
   }
-  .footer-qr-copy {
-    flex: 1 1 12.5rem;
-    min-width: 12.5rem;
-  }
-  .footer-qr-title {
-    line-height: 1.16;
-    text-wrap: balance;
-  }
-  .footer-qr-text {
-    max-width: 16.5rem;
-  }
-  .footer-qr-button {
-    min-height: 2.75rem;
-    max-width: 12rem;
-    white-space: normal;
-    line-height: 1.2;
-  }
-  .footer-proof-grid {
-    grid-template-columns: repeat(auto-fit, minmax(6.65rem, 1fr));
-  }
-  .footer-cta-card {
-    display: block;
-    position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1.25rem;
-    background: rgba(255, 255, 255, 0.055);
-    padding: 0.8rem;
-    transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
-  }
-  .footer-icon {
-    display: grid;
-    height: 1.65rem;
-    width: 1.65rem;
-    place-items: center;
-    border-radius: 0.85rem;
-    margin-bottom: 0.55rem;
-  }
-  .footer-icon svg {
-    height: 1rem;
-    width: 1rem;
-  }
-  .footer-cta-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.085);
-  }
-  .footer-proof-chip {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    border-radius: 1rem;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.045);
-    padding: 0.5rem 0.55rem;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .footer-proof-label {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    line-height: 1.22;
-  }
-  .footer-proof-icon {
-    display: grid;
-    height: 1.25rem;
-    width: 1.25rem;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.075);
-  }
-  .footer-proof-icon svg {
-    height: 0.72rem;
-    width: 0.72rem;
-  }
-  .footer-heading {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-weight: 800;
-    font-size: 0.95rem;
-    color: #ffffff;
-  }
-  .footer-heading-icon {
-    display: inline-grid;
-    height: 1.18rem;
-    width: 1.18rem;
-    place-items: center;
-    border-radius: 999px;
-    background: rgba(34,211,238,0.1);
-    color: #67e8f9;
-  }
-  .footer-heading-icon svg {
-    height: 0.72rem;
-    width: 0.72rem;
-  }
-  .footer-link {
-    color: #cbd5e1;
-    line-height: 1.35;
-    transition: color 150ms ease, padding-left 150ms ease;
-  }
-  .footer-link:hover {
-    color: #ffffff;
-    padding-left: 0.15rem;
+  @media(max-width:767px) {
+    .site-end { margin-top:1.5rem; }
+    .end-top { display:grid; padding:24px 0 12px; gap:12px; }
+    .end-top::before { top:10px; right:0; left:auto; width:clamp(74px,calc(100% - 209px),112px); transform:none; opacity:.25; }
+    .end-top p:not(.footer-share-status) { margin-top:clamp(14px,calc(100vw - 334px),40px); }
+    .end-quiz { border:0; padding:0; }
+    .end-quiz h2 { font-size:1rem; }
+    .end-nav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px; padding:24px 0; }
+    .footer-link { min-height:38px; font-size:.83rem; }
+    .end-quiz a, .footer-share { font-size:.83rem; }
   }
 </style>

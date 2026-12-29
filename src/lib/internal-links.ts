@@ -46,7 +46,7 @@ export async function getTopRatedProducts(category: string, limit: number = 5) {
 }
 
 export async function getBestDeals(limit: number = 6, now: Date = new Date()) {
-  const allDeals = await getCollection('deals');
+  const allDeals = await getCollection('deals', ({data}) => !data.archived);
   const commerce = (deal: (typeof allDeals)[number]) => getCommerceData({ ...deal.data, price: deal.data.dealPrice }, now);
   return allDeals
     .filter((d) => getDealStatus({ start: d.data.startDate, end: d.data.endDate }, now).status === 'active' && commerce(d).showPromotion)

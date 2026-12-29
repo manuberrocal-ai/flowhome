@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "slug": "irobot-roomba-j7-plus",
+      "asin": "B094NYHTMF",
+      "model": "iRobot Roomba j7+",
+      "brand": "iRobot",
+      "url": "https://www.irobot.com/en_US/roomba-j7plus-self-emptying-robot-vacuum/J755020.html",
+      "pack": "Roomba j7+ · base de autovaciado",
+      "identity": {
+        "brand": "iRobot",
+        "sku": "J755020",
+        "mpn": "J755020",
+        "productID": "885155026965"
+      }
+    },
+    {
+      "slug": "philips-hue-white-color-starter-kit",
+      "asin": "B096YFWVVS",
+      "model": "562918 (2 E26 color bulbs + Hue Bridge)",
+      "brand": "Philips Hue",
+      "url": "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-starter-kit-2-e26-smart-bulbs-60-w/046677562915",
+      "pack": "2 bombillas E26 de 60 W y Bridge",
+      "identity": {
+        "brand": "Philips Hue",
+        "gtin12": "046677562915",
+        "productID": "046677562915"
+      }
+    },
+    {
+      "slug": "echo-show-8-3rd-gen",
+      "asin": "B0BLS3Y632",
+      "model": "Echo Show 8 3rd Gen",
+      "brand": "Amazon",
+      "url": "https://www.staples.com/amazon-echo-show-8-3rd-gen-8-smart-display-charcoal-b0bls3y632/product_24580833",
+      "pack": "3.ª generación · carbón",
+      "identity": {
+        "brand": "Amazon",
+        "sku": "24580833",
+        "mpn": "B0BLS3Y632"
+      }
+    },
+    {
+      "slug": "echo-dot-5th-gen",
+      "asin": "B09B8V1LZ3",
+      "model": "Echo Dot 5th Gen",
+      "brand": "Amazon",
+      "url": "https://www.staples.com/amazon-echo-dot-5th-generation-streaming-media-speaker-charcoal-b09b8v1lz3/product_24546770",
+      "pack": "5.ª generación · carbón",
+      "identity": {
+        "brand": "Amazon",
+        "sku": "24546770",
+        "mpn": "B09B8V1LZ3"
+      }
+    },
+    {
+      "slug": "blink-outdoor-4",
+      "asin": "B0B1N5HW22",
+      "model": "Blink Outdoor 4",
+      "brand": "Blink",
+      "url": "https://www.staples.com/blink-outdoor-4-wireless-smart-security-camera-system-black-b0b1n5hw22/product_24578026",
+      "pack": "Sistema Outdoor 4 · negro",
+      "identity": {
+        "brand": "Blink",
+        "sku": "24578026",
+        "mpn": "B0B1N5HW22"
+      }
+    },
+    {
+      "slug": "ecobee-smart-thermostat-premium",
+      "asin": "B09XXTQP3B",
+      "model": "ecobee Smart Thermostat Premium",
+      "brand": "ecobee",
+      "url": "https://www.abt.com/ecobee-Smart-Thermostat-Premium-EBSTATE601/p/179619.html",
+      "pack": "Premium con SmartSensor",
+      "identity": {
+        "brand": "Ecobee",
+        "sku": "EBSTATE601",
+        "mpn": "EB-STATE6-01",
+        "gtin13": "0627988004006"
+      }
+    },
+    {
+      "slug": "aeotec-smartthings-hub",
+      "asin": "B08TWDNQ5Q",
+      "model": "GP-AEOHUBV3US",
+      "brand": "Aeotec",
+      "url": "https://www.absoluteautomation.com/products/smartthings-gp-aeohubv3us-hub-v3-2018",
+      "pack": "Hub V3 · versión de EE. UU.",
+      "identity": {
+        "sku": "GP-AEOHUBV3US",
+        "variantId": 37246280204438,
+        "variant": "Default Title",
+        "title": "Aeotec Smart Home SmartThings Hub"
+      }
+    },
+    {
+      "slug": "meross-smart-garage-door-opener",
+      "asin": "B084Z5QZR2",
+      "model": "MSG100",
+      "brand": "Meross",
+      "url": "https://shop.meross.com/products/smart-wifi-garage-door-opener",
+      "pack": "MSG100HK · versión de EE. UU.",
+      "identity": {
+        "sku": "MSG100HK-US",
+        "variantId": 39962451837084,
+        "variant": "US",
+        "title": "Meross Smart Garage Door Opener, MSG100"
+      }
+    },
+    {
+      "slug": "tp-link-kasa-smart-plug-mini",
+      "asin": "B091FXQQMQ",
+      "model": "EP10 (EP10P2 two-pack)",
+      "brand": "TP-Link",
+      "url": "https://www.pcnation.com/tp-link-systems-inc-ep10p2-9cy157",
+      "pack": "EP10 · paquete de 2",
+      "identity": {
+        "brand": "TP-Link",
+        "sku": "PNA10EEXM",
+        "mpn": "EP10P2"
+      }
+    },
+    {
+      "slug": "tapo-c120-security-camera",
+      "asin": "B0CH45HPZT",
+      "model": "Tapo C120",
+      "brand": "TP-Link Tapo",
+      "url": "https://centraldistributor.com/tp-link/tp-link-tapo-indoor-outdoor-home-security-wi-fi-camera-tapo-c120",
+      "pack": "Tapo C120 · cámara 2K",
+      "identity": {
+        "brand": "TP-Link",
+        "sku": "Tapo C120",
+        "mpn": "Tapo C120",
+        "gtin13": "4895252503364"
+      }
+    },
+    {
+      "slug": "tp-link-kasa-smart-light-switch-hs200",
+      "asin": "B01EZV35QU",
+      "model": "HS200",
+      "brand": "TP-Link Kasa",
+      "url": "https://centraldistributor.com/tp-link/tp-link-hs200-smart-home-light-controller-wireless-white-hs200",
+      "pack": "HS200 · blanco",
+      "identity": {
+        "brand": "TP-Link",
+        "sku": "HS200",
+        "mpn": "HS200",
+        "gtin13": "0845973096113"
+      }
+    },
+    {
+      "slug": "tp-link-kasa-smart-dimmer-hs220",
+      "asin": "B079775ZZQ",
+      "model": "HS220",
+      "brand": "TP-Link Kasa",
+      "url": "https://centraldistributor.com/tp-link/tp-link-hs220-smart-home-light-controller-wireless-white-hs220",
+      "pack": "HS220 · regulador blanco",
+      "identity": {
+        "brand": "TP-Link",
+        "sku": "HS220",
+        "mpn": "HS220",
+        "gtin13": "0845973083724"
+      }
+    },
+    {
+      "slug": "tapo-c120-security-camera",
+      "asin": "B0CH45HPZT",
+      "model": "Tapo C120",
+      "brand": "TP-Link Tapo",
+      "url": "https://www.pcnation.com/tp-link-systems-inc-tapo-c120-ju0007",
+      "pack": "Tapo C120 · cámara 2K",
+      "identity": {
+        "brand": "TP-Link",
+        "sku": "PNA10JGP1",
+        "mpn": "TAPO C120"
+      }
+    },
+    {
+      "slug": "amazon-smart-thermostat",
+      "asin": "B08J4C8871",
+      "model": "Amazon Smart Thermostat",
+      "brand": "Amazon",
+      "url": "https://shop.ring.com/products/amazon-smart-thermostat",
+      "pack": "Blanco",
+      "identity": {
+        "sku": "B08J4C8871",
+        "variantId": 40519145881689,
+        "variant": "White",
+        "title": "Amazon Smart Thermostat"
+      }
+    },
+    {
+      "slug": "govee-rgbic-led-strip-lights",
+      "asin": "B099S9DXT7",
+      "model": "H617C",
+      "brand": "Govee",
+      "url": "https://us.govee.com/products/govee-rgbic-basic-bluetooth-led-strip-lights-with-smart-control",
+      "pack": "H617C · 32,8 pies · Bluetooth",
+      "identity": {
+        "sku": "H617C1D1"
+      }
+    },
+    {
+      "slug": "google-nest-hub-2nd-gen",
+      "asin": "B08R8N3Q7C",
+      "model": "Google Nest Hub 2nd Gen",
+      "brand": "Google",
+      "url": "https://store.google.com/us/product/nest_hub_2nd_gen?hl=en-US",
+      "pack": "Google Nest Hub 2nd Gen",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "schlage-encode-smart-wifi-deadbolt",
+      "asin": "B07HXMLCBT",
+      "model": "BE489WB CEN 622",
+      "brand": "Schlage",
+      "url": "https://www.schlage.com/en/home/products/BE489WBCENFFF.html",
+      "pack": "BE489WB CEN 622",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "ring-video-doorbell-wired",
+      "asin": "B08CKHPP52",
+      "model": "Ring Video Doorbell Wired",
+      "brand": "Ring",
+      "url": "https://shop.ring.com/sitemap.xml",
+      "pack": "Ring Video Doorbell Wired",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "roborock-q5-plus",
+      "asin": "B09NM56KJM",
+      "model": "Roborock Q5+ Robot Vacuum",
+      "brand": "Roborock",
+      "url": "https://us.roborock.com/sitemap.xml",
+      "pack": "Roborock Q5+ Robot Vacuum",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "eufy-security-indoor-cam-c120",
+      "asin": "B08571VZ3Q",
+      "model": "Eufy Security Indoor Cam C120",
+      "brand": "Eufy",
+      "url": "https://www.eufy.com/sitemap.xml",
+      "pack": "Eufy Security Indoor Cam C120",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "arlo-essential-outdoor-camera",
+      "asin": "B0DVNSQSD7",
+      "model": "Essential Outdoor HD Camera (2nd Generation)",
+      "brand": "Arlo",
+      "url": "https://us.arlo.com/sitemap.xml",
+      "pack": "Essential Outdoor HD Camera (2nd Generation)",
+      "identity": {
+        "monitor": true
+      }
+    },
+    {
+      "slug": "aqara-hub-m2",
+      "asin": "B08Y1PJZZH",
+      "model": "Aqara Hub M2",
+      "brand": "Aqara",
+      "url": "https://us.aqara.com/sitemap.xml",
+      "pack": "Aqara Hub M2",
+      "identity": {
+        "monitor": true
+      }
+    }
+  ],
+  "reviews": {
+    "aqara-hub-m2": "La tienda de EE. UU. redirige la ficha del M2. El M200 es otro modelo.",
+    "arlo-essential-outdoor-camera": "La cantidad de cámaras es contradictoria. Se requiere la versión HD de segunda generación y el paquete exacto.",
+    "eufy-security-indoor-cam-c120": "Falta una oferta verificable de la Indoor Cam T8400 de EE. UU. La Tapo C120 es otra cámara.",
+    "google-nest-hub-2nd-gen": "Precio base del Nest Hub de segunda generación. La entrega depende del color y la ubicación.",
+    "govee-rgbic-led-strip-lights": "Se controla si vuelve la H617C1D1 de 32,8 pies. Se excluyen otras longitudes y unidades reacondicionadas.",
+    "ring-video-doorbell-wired": "Falta verificar el modelo cableado original. Se excluyen Plus, segunda generación y paquetes con Chime.",
+    "roborock-q5-plus": "Falta una oferta vigente del Q5+ original con base. Se excluyen Pro, Max y reacondicionados.",
+    "schlage-encode-smart-wifi-deadbolt": "La página de Schlage identifica el acabado Century 622 negro mate. Falta una oferta con precio y disponibilidad."
+  }
+}

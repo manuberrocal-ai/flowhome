@@ -17,11 +17,12 @@ test('targeted Lighthouse reruns select only unique routes in the full local mat
   for (const value of ['', '/,/', 'https://flowhome.dev/', '/unknown/', 'http://127.0.0.1:4339/']) assert.throws(() => parseLighthouseRoutes(value));
 });
 
-test('mobile hero source selection matches its existing 12rem artwork constraint', async () => {
+test('editorial scene has responsive sources, fixed dimensions and a descriptive alt', async () => {
   const home = await read('src/pages/index.astro');
-  assert.match(home, /imageSizes: '\(max-width: 639px\) 192px, \(max-width: 767px\) 324px, 352px'/);
-  assert.match(home, /\.hero-product-photo \{[^}]*height: 12rem;/);
-  assert.match(home, /\.hero-product-image \{[^}]*height: 100%; object-fit: contain/);
+  assert.match(home, /living-room-640\.webp 640w/);
+  assert.match(home, /living-room-1200\.webp 1200w/);
+  assert.match(home, /width="1200" height="800"/);
+  assert.match(home, /alt="Illustrative living room/);
 });
 
 test('SEO audit normalizes routes, keeps non-content images out of loading noise, and rejects duplicate redirects', () => {
@@ -80,7 +81,7 @@ test('Lighthouse uses the local dependency, loopback preview, lab budgets, and i
   assert.match(docs, /Verified local lab evidence/);
   assert.match(docs, /three complete samples per route/);
   assert.match(docs, /not field Core Web Vitals/);
-  assert.match(astro, /build:\s*\{\s*format: 'directory',\s*inlineStylesheets: 'always',\s*\}/s);
+  assert.match(astro, /build:\s*\{\s*format: 'directory',\s*inlineStylesheets: 'auto',\s*\}/s);
 });
 
 test('Lighthouse sample count and median aggregation are deterministic', () => {
@@ -150,7 +151,7 @@ test('prepaint consent, deferred authenticated sync, and approved PNG wordmarks 
   assert.match(prepaint, /document\.documentElement\.dataset\.flowhomeConsent = choice/);
   assert.match(layout, /const safePreloadImage = \(\(\) =>/);
   assert.match(layout, /candidate\.origin === Astro\.url\.origin/);
-  assert.match(layout, /type="image\/png" href="\/images\/flowhome-favicon\.png"/);
+  assert.match(layout, /type="image\/png" href="\/images\/mark-64\.png"/);
   assert.match(layout, /import\('\.\.\/lib\/cart-sync\.ts'\)/);
   assert.match(layout, /import\('\.\.\/lib\/supabase-client'\)/);
   assert.doesNotMatch(layout, /import \{ createCartSync \}/);
@@ -166,13 +167,12 @@ test('prepaint consent, deferred authenticated sync, and approved PNG wordmarks 
   assert.match(footer, /width="1076" height="250"/);
 });
 
-test('home caps initial card DOM with a four-product hero and a distinct continuation grid', async () => {
+test('home limits full research cards and keeps a catalog route', async () => {
   const home = await read('src/pages/index.astro');
-  assert.match(home, /const featuredProducts = selectHomeShortlist\(products\);/);
-  assert.match(home, /const showcaseProducts = featuredProducts\.slice\(0, 4\);/);
-  assert.match(home, /const additionalProducts = featuredProducts\.slice\(4\);/);
-  assert.match(home, /additionalProducts\.map\(\(product\) => <ProductCard product=\{product\} editorialReason=\{product.editorialReason\} \/>\)/);
-  assert.match(home, /<style is:inline>/);
+  const selection = home.match(/const researchProducts = \[([^\]]+)\]/)[1];
+  assert.equal([...selection.matchAll(/'[^']+'/g)].length, 3);
+  assert.match(home, /href="\/products\/"/);
+  assert.match(home, /<LiveCatalog featured/);
 });
 
 test('Lighthouse retains trace and network assets with every sample for failure diagnosis', async () => {

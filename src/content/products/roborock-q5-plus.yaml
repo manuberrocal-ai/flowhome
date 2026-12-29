@@ -2,14 +2,11 @@ slug: roborock-q5-plus
 asin: B09NM56KJM
 name: "Roborock Q5+ Robot Vacuum"
 brand: "Roborock"
-price: 399.99
-originalPrice: 599.99
-discountPct: 33
 category: robot-vacuum
-affiliateUrl: "https://www.amazon.com/dp/B09NM56KJM?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B09NM56KJM?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/robot-vacuum.png"
-ownerRating: 4.4
-ownerRatingCount: 7200
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-07-18"
 catalogActive: true

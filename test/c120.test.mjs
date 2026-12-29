@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {parse} from 'yaml';
+import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay} from '../src/lib/c120.ts';
+import {comparisonConfigs} from '../src/lib/comparison-content.ts';
+
+const read = path => readFileSync(new URL('../src/'+path, import.meta.url), 'utf8');
+const load = slug => parse(read('content/products/'+slug+'.yaml'));
+const tapo = load('tapo-c120-security-camera');
+const eufy = load('eufy-security-indoor-cam-c120');
+const display = load('google-nest-hub-2nd-gen');
+
+test('the original C120 comparison URL keeps both products in a consistent display order',()=>{
+  const config = comparisonConfigs.find(c => '/compare/'+c.slugs.join('-vs-')+'/' === c120Path);
+  assert.ok(config);
+  assert.equal(config.title, 'Tapo C120 vs eufy Indoor Cam C120');
+  for(const products of [config.slugs.map(load), [tapo,eufy]]){
+    const pair = c120Pair(products);
+    assert.deepEqual(pair.map(({id,info,product})=>[id,product.asin,info.storageLimit]),
+      [['tapo','B0CH45HPZT',512],['eufy','B08571VZ3Q',128]]);
+    for(const {info,product} of pair){
+      assert.equal(c120Model(product),info);
+      assert.equal(product.affiliateUrl,'https://www.amazon.com/dp/'+product.asin+'?tag=flowhomedev-20');
+      assert.doesNotMatch(info.description,/\$\d|in stock|hands-on/i);
+    }
+  }
+});
+
+test('do not promote an ambiguous or misdirected C120',()=>{
+  for(const [camera,other] of [[tapo,eufy],[eufy,tapo]]){
+    assert.equal(c120Pair([camera]),undefined);
+    assert.equal(c120Pair([camera,other,camera]),undefined);
+    for(const patch of [{catalogActive:false},{catalogActive:undefined},{slug:other.slug},{model:other.model},
+      {asin:other.asin},{affiliateUrl:other.affiliateUrl},{affiliateUrl:camera.affiliateUrl.replace('flowhomedev-20','bad-20')}]){
+      const invalid={...camera,...patch};
+      assert.equal(c120Model(invalid),undefined);
+      assert.equal(c120Pair([invalid,other]),undefined);
+      assert.equal(c120Pair([invalid,other,camera]),undefined);
+    }
+  }
+});
+
+test('Nest advice is for the verified second-generation display and linked to the manufacturer',()=>{
+  assert.equal(isNestDisplay(display),true);
+  assert.equal(c120Model(display),undefined);
+  for(const wrong of [tapo,eufy,{...display,catalogActive:false},{...display,model:'Google Nest Hub Max'},
+    {...display,affiliateUrl:eufy.affiliateUrl}]) assert.equal(isNestDisplay(wrong),false);
+  assert.equal(c120Sources.tapoGoogle,'https://www.tp-link.com/us/support/faq/4730/');
+  const nest=read('components/C120Nest.astro');
+  assert.match(nest,/10 minutes/);
+  assert.match(nest,/href=\{c120Sources\.tapoGoogle\}/);
+  assert.match(nest,/#store-choices/);
+  assert.match(nest,/hasn’t tested this pairing/);
+});
+
+test('the placement choice uses native inputs and only sends verified model links to Amazon',()=>{
+  const html=read('components/C120Choice.astro');
+  assert.match(html,/type="radio"/);
+  assert.match(html,/href=\{product\.affiliateUrl\}/);
+  assert.match(html,/data-cta-position="c120_choice"/);
+  assert.match(html,/data-product-slug=\{product\.slug\}/);
+  assert.match(html,/href="\/product\/blink-outdoor-4\/"/);
+  assert.match(html,/Neither C120 runs on batteries/);
+  assert.match(html,/Keep its power adapter indoors/);
+  assert.doesNotMatch(html,/\$\d|in stock|<script/i);
+});

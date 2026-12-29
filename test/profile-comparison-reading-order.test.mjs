@@ -19,7 +19,10 @@ test('profile introduces one model heading before its artwork in the actual docu
   assert.ok(markup.indexOf('data-image-source-caption') > media);
 });
 
-test('comparison row labels preserve complete words while products retain local horizontal navigation', () => {
+test('comparison row labels preserve complete words and product identity on narrow screens', () => {
+  assert.equal((table.match(/<td data-model-label=\{product.name\}>/g) ?? []).length,5);
+  assert.ok(table.includes('content:attr(data-model-label)'));
+  assert.ok(table.includes('@container (max-width: 52rem)'));
   const labelRule = table.match(/\.comparison-tables th:first-child\s*\{([^}]+)\}/)?.[1];
   assert.ok(labelRule);
   assert.match(labelRule, /min-width:\s*10rem/);

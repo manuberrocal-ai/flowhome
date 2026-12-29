@@ -1,6 +1,6 @@
 slug: best-smart-hubs-for-matter-zigbee
-title: "Smart Hub Buying Guide: Aqara, SwitchBot, and Aeotec Roles"
-description: "Compare documented bridge and controller roles, exact-device support, and ecosystem requirements before choosing a hub."
+title: "Which smart home hub do you need?"
+description: "Choose a hub for SmartThings, Aqara sensors or SwitchBot blinds. Check US model numbers, Matter support and when you can skip buying a hub."
 category: smart-hub
 maxPrice: 200
 productSlugs:
@@ -9,7 +9,7 @@ productSlugs:
   - aeotec-smartthings-hub
 pubDate: 2026-07-15
 pinterestImage: /images/pinterest/smart-hubs-guide.png
-intro: "This is a role-based documentary shortlist, not a compatibility certification or price ranking. Identify the actual accessories and desired actions before selecting a hub."
+intro: "Compare the accessory you own and the action you want. A shared wireless standard alone does not confirm that a particular pairing works."
 buyingConsiderations:
   - label: "Power, package, and setup differences"
     detail: "The M2 manual specifies a separately purchased power adapter; Ethernet does not replace USB power. Hub 2 needs its sensor-equipped USB-C cable, not an ordinary substitute. Aeotec recommends Ethernet for initial setup and requires SmartThings registration with a Samsung account. Check each model's installation documentation and current seller package."
@@ -28,6 +28,12 @@ reviewSlugs:
   - switchbot-hub-2-review
   - aeotec-smartthings-hub-review
 sources:
+  - label: "SwitchBot Blind Tilt and Alexa setup with Hub Mini or Hub 2"
+    url: "https://support.switch-bot.com/hc/en-us/articles/46064975954455-SwitchBot-Blind-Tilt-Alexa-Setup-Guide"
+    accessedAt: "2026-12-28"
+  - label: "Aqara Hub M2 and supported Zigbee devices"
+    url: "https://www.aqara.com/us/product/hub-m2/"
+    accessedAt: "2026-12-28"
   - label: "Aqara M2 manual, power and initial setup"
     url: "https://cdn.shopify.com/s/files/1/0710/9220/7830/files/smart_hub_m2_manual.pdf?v=1723627820"
     accessedAt: "2026-09-05"

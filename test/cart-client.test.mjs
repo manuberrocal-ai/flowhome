@@ -126,29 +126,41 @@ test('saved legacy prices never become a current subtotal while selected ASINs s
     setAttribute(name, value) { this.attrs.set(name, value); }
     removeAttribute(name) { this.attrs.delete(name); }
   }
-  const list = { innerHTML: '', addEventListener() {}, removeEventListener() {} };
+  let change;
+  const list = { innerHTML: '', addEventListener(name,fn) {if(name==='change')change=fn;}, removeEventListener() {} };
   const total = { textContent: '' };
   const count = { textContent: '' };
   const buy = new Anchor();
+  const transfer = {hidden:true};
+  const feedback = {textContent:''};
   const document = { querySelector: (selector) => ({
+    '#saved-comparison':{dataset:{briefs:JSON.stringify([{slug:'legacy',asin:'B012345678',name:'Legacy',pack:'Pack size unconfirmed'}])}},
     '[data-cart-page-items]': list, '[data-cart-page-total]': total,
     '[data-cart-page-count]': count, '[data-cart-page-buy]': buy,
+    '[data-cart-page-transfer]': transfer, '[data-cart-page-feedback]': feedback,
   })[selector] ?? null };
   const previous = { document: globalThis.document, window: globalThis.window, HTMLAnchorElement: globalThis.HTMLAnchorElement };
   Object.assign(globalThis, { document, window, HTMLAnchorElement: Anchor });
   let cleanup;
   try {
     cleanup = setupCartPage();
+    assert.equal(count.textContent,'0');
+    assert.equal(transfer.hidden,false);
+    assert.equal(buy.attrs.get('aria-disabled'),'true');
+    change({target:{closest:()=>({dataset:{asin:'B012345678'},querySelector:s=>s==='select'?{value:'1'}:{checked:true}})}});
     assert.equal(count.textContent, '1');
     assert.equal(total.textContent, 'Check on Amazon');
     assert.match(list.innerHTML, /Legacy &lt;product&gt;/);
     assert.doesNotMatch(list.innerHTML, /legacy\.png/);
     assert.match(list.innerHTML, /illustrations-v1\/smart-home-device\.webp/);
     assert.match(list.innerHTML, /Category illustration — not a product photo/);
-    assert.match(list.innerHTML, /Check current price on Amazon/);
+    assert.match(list.innerHTML, /Pack size unconfirmed/);
     assert.doesNotMatch(list.innerHTML, /1234\.56|\$|subtotal/i);
     assert.equal(new URL(buy.href).searchParams.get('ASIN.1'), 'B012345678');
     assert.equal(new URL(buy.href).searchParams.get('Quantity.1'), '1');
+    store.clear();
+    assert.equal(transfer.hidden,true);
+    assert.equal(feedback.textContent,'');
   } finally {
     cleanup?.();
     for (const [key, value] of Object.entries(previous)) {

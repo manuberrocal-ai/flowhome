@@ -2,14 +2,11 @@ slug: tp-link-kasa-smart-light-switch-hs200
 asin: B01EZV35QU
 name: "TP-Link Kasa Smart Light Switch HS200"
 brand: "TP-Link Kasa"
-price: 19.99
-originalPrice: 24.99
-discountPct: 20
 category: smart-lighting
-affiliateUrl: "https://www.amazon.com/dp/B01EZV35QU?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B01EZV35QU?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lighting.png"
-ownerRating: 4.6
-ownerRatingCount: 47000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

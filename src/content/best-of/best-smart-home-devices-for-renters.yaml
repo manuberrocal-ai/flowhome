@@ -1,23 +1,40 @@
 slug: best-smart-home-devices-for-renters
-title: "Smart Home Devices for Renters: Installation and Permission Checks"
-description: "Research removable controls, cameras, lighting, and retrofit access without assuming every installation is permitted or damage-free."
+title: "Smart Home for Renters Without Drilling"
+description: "Check a shelf camera, two lamps or a robot vacuum dock for your apartment. Compare power, router access and the floor space each base needs."
 category: smart-plug
 maxPrice: 250
 productSlugs:
+  - roborock-q5-plus
+  - irobot-roomba-j7-plus
+  - tapo-c120-security-camera
+  - philips-hue-white-color-starter-kit
   - tp-link-kasa-smart-plug-mini
+  - wyze-bulb-color
   - echo-dot-5th-gen
   - google-nest-hub-2nd-gen
-  - govee-rgbic-led-strip-lights
-  - blink-outdoor-4
-  - august-wifi-smart-lock
 pubDate: 2026-06-28
-intro: "This shortlist is organized around installation decisions, not a guarantee of lease compliance or damage-free removal. Get any required property permission, inspect the actual mounting method, and plan how the original setup will be restored."
+intro: "Prefer a simpler setup? These options need power and an app. Check your network, socket or outlet and any account requirements first."
 buyingConsiderations:
   - label: "Check the physical change"
     detail: "August documents a retrofit that retains existing exterior deadbolt hardware and keys, but that does not waive property rules or establish door compatibility. For adhesive lighting and camera mounts, check the surface and removal instructions."
   - label: "Confirm the exact device"
     detail: "This catalog identifies the Kasa EP10P2 two-pack and Govee H617C, not every Mini or RGBIC variant. H617C is a 10 m Bluetooth strip marked not cuttable; do not plan to shorten it to fit a rental. Confirm plug load limits, mounting surface, control method, and included power hardware using the exact model documentation and seller package."
 sources:
+  - label: "Roborock Q5+ US manual and dock placement"
+    url: "https://support.roborock.com/hc/en-us/article_attachments/5983654392089"
+    accessedAt: "2026-12-28"
+  - label: "Roomba j7+ Clean Base setup"
+    url: "https://prod-help-content.care.irobotapi.com/files/og-online-only/j7-robot-plusadd-na-onlineonly.pdf"
+    accessedAt: "2026-12-28"
+  - label: "Tapo C120 shelf placement and power"
+    url: "https://static.tp-link.com/upload/manual/2024/202410/20241030/7106511094_Tapo%20C120(US)1.0_QIG_V1.pdf"
+    accessedAt: "2026-12-28"
+  - label: "Hue US starter kit with two E26 bulbs"
+    url: "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-starter-kit-2-e26-smart-bulbs-60-w/046677562915"
+    accessedAt: "2026-12-28"
+  - label: "Hue Bridge and router setup"
+    url: "https://www.philips-hue.com/en-us/support/connect-hue-product/starter-kit"
+    accessedAt: "2026-12-28"
   - label: "Kasa EP10P2 indexed listing identity, not current commercial terms"
     url: "https://www.amazon.com/dp/B091FXQQMQ"
     accessedAt: "2026-09-05"

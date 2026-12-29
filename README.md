@@ -109,7 +109,7 @@ files cannot change during the run. Build/release identity controls still apply.
 
 Production publication uses the protected **Batched Deploy** workflow with an exact verified SHA, artifact manifest and approved rollback deployment ID. The previous unverified `deploy:cloudflare` shortcut is disabled. See the [release integrity and recovery runbook](docs/operations/release-artifact-runbook.md). The updated workflow has been tested locally, not dispatched remotely by this work.
 
-Affiliate links use Amazon Associates tag `flowhome-20`. Keep platform credentials in GitHub/Cloudflare/n8n secrets only.
+Affiliate links use Amazon Associates tag `flowhomedev-20`. Keep platform credentials in GitHub/Cloudflare/n8n secrets only.
 
 ## Launch report
 

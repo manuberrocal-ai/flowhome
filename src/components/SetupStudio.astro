@@ -1,0 +1,244 @@
+---
+import { getCollection } from 'astro:content';
+import { devices, sceneRoom, type Mode } from '../lib/setup-plan';
+import { getProductImage, getProductImageAlt } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails';
+import RoomIcon from './RoomIcon.astro';
+import StudioScene from './StudioScene.astro';
+import SwitchBotViewer from './SwitchBotViewer.astro';
+import '../styles/setup-studio.css';
+import '../styles/studio-shopping.css';
+import '../styles/room-shopping.css';
+import '../styles/purchase-path.css';
+import { accessories } from '../lib/home-plans';
+import { cameraId } from '../lib/camera-kit';
+import { documentedRole } from '../lib/buying-fit';
+const coverings = [
+  ['wand','Twist wand','Horizontal slats','M4 6h40v5H4z M6 16h27m-27 6h27m-27 6h27m-27 6h27m-27 6h27 M39 11v9m-1 0h2v19h-2z'],
+  ['roller','Roller shade','One fabric sheet','M4 6h40v6H4z M7 12v22h29V12 M7 30h29 M41 12v25m-2 0h4v4h-4z'],
+  ['curtain','U-rail curtain','Glides on a track','M4 6h40v4H4z M8 10v4m8-4v4m16-4v4m8-4v4 M5 14h15l-3 26H5z M43 14H28l3 26h12z M12 16l-2 20m26-20 2 20'],
+  ['other','Cord or vertical','Other mechanism','M4 6h40v5H4z M6 11v28h5V11m4 0v28h5V11m4 0v28h5V11m7 0v21a3 3 0 0 0 6 0V11'],
+];
+const products = (await getCollection('products')).map(p=>p.data).filter(p=>p.catalogActive);
+const tabs: [Mode,string][] = [
+  ['cleaning','Cleaning'],['voice','Voice'],['lighting','Lighting'],
+  ['blinds','Blinds'],['bedside','Bedside'],['air','Air care'],['movie','Movie night'],
+  ['lock','Door lock'],['doorbell','Doorbell'],['camera','Camera']
+];
+const areas=[['living','Living room','living-room'],['bedroom','Bedroom','bedroom'],['entry','Entryway','entryway']];
+const symbols:Record<string,string>={mini:'hub',botAir:'air',botLock:'lock',botVacuum:'cleaning',botPlug:'plug',
+   touch:'keypad',keypad:'keypad',contact:'contact',sensor:'motion',meter:'thermometer',solar:'solar',remoteButton:'remote'};
+const rows = Object.entries(devices).map(([id,slug])=>{
+  const model = products.find(p=>p.slug===slug);
+  if (!model) throw new Error('Review studio selection: '+slug);
+  if ((id==='camera'||id==='tapo') && cameraId(model)!==id) throw new Error('Review camera identity: '+slug);
+  return {id,model,art:getProductImage(model)};
+});
+---
+<section id="studio" class="setup-studio" aria-labelledby="studio-heading" data-mode="blinds" hidden>
+  <div class="studio-heading">
+    <h2 id="studio-heading" tabindex="-1">Build your setup</h2>
+    <a href="/cart/" data-studio-list><RoomIcon name="save" />Saved list <span>0</span></a>
+  </div>
+  <div class="studio-frame">
+    <div class="studio-areas" role="group" aria-label="Room to preview">
+      {areas.map(([id,label,icon])=><button type="button" data-area={id} aria-pressed={id==='bedroom'?'true':'false'}>
+        <RoomIcon name={icon}/><span>{label}</span>
+      </button>)}
+    </div>
+    <div role="group" class="studio-tabs" aria-label="Try a setup">
+      {tabs.map(([key,name])=><button type="button" data-mode-choice={key} data-in-room={sceneRoom[key]} aria-pressed={key==='blinds'?'true':'false'}>
+        <RoomIcon name={key}/>{name}
+      </button>)}
+    </div>
+    <div class="studio-grid">
+      <div class="studio-visual"><StudioScene /></div>
+      <div class="studio-console">
+        <h3 data-studio-title tabindex="-1">Tilt your existing blinds</h3>
+        <div class="window-picker" role="group" aria-label="Choose the type of window covering">
+          {coverings.map(([key,title,detail,d])=><button type="button" data-covering={key}>
+            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d={d}/></svg>
+            <span>{title}<small>{detail}</small></span>
+          </button>)}
+          <a href="/plans/automate-blinds/">Not sure? Compare window types →</a>
+        </div>
+        <div class="studio-context">
+          <label>Save to<select data-room><option value="living">Living room</option><option value="bedroom">Bedroom</option><option value="entry">Entryway</option><option value="office">Office</option></select></label>
+          <label>System<select data-system><option value="any">Any system</option><option value="alexa">Alexa</option><option value="google">Google Home</option><option value="apple">Apple Home</option></select></label>
+        </div>
+        <div data-window-settings>
+          <label class="studio-field" data-fit-field>Window type
+            <select data-fit>
+              <option value="unknown">Not sure yet</option>
+              <option value="wand">Horizontal with twist wand</option>
+              <option value="roller">Roller shade</option>
+              <option value="curtain">Curtain on a U rail</option>
+              <option value="other">Cord or vertical slats</option>
+            </select>
+          </label>
+          <div data-controls>
+            <div class="studio-options v8-tiers" role="group" aria-label="How will you control your blinds?">
+              <button type="button" data-control="near">Nearby<small>Bluetooth</small></button>
+              <button type="button" data-control="mini">Remote<small>Hub Mini</small><span data-hub-cost="mini" hidden></span></button>
+              <button type="button" data-control="remote">Matter<small>Hub 2</small><span data-hub-cost="hub" hidden></span></button>
+              <button type="button" data-control="owned">Own hub<small>Check fit</small></button>
+            </div>
+          </div>
+          <label class="studio-field" data-quantity><span>Blinds</span>
+            <select data-windows>{Array.from({length:8},(_,i)=><option value={i+1}>{i+1}</option>)}</select>
+          </label>
+          <div class="shade-size" data-shade-size hidden>
+            <label>Shade width (inches)<input type="number" inputmode="decimal" min="0.01" step="any" data-shade-width placeholder="e.g. 28.5" aria-describedby="width-result"/></label>
+            <p id="width-result" role="status"></p>
+            <a data-other-size href={accessories.roller.url.split('?')[0]} rel="noopener noreferrer nofollow" target="_blank" hidden>Check other sizes at SwitchBot ↗</a>
+          </div>
+          <p data-unit-preview hidden></p>
+          <a data-wand-guide href="/product/switchbot-blind-tilt/#measure-wand" hidden>Check your wand diameter →</a>
+          <label data-measure class="studio-measure" hidden><input type="checkbox" data-measured/><span></span></label>
+        </div>
+        <div data-lamp-settings hidden>
+          <div class="studio-options" role="group" aria-label="Lamp function" data-lamp-kind>
+            <button type="button" data-lamp="switch">On / off</button>
+            <button type="button" data-lamp="dim">Dim</button>
+            <button type="button" data-lamp="color">Color</button>
+          </div>
+          <div class="studio-options" role="group" aria-label="Light color" data-colors hidden>
+            {['amber','blue','rose'].map(tone=><button type="button" data-tone={tone}><i></i>{tone}</button>)}
+          </div>
+        </div>
+        <div data-storage-settings class="studio-options" role="group" aria-label="Recording preference" hidden>
+          <button type="button" data-storage="local"><RoomIcon name="card"/>Local clips</button>
+          <button type="button" data-storage="cloud"><RoomIcon name="cloud"/>Cloud clips</button>
+        </div>
+        <template data-cleaning-icons>
+          <span data-illustration="camera"><RoomIcon name="battery" /></span>
+          <span data-illustration="tapo"><RoomIcon name="cable" /></span>
+          <span data-illustration="vacuum"><RoomIcon name="floor-map" /></span>
+          <span data-illustration="robot"><RoomIcon name="floor-cord" /></span>
+          <span data-illustration="botVacuum"><RoomIcon name="living-room" /></span>
+        </template>
+        <div class="room-picks" role="group" aria-label="Choose a device" hidden></div>
+        <strong class="camera-kit" data-camera-kit hidden></strong>
+        <div class="room-current" hidden>
+          <span class="room-picked"><span data-room-art aria-hidden="true"></span><span data-room-current></span></span>
+          <a data-room-spec target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
+          <small data-room-disclosure hidden>FlowHome may earn a commission from this link.</small>
+        </div>
+        <p class="studio-advice" data-advice aria-live="polite"></p>
+        <div class="camera-store" data-camera-store hidden>
+          <p><span data-camera-limit></span>FlowHome may earn a commission.</p>
+          {rows.filter(({id})=>id==='camera'||id==='tapo').map(({id,model})=>
+            <a data-camera-buy={id} hidden href={model.affiliateUrl} data-fh-amazon-cta data-asin={model.asin}
+              data-product-slug={model.slug} data-category={model.category} data-cta-position="home_camera_kit"
+              target="_blank" rel="nofollow sponsored noopener noreferrer">
+              Check {id==='camera'?'Blink Outdoor 4':'Tapo C120'} on Amazon ↗
+            </a>)}
+          <a data-camera-guide target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
+        </div>
+        <p data-system-check hidden></p>
+        <div class="lock-access" data-lock-access hidden>
+          <strong>Need control away from home?</strong>
+          <p data-access-cost></p>
+          <button type="button" data-hub-toggle aria-pressed="false">Add Hub Mini</button>
+        </div>
+        <label class="studio-measure room-check" hidden><input type="checkbox" data-room-check/><span></span></label>
+        <div class="studio-alt" hidden>
+          <p>Keeping your current hardware? We have no verified motor for it yet. If you’re replacing it, compare these two systems.</p>
+          <div class="studio-options"><button type="button" data-replace="roller">New roller shade</button><button type="button" data-replace="curtain">U-rail curtain</button></div>
+        </div>
+        <p data-fit-prompt role="status" class="studio-prompt">Choose a window type to see which hardware fits.</p>
+        <div class="room-direct" data-room-direct hidden>
+          <p><span data-direct-limit></span>FlowHome may earn a commission.</p>
+          <div data-direct-link></div>
+        </div>
+        <button type="button" data-to-plan aria-controls="studio-shopping" hidden>Review devices &amp; stores ↓</button>
+      </div>
+    </div>
+    <div class="studio-checkout" id="studio-shopping" hidden>
+      <div class="shop-band" id="room-store-options" tabindex="-1" role="group" aria-labelledby="plan-title">
+        <div><h3 data-summary-title id="plan-title" tabindex="-1">Your plan</h3>
+          <p data-estimate aria-live="polite"></p>
+          <p data-private-sum hidden></p>
+        </div>
+        <a href="#studio-budget" data-jump-budget>Set budget</a>
+      </div>
+      <div class="studio-products">
+          {rows.map(({id,model,art})=><div data-studio-item={id} data-product-card-slug={model.slug} data-asin={model.asin}
+            data-allowed-systems={documentedRole(model)?.systems}
+            data-name={model.name} data-category={model.category} data-thumb={thumbnailPath(art,240)} hidden>
+            <div class="studio-product">
+              <a href={'/product/'+model.slug+'/'} class="studio-model">
+                <img src={thumbnailPath(art,240)} width="62" height="62" loading="lazy" alt={getProductImageAlt(model)}/>
+                <span>{model.name} <b data-units></b><small>Check model &amp; fit →</small></span>
+              </a>
+              {model.brand==='SwitchBot' && <button class="studio-inspect" type="button" data-inspect={id}
+                aria-label={'Explore '+model.name+' in 3D'} aria-haspopup="dialog"><RoomIcon name="cube"/>3D</button>}
+            </div>
+            <p data-line-subtotal hidden></p>
+            <div data-local-offer data-offer-brand={model.brand} data-offer-model={model.model} hidden></div>
+            {model.affiliateUrl==='https://www.amazon.com/dp/'+model.asin+'?tag=flowhomedev-20' &&
+              <div data-backup-store hidden>
+                <a href={model.affiliateUrl} data-fh-amazon-cta data-asin={model.asin} data-product-slug={model.slug}
+                   data-category={model.category} data-cta-position="home_room" target="_blank"
+                   rel="nofollow sponsored noopener noreferrer">Check price on Amazon ↗</a>
+                <small>FlowHome may earn a commission. Check quantity and package at the store.</small>
+              </div>}
+          </div>)}
+          {Object.entries(accessories).map(([id,p])=><div data-studio-item={id} data-product-card-slug={p.slug} data-name={p.name} hidden>
+            <div class="studio-product"><a class="studio-model" href={p.url} target="_blank" rel="noopener noreferrer nofollow">
+              <RoomIcon name={symbols[id]??'blinds'} /><span>{p.name} <b data-units></b><small>Check specs at SwitchBot ↗</small></span>
+            </a></div>
+            <p data-line-subtotal hidden></p>
+            <div data-local-offer data-offer-brand="SwitchBot" data-offer-model={p.model} hidden></div>
+          </div>)}
+      </div>
+      <div class="studio-summary" id="studio-budget">
+        <div class="studio-totals">
+          <label class="studio-budget">Budget (USD)<input data-ceiling type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="Optional" aria-describedby="studio-budget-note" /></label>
+          <p id="studio-budget-note" data-plan-note role="status" hidden></p>
+          <button type="button" data-trim hidden></button>
+          <button type="button" data-untrim hidden>Undo budget change</button>
+        </div>
+        <div class="studio-keep">
+          <button type="button" data-keep><RoomIcon name="save"/><span>Save room plan</span></button>
+          <small data-save-details>One plan per room in this browser.</small>
+          <span role="status" data-kept></span>
+          <button type="button" data-undo hidden>Undo replacement</button>
+          <a data-saved-plan href="/cart/#my-home" hidden>View room plans →</a>
+        </div>
+      </div>
+      <section class="room-extras" aria-labelledby="room-extras-title" hidden>
+        <div class="extras-intro">
+          <h3 id="room-extras-title">Optional additions</h3>
+          <a href="#room-store-options" data-skip-extras>Back to stores ↑</a>
+        </div>
+        <button type="button" data-air-interest aria-expanded="false" aria-controls="room-additions" hidden>Also need air filtration?</button>
+        <p class="extras-note">We may earn a commission from these links. This can affect the order shown.</p>
+        <div class="room-additions" id="room-additions"></div>
+        <p data-room-price-note class="extras-note" hidden>We can’t confirm the total yet. Leave the budget blank to add an item without a verified price.</p>
+        <p class="room-change" role="status"></p>
+      </section>
+      <div class="studio-order">
+          <p data-model-note>Keep individual models in your Amazon list.</p>
+          <button type="button" class="studio-save"><RoomIcon name="save"/><span>Save setup</span></button>
+          <a href="/cart/" class="studio-review" hidden>Review saved devices →</a>
+          <p role="status" class="studio-feedback" hidden></p>
+      </div>
+    </div>
+  </div>
+  <div class="studio-caption">
+    <span>Illustrations and simulated effects. Check model, fit and package before buying.</span>
+    <button type="button" data-reset>Reset preview</button>
+  </div>
+  <SwitchBotViewer>
+    {rows.filter(({id})=>id==='blinds'||id==='hub').map(({model})=>
+      <div data-viewer-store data-product-card-slug={model.slug} hidden>
+        <div data-local-offer data-offer-brand={model.brand} data-offer-model={model.model} hidden></div>
+      </div>)}
+  </SwitchBotViewer>
+</section>
+<script>
+  import { initStudio } from '../lib/setup-studio';
+  const studio=document.querySelector<HTMLElement>('#studio');
+  if (studio) initStudio(studio);
+</script>

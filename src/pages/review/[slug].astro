@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import ReviewLayout from '../../layouts/ReviewLayout.astro';
 import RelatedProducts from '../../components/RelatedProducts.astro';
+import { getInstallationEvidence, getInstallationSummary } from '../../lib/product-installation';
 
 export async function getStaticPaths() {
   const reviews = await getCollection('reviews');
@@ -13,8 +14,17 @@ const { Content } = await render(review);
 const products = await getCollection('products');
 const product = products.find((p) => p.data.slug === review.data.productSlug);
 const reviewData = { ...review.data, slug: review.id };
+const setup = product && getInstallationSummary(getInstallationEvidence(product.data));
 ---
 <ReviewLayout review={reviewData} product={product?.data}>
+  {product?.data.catalogActive && <aside class="not-prose mb-6 rounded-xl bg-teal-50 p-4 text-slate-800">
+    <strong>Before you order the {product.data.name}</strong>
+    {setup && <p class="mt-2 text-base">{setup}</p>}
+    <nav class="flex flex-wrap gap-x-5 text-base font-bold text-teal-900" aria-label="Check the reviewed model">
+      <a class="inline-flex min-h-11 items-center underline" href={'/product/'+product.data.slug+'/#installation-checks'}>Check installation</a>
+      <a class="inline-flex min-h-11 items-center underline" data-fh-track="compare_open" data-cta-position="review_compare" href={'/compare/#pick-'+product.data.slug}>Compare models</a>
+    </nav>
+  </aside>}
   <Content />
   {product && <RelatedProducts products={[product]} title="Product covered in this review" />}
 </ReviewLayout>

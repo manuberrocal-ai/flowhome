@@ -1,5 +1,6 @@
 import { hasAnalyticsConsent, shouldReloadOptionalAnalytics } from './consent';
 import { ANALYTICS_EVENT_FIELDS } from './analytics-fields.js';
+import { isSwitchBotDestination } from './cj-switchbot-link';
 
 const OPTIONAL_SCRIPT_SELECTOR = '[data-flowhome-optional-analytics]';
 const RUNTIME_LOADED_FLAG = '__flowhomeOptionalAnalyticsLoaded';
@@ -60,6 +61,7 @@ function sanitizePathname(value: unknown) {
 }
 
 function cleanValue(key: string, value: unknown) {
+  if (key === 'setup_task') return typeof value === 'string' && /^(blinds|lighting|movie|cleaning|camera|voice|bedside|air|lock|doorbell)$/.test(value) ? value : undefined;
   if (key === 'discount') return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100 ? value : undefined;
   if (key === 'result_count' || key === 'assignment_bucket') return typeof value === 'number' && Number.isInteger(value) && value >= 0 && (key === 'assignment_bucket' ? value <= 9999 : value <= 100) ? value : undefined;
   if (key === 'estimated_savings') return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000 ? value : undefined;
@@ -301,12 +303,45 @@ function stopOptionalAnalytics() {
   window.location.reload();
 }
 
+// Fixed buckets only. Never transmit a retailer URL, cart contents or room settings.
+function retailerPosition(element: HTMLElement) {
+  const seller = element.dataset.shop === 'switchbot' ? 'switchbot' : 'retailer';
+  const area = element.hasAttribute('data-room-spec') ? 'fit'
+    : element.closest?.('[data-viewer-store]') ? 'viewer'
+    : element.closest?.('[data-extra]') ? 'addon'
+    : element.closest?.('[data-studio-item]') ? 'studio'
+    : element.closest?.('#store-choices') ? 'profile'
+    : element.closest?.('[data-catalog-item]') ? 'catalog'
+    : element.closest?.('[data-compare-picker]') ? 'comparison'
+    : element.closest?.('[data-search-extra], #search-results') ? 'search'
+    : window.location.pathname.startsWith('/quiz/') ? 'quiz'
+    : window.location.pathname.startsWith('/cart/') ? 'plan'
+    : window.location.pathname.startsWith('/deals/') ? 'deals' : 'editorial';
+  return seller + '_' + area;
+}
+
+// Classify the link locally. Do not copy URLs, PIDs or SIDs into the data layer.
+function retailerEvent(element: HTMLElement) {
+  if (element.dataset.shop === 'switchbot' && element.tagName === 'A') {
+    try {
+      const href = (element as HTMLAnchorElement).href;
+      const source = new URL(href).searchParams.get('url');
+      if (isSwitchBotDestination(element.dataset.productSlug || '', source, href, true)) return 'cj_click';
+    } catch { /* An invalid destination cannot count as an affiliate exit. */ }
+  }
+  return 'retailer_click';
+}
+
 function pageParameters(element: HTMLElement) {
   const body = document.body;
   const parameters: Record<string, unknown> = {
     page_type: body.dataset.pageType || 'page',
-    cta_position: element.dataset.ctaPosition || 'content',
+    cta_position: element.dataset.fhTrack === 'retailer_click' ? retailerPosition(element) : element.dataset.ctaPosition || 'content',
   };
+  if (element.dataset.fhTrack === 'retailer_click') {
+    const mode = element.closest<HTMLElement>('#studio')?.dataset.mode;
+    if (mode) parameters.setup_task = mode;
+  }
   if (element.dataset.discount?.trim()) parameters.discount = Number(element.dataset.discount);
   if (element.dataset.productSlug) parameters.product_slug = element.dataset.productSlug;
   if (element.dataset.category) parameters.category = element.dataset.category;
@@ -327,7 +362,8 @@ function setupEventDelegation() {
     if (eventName === 'list_add') return;
     if (eventName) {
       const parameters = { ...pageParameters(element), dedupe_key: element.dataset.fhDedupeKey || undefined };
-      if (element.hasAttribute('data-fh-amazon-cta')) trackOutboundEvent(eventName, parameters);
+      if (eventName === 'retailer_click') trackOutboundEvent(retailerEvent(element), parameters);
+      else if (element.hasAttribute('data-fh-amazon-cta')) trackOutboundEvent(eventName, parameters);
       else trackEvent(eventName, parameters);
     }
   });

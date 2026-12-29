@@ -1,0 +1,284 @@
+---
+interface Props { featured?: boolean; passive?: boolean; deals?: boolean; }
+const { featured = false, passive, deals } = Astro.props;
+---
+{passive ? <div data-live-catalog data-passive hidden/> : <section data-promotions={deals} class="live-catalog editorial-section" hidden data-live-catalog data-featured-only={featured ? 'true' : 'false'} aria-labelledby="verified-updates-heading">
+  <div class="editorial-heading"><div><p class="eyebrow">Worth another look</p><h2 id="verified-updates-heading">{deals ? 'Current retailer promotions' : 'New verified retailer updates'}</h2></div><a href="/rss.xml" class="editorial-link">Follow our research →</a></div>
+  <p data-live-empty class="live-empty">No current retailer updates to show. Explore our <a href="/best/">buying guides</a> while we check the next additions.</p>
+  <div data-live-items class="live-items"></div>
+</section>}
+<script>
+  import {publishOffers,publishLinks,validStoreLink,checkPricePanel,type StoreLink,type Offer} from '../lib/local-offers';
+  import {roomDestination} from '../lib/room-routes';
+  import {isSwitchBotDestination, neutralOfferPage} from '../lib/cj-switchbot-link';
+  import {addSwitchBotHeader, addSwitchBotSymbol, channelOffer, channelLinks, trackingHosts} from '../lib/switchbot-channel';
+  const roots = [...document.querySelectorAll<HTMLElement>('[data-live-catalog]')];
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) &&
+    !!document.querySelector('meta[name="flowhome-local-catalog"][content="v1"]');
+  const hosts = trackingHosts(import.meta.env.PUBLIC_SWITCHBOT_TRACKING_HOSTS);
+  const directPid = import.meta.env.PUBLIC_US_OFFERS_PID;
+  const permittedPage = () => local || !directPid || (location.hostname==='flowhome.dev' &&
+    neutralOfferPage(location.pathname+location.search+location.hash));
+  if (roots.length && (local || (location.protocol==='https:' && hosts.length>0))) {
+    let busy = false;
+    let lastRefresh = 0;
+    let currentOffers: Offer[] = [];
+    let currentLinks:StoreLink[]=[];
+    type StoreCheck = {slug:string;model:string;pack:string;observedAt:string;validUntil:string;
+      merchant?:'SwitchBot'|'Levoit'|'Wyze';card?: {name:string;category:string;purpose:string;conditions:string}} & (
+      {available:true;price:number;currency:'USD';url:string} | {available:false}
+    );
+    let checksOnPage: StoreCheck[] = [];
+    let verifiedStock = false;
+    let lastContent = '';
+    function validCheck(p: StoreCheck) {
+      if (!p || typeof p.model!=='string' || typeof p.pack!=='string' ||
+        !(Date.parse(p.observedAt)<=Date.now() && Date.now()<Date.parse(p.validUntil) &&
+          Date.parse(p.validUntil)-Date.parse(p.observedAt)<=86400000)) return false;
+      if (p.merchant) {
+        const host=new Map([['Levoit','levoit.com'],['Wyze','www.wyze.com'],['SwitchBot','us.switch-bot.com']]).get(p.merchant);
+        if(!local || !host || !/^study-[a-z0-9-]+$/.test(p.slug) || !p.card) return false;
+        return p.available===false || (p.available===true && p.currency==='USD' && p.price>0 && Number.isFinite(p.price) &&
+          typeof p.url==='string' && p.url.startsWith('https://'+host+'/products/'+p.slug.slice(6)+'?variant=') &&
+          /^https:\/\/[a-z.-]+\/products\/[a-z0-9-]+\?variant=[1-9]\d+$/.test(p.url));
+      }
+      if(!/^switchbot-[a-z0-9-]+$/.test(p.slug)) return false;
+      return p.available===false || (p.available===true && p.currency==='USD' && p.price>0 && Number.isFinite(p.price) &&
+        typeof p.url==='string' && /^https:\/\/us\.switch-bot\.com\/products\/[a-z0-9-]+\?variant=[1-9]\d+$/.test(p.url));
+    }
+    const valid = (p: Offer) => {
+      try { const url = new URL(p.url); return /^[a-z0-9-]+$/.test(p.slug) && ['name', 'store', 'purpose', 'conditions'].every(k => typeof p[k as keyof Offer] === 'string') && url.protocol === 'https:' && !url.username && !url.password && !/(^|\.)amazon\./i.test(url.hostname) && p.currency === 'USD' && Number.isFinite(p.price) && p.price > 0 && Date.parse(p.observedAt) <= Date.now() && Date.parse(p.validUntil) > Date.now(); } catch { return false; }
+    };
+    const node = (tag: string, text: string, className = '') => { const element = document.createElement(tag); element.textContent = text; element.className = className; return element; };
+    function offerPanel(p: Offer) {
+      const panel = node('div', '', 'verified-offer');
+      panel.dataset.expiresAt = p.validUntil;
+      panel.dataset.price = String(p.price);
+      if(p.affiliate && p.store==='SwitchBot') {
+        panel.classList.add('switchbot-check');
+        const head=node('div','','sb-shop');
+        head.append(node('b','SwitchBot US'),node('span','In stock','sb-in'));
+        panel.append(head);
+      }
+      const model=p.model||p.name;
+      panel.append(node('p',p.pack?.startsWith(model) ? p.pack : model+' · '+(p.pack || 'Confirm package contents.'),'offer-date'));
+      panel.append(node('strong', new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(p.price)));
+      if (p.affiliate) panel.append(node('p', 'FlowHome may earn a commission from this link.', 'offer-date'));
+      const a = document.createElement('a'); a.textContent = `Check on ${p.store} ↗`; a.href = p.url; a.rel = 'nofollow sponsored noopener noreferrer'; a.target = '_blank'; a.className = 'editorial-button';
+      a.dataset.shop = p.store === 'SwitchBot' ? 'switchbot' : 'retailer';
+      a.dataset.fhTrack = 'retailer_click'; a.dataset.productSlug=p.slug; a.dataset.ctaPosition='retailer_offer';
+      panel.append(a, node('p', `Price checked ${new Date(p.observedAt).toLocaleString('en-US')}. Confirm price and availability at the retailer.`, 'offer-date'));
+      return panel;
+    }
+    function storePanel(p: StoreCheck) {
+      const panel=node('aside','','switchbot-check');
+      panel.dataset.expiresAt=p.validUntil;
+      if (verifiedStock) panel.dataset.verifiedStock=p.slug;
+      else panel.dataset.privateStoreCheck=p.slug;
+      const seller=p.merchant??'SwitchBot';
+      panel.setAttribute('aria-label',seller+' US store check');
+      const head=node('div','','sb-shop');
+      head.append(node('strong',seller+' US'),node('span',p.available?'In stock':'Out of stock',p.available?'sb-in':'sb-out'));
+      const detail=node('div','','sb-detail');
+      if(p.available) {
+        if(!verifiedStock) panel.dataset.referenceUsd=String(p.price);
+        detail.append(node('strong','$'+p.price.toFixed(2)));
+      }
+      detail.append(node('span',p.pack+' · Direct from '+seller));
+      panel.append(head,detail);
+      if(p.available) {
+        const link=node('a','View at '+seller+' ↗','editorial-button');
+        link.setAttribute('href',p.url); link.setAttribute('rel','noopener noreferrer nofollow'); link.setAttribute('target','_blank');
+        panel.append(link);
+      }
+      const stamp=new Date(p.observedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+      panel.append(node('small','Checked '+stamp));
+      if (!verifiedStock) panel.append(node('small','Private preview · No affiliate commission','sb-label'));
+      return panel;
+    }
+    function render(products: Offer[], checks: StoreCheck[] = [], links:StoreLink[] = []) {
+      products = [...new Map(products.filter(valid).map(p => [p.slug, p])).values()];
+      products = products.filter(p => {
+        const slot = document.querySelector<HTMLElement>(`[data-product-card-slug="${p.slug}"] [data-local-offer]`);
+        return !slot || (!!p.brand && !!p.model && slot.dataset.offerBrand === p.brand && slot.dataset.offerModel === p.model);
+      });
+      const nextChecks=checks.filter(validCheck).filter(p=>!products.some(o=>o.slug===p.slug));
+      // Preserve focus and pagination when only the response timestamp changed.
+      const filtered=links.filter(l=>validStoreLink(l)&&!nextChecks.some(c=>c.slug===l.slug&&!c.available));
+      const content=JSON.stringify([products,nextChecks,verifiedStock,filtered]);
+      if(content===lastContent) return;
+      currentOffers = products;
+      currentLinks=filtered;
+      publishLinks(currentLinks);
+      checksOnPage = nextChecks;
+      publishOffers(products);
+      const promoted = products.some(p=>p.promotion===true);
+      for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-offer-nav]')) {
+        a.dataset.liveDeal = promoted ? 'true' : '';
+        const deals = promoted || Number(a.dataset.navUntil)>Date.now();
+        a.href = deals ? '/deals/' : '/compare/';
+        a.textContent = deals ? 'Deals' : 'Compare';
+        if (location.pathname===a.pathname) a.setAttribute('aria-current','page');
+        else a.removeAttribute('aria-current');
+      }
+      const emptyDeal = document.querySelector<HTMLElement>('[data-deals-empty]');
+      if (emptyDeal) emptyDeal.hidden = promoted;
+      const featuredSlugs = new Set(products.filter(p => p.featured).map(p => p.slug));
+      document.querySelectorAll<HTMLElement>('.editorial-product-grid [data-product-card-slug]').forEach(card => { card.hidden = featuredSlugs.has(card.dataset.productCardSlug ?? ''); });
+      document.querySelectorAll('[data-local-offer]').forEach(e => { e.replaceChildren(); (e as HTMLElement).hidden = true; });
+      for (const p of products) for (const card of document.querySelectorAll<HTMLElement>(`[data-product-card-slug="${p.slug}"]`)) {
+        const slot = card.querySelector<HTMLElement>('[data-local-offer]'); if (slot) {
+          const panel=offerPanel(p);
+          const pack=card.querySelector('[data-package]')?.textContent;
+          if (!p.pack && pack && panel.firstElementChild) panel.firstElementChild.textContent=pack;
+          slot.append(panel); slot.hidden = false;
+        }
+      }
+      // Research prices never enter public offers, price filters, the quiz or tracking.
+      for(const link of currentLinks){
+        if(products.some(p=>p.slug===link.slug))continue;
+        const slots=document.querySelectorAll<HTMLElement>('[data-product-card-slug="'+link.slug+'"] [data-local-offer]');
+        for(const slot of slots){
+          if(!slot.hidden||slot.dataset.offerBrand!=='SwitchBot')continue;
+          const panel=checkPricePanel(link);
+          slot.append(panel);
+          slot.hidden=false;
+        }
+      }
+      for (const p of checksOnPage) {
+        const slots = document.querySelectorAll<HTMLElement>('[data-product-card-slug="'+p.slug+'"] [data-local-offer]');
+        for (const slot of slots) {
+          if(!slot.hidden || slot.dataset.offerBrand!=='SwitchBot' || slot.dataset.offerModel!==p.model) continue;
+          slot.append(storePanel(p)); slot.hidden=false;
+        }
+      }
+      const unpriced=currentLinks.flatMap(link=>{
+        const card=link.card;
+        if(products.some(p=>p.slug===link.slug)||!card||
+          ![card.name,card.category,card.purpose,card.conditions].every(v=>typeof v==='string'&&v.trim()&&v.length<=240))return [];
+        return [{...card,slug:link.slug,brand:'SwitchBot',model:card.name,installation:null,link}];
+      });
+      const grid = document.querySelector('.catalog-results-grid');
+      if (grid) {
+        const staticSlugs = new Set([...grid.querySelectorAll<HTMLElement>('[data-catalog-item]:not([data-live-generated]) [data-product-card-slug]')].map(card => card.dataset.productCardSlug));
+        // Private cards can be filtered by text, category and checked stock. Keep
+        // them out of publishOffers, budget matching and retailer analytics.
+        const previews = local && !verifiedStock ? nextChecks.flatMap(check => {
+          if (!check.card || typeof check.card.conditions!=='string' || check.card.conditions.length>240 ||
+            ![check.card.name,check.card.category,check.card.purpose].every(s=>typeof s==='string' && s.trim() && s.length<=240)) return [];
+          return [{...check.card,slug:check.slug,model:check.model,brand:check.merchant??'SwitchBot',installation:null,check}];
+        }) : [];
+        const additions = [...products,...previews,...unpriced].filter(p => !staticSlugs.has(p.slug));
+        for (const item of grid.querySelectorAll<HTMLElement>('[data-live-generated]')) {
+          if (!additions.some(p => p.slug === item.dataset.liveGenerated)) item.remove();
+        }
+        for (const p of additions) {
+          let item = grid.querySelector<HTMLElement>(`[data-live-generated="${p.slug}"]`);
+          const signature = JSON.stringify(p);
+          if (item?.dataset.offerSignature === signature) continue;
+          if (!item) { item = document.createElement('div'); item.dataset.catalogItem = ''; item.dataset.liveGenerated = p.slug; grid.append(item); }
+          item.dataset.offerSignature = signature;
+          item.dataset.name = p.name; item.dataset.brand = p.brand ?? ''; item.dataset.model = p.model ?? '';
+          item.dataset.category = p.category ?? ''; item.dataset.installation = p.installation ?? '';
+          const article = node('article', '', 'live-product'); article.dataset.productCardSlug = p.slug;
+          if ('check' in p||'link' in p) addSwitchBotSymbol(article,p);
+          else addSwitchBotHeader(article,p);
+          article.append(node('h2', p.name), node('p', p.purpose));
+          if(p.conditions) article.append(node('p', p.conditions));
+          if (!p.installation) article.append(node('p', 'Setup effort not yet verified.', 'editorial-note'));
+          article.append('check' in p ? storePanel(p.check) : 'link' in p ? checkPricePanel(p.link) : offerPanel(p));
+          const destination=roomDestination(p.slug);
+          if(destination && !('check' in p)){
+            const plan=document.createElement('a');
+            plan.href=destination;
+            plan.textContent='Build a setup with this model →';
+            plan.className='sb-compare';
+            article.append(plan);
+          }
+          if (article.classList.contains('sb-model') && ['smart-blinds','smart-lock','robot-vacuum','air-purifier'].includes(p.category??'')) {
+            const guide=document.createElement('a');
+            guide.href='/category/'+p.category+'/';
+            guide.textContent='Compare '+p.category!.replaceAll('-',' ')+' options →';
+            guide.className='sb-compare';
+            article.append(guide);
+          }
+          item.replaceChildren(article);
+        }
+        const items = [...grid.querySelectorAll<HTMLElement>('[data-catalog-item]')];
+        const ranked = new Map(products.filter(p => p.featured).map((p, i) => [p.slug, i]));
+        items.sort((a, b) => (ranked.get(a.querySelector<HTMLElement>('[data-product-card-slug]')?.dataset.productCardSlug ?? '') ?? 999) - (ranked.get(b.querySelector<HTMLElement>('[data-product-card-slug]')?.dataset.productCardSlug ?? '') ?? 999)
+          || (a.dataset.name ?? '').localeCompare(b.dataset.name ?? '', 'en'));
+        if (!grid.contains(document.activeElement)) items.forEach(item => grid.append(item));
+        const order = document.querySelector('#catalog-order-label');
+        if (order) order.textContent = ranked.size ? 'Eligible featured first · Others A–Z' : 'A–Z · Not a rating-based ranking';
+        document.dispatchEvent(new CustomEvent('flowhome:catalog-updated'));
+      }
+      for (const root of roots) {
+        if (root.hasAttribute("data-passive")) continue;
+        const list = root.querySelector('[data-live-items]')!; list.replaceChildren();
+        const search = document.querySelector('#search-results');
+        const known = search ? new Set(JSON.parse(search.getAttribute('data-search-products') || '[]').map((entry:{slug:string})=>entry.slug)) : new Set();
+        const selected = root.hasAttribute("data-promotions") ? products.filter(p=>p.promotion===true) : [...products,...(search?unpriced:[])].filter(p => !known.has(p.slug)).filter(p => root.dataset.featuredOnly === 'true' ? ('featured' in p&&p.featured) : !grid && !document.querySelector(`[data-product-card-slug="${p.slug}"]`));
+        for (const p of selected) {
+          const article = node('article', '', 'live-product');
+          if (search) {
+            article.dataset.searchExtra = p.slug;
+            Object.assign(article.dataset,{name:p.name,brand:p.brand??'',model:p.model??'',category:p.category??''});
+          }
+          article.append(node('h3', p.name), node('p', p.purpose), node('p', p.conditions), 'link' in p?checkPricePanel(p.link):offerPanel(p));
+          const destination=search&&roomDestination(p.slug);
+          if(destination){
+            const plan=document.createElement('a');
+            plan.href=destination;
+            plan.textContent='Check fit in your room →';
+            plan.className='sb-compare';
+            article.append(plan);
+          }
+          list.append(article);
+        }
+        const empty = root.querySelector<HTMLElement>('[data-live-empty]'); if (empty) empty.hidden = selected.length > 0;
+        root.hidden = selected.length === 0;
+        if (search) document.dispatchEvent(new CustomEvent('flowhome:catalog-updated'));
+      }
+      lastContent=content;
+      document.dispatchEvent(new Event('flowhome:retail-rendered'));
+    }
+    async function refresh() {
+      if (!permittedPage()) { if (currentOffers.length || checksOnPage.length || currentLinks.length) render([]); lastRefresh=0; return; }
+      if (busy || Date.now() - lastRefresh < 60000) return; busy = true; lastRefresh = Date.now();
+      try {
+        const response = await fetch(local ? '/__local/catalog' : directPid ? '/api/catalog/offers' : '/api/catalog/switchbot',
+          { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(5000) });
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if(data.schemaVersion!==1 || !Array.isArray(data.products) || data.products.length>60) throw Error();
+        const age=Date.now()-Date.parse(data.generatedAt);
+        if(!local && !(age>=-60000 && age<300000)) throw Error();
+        const products: Offer[]=local ? data.products.filter((p:Offer & {switchBotDirect?:boolean;sourceUrl?:string})=>
+          p.switchBotDirect!==true || (p.store==='SwitchBot' && p.affiliate===true &&
+            isSwitchBotDestination(p.slug,p.sourceUrl,p.url,true))) : data.products.filter((p:Offer)=>channelOffer(p,hosts,directPid));
+        if (!permittedPage()) { render([]); return; }
+        const soldOut: StoreCheck[]=Array.isArray(data.unavailable) ? data.unavailable.filter((p:StoreCheck)=>p?.available===false).slice(0,60) : [];
+        verifiedStock=!local || soldOut.length>0;
+        const privateChecks=verifiedStock ? [] : [data.switchBotPreview,data.marketPreview].flatMap(v=>Array.isArray(v)?v.slice(0,60):[]);
+        const links=local ? (Array.isArray(data.storeLinks)?data.storeLinks.slice(0,60):[])
+          : data.products.length===0&&Array.isArray(data.unavailable)&&!data.unavailable.length
+            ? channelLinks(data.storeLinks,hosts,directPid) : [];
+        render(products,verifiedStock ? soldOut : privateChecks,links);
+      }
+      catch { render([]); } finally { busy = false; }
+    }
+    void refresh();
+    window.addEventListener('hashchange',()=>void refresh());
+    window.addEventListener('popstate',()=>void refresh());
+    const expire = () => {
+      if (currentOffers.some(p=>!valid(p)) || checksOnPage.some(p=>!validCheck(p)) ||
+          currentLinks.some(l=>!validStoreLink(l))) render(currentOffers,checksOnPage,currentLinks);
+    };
+    let timer = setInterval(() => { expire(); void refresh(); }, 1000);
+    // Fetch at most once a minute; expiry checks above remain local and immediate.
+    window.addEventListener('pagehide', () => clearInterval(timer));
+    window.addEventListener('pageshow', event => { if (event.persisted) { expire(); lastRefresh = 0; void refresh(); timer = setInterval(() => { expire(); void refresh(); }, 1000); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { expire(); void refresh(); } });
+  }
+</script>

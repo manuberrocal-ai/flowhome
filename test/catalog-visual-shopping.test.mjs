@@ -14,7 +14,7 @@ test('catalog progressive enhancement keeps content available and exposes honest
   assert.match(catalog, /All categories<\/button>/);
   assert.match(catalog, /not compatibility guarantees/);
   assert.match(catalog, /window.addEventListener\('popstate'/);
-  assert.match(catalog, /readCatalogFilters\(location.search, allowedCategories\)/);
+  assert.match(catalog, /readCatalogFilters\(location.search, \[\.\.\.category.options\]/);
   assert.match(catalog, /id="catalog-empty-reset"/);
   assert.match(catalog, /search.focus\(\)/);
   assert.match(catalog, /@media \(max-width: 380px\)\s*\{\s*\.catalog-filter-bar \{ grid-template-columns: minmax\(0, 1fr\); \}/);

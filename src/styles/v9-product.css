@@ -1,0 +1,63 @@
+/* V9. The shop with a verified offer leads. All alternatives remain explicit. */
+.v9-profile {color:#10324d;}
+.v9-profile #store-choices {scroll-margin-top:92px}
+.v9-profile > section:first-of-type {box-shadow:0 14px 37px #0c344e12,0 2px 6px #0c344e0b}
+.v9-profile header {background:linear-gradient(136deg,#fff 25%,#eff9fa);isolation:isolate}
+.v9-profile header h1 {letter-spacing:-.045em;text-wrap:balance}
+.v9-profile .fit-snapshot {display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,22%);align-items:center;gap:14px;margin:16px 0 8px}
+.v9-profile .fit-snapshot p {font-size:1rem;line-height:1.55;max-width:62ch}
+.v9-profile .fit-snapshot img {width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;filter:drop-shadow(0 6px 6px #12324a14)}
+.v9-profile .fit-snapshot a,.v9-profile .choose-compare {display:inline-flex;align-items:center;min-height:44px;color:#00635d;text-decoration:underline;text-underline-offset:4px;font-weight:720;font-size:.9rem}
+.v9-profile .profile-shortcut {display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+.v9-profile .choose-compare[hidden] {display:none}
+.v9-profile .profile-shortcut .pack-note {display:block;flex-basis:100%;font-size:.88rem;line-height:1.45;color:#344f63;margin:.3rem 0}
+.v9-profile .reconsider {margin-top:14px;padding:12px 16px;border-left:3px solid #c38225;background:#fff8eb;color:#593e1a;border-radius:0 10px 10px 0}
+.v9-profile .wand-check {background:#eef6fa;border:1px solid #b5cfdd;border-radius:13px;padding:0 15px;margin:10px 0 14px;scroll-margin-top:94px;font-size:.94rem;line-height:1.5}
+.v9-profile .wand-check summary {padding:13px 0;min-height:48px;cursor:pointer;font-weight:760}
+.v9-profile .wand-check summary span {display:inline-block;color:#095c5c;font-size:.88rem;font-weight:620;margin-left:6px}
+.v9-profile .wand-guide {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.v9-profile .wand-guide svg {width:132px;max-width:100%;margin-inline:auto}
+.v9-profile .wand-guide p {flex:1 1 235px}
+.v9-profile .wand-check label:not([hidden]) {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 8px;font-weight:710}
+.v9-profile .wand-check input {min-height:46px;padding:8px 12px;font-size:1rem;background:white;border:1px solid #678b9f;border-radius:8px;width:120px}
+.v9-profile .wand-check input:focus-visible {outline:3px solid #00736c;outline-offset:3px}
+.v9-profile .wand-check a:not([hidden]) {display:inline-flex;min-height:44px;align-items:center;color:#006059;font-weight:730;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;margin:4px 14px 4px 0}
+.v9-profile .wand-check .wand-plan:not([hidden]) {background:#00665c;color:white;padding:9px 13px;text-decoration:none;border-radius:9px}
+.v9-profile #wand-feedback {margin-bottom:8px}
+.v9-profile #wand-feedback[data-match=listed] {color:#005f4a}
+.v9-profile #wand-feedback:is([data-match=unlisted],[data-match=invalid]) {color:#822f09}
+.v9-profile #store-choices:has(.verified-offer[data-price]) {margin-bottom:12px}
+.v9-profile #store-choices .verified-offer {border-radius:16px;background:#e4f6f2;border:1px solid #b2ded7;padding:16px}
+.v9-profile #store-choices:has(.verified-offer[data-price]) + .profile-shortcut .editorial-button {background:#fff;color:#0a3856;border:1px solid #7195a8;box-shadow:none;font-size:.95rem;line-height:1.38;text-align:center;min-height:46px}
+.v9-profile #store-choices:has(.verified-offer[data-price]) + .profile-shortcut .editorial-button:is(:hover,:focus-visible) {background:#e2f0f5;color:#062b42}
+.v9-profile .profile-fold {border-top:1px solid #cedeeb;margin-block:16px}
+.v9-profile .profile-fold>summary {cursor:pointer;color:#154668;font-weight:730;line-height:1.45;font-size:1rem;padding:16px 0}
+.v9-profile .profile-fold>summary::marker {color:#08776f}
+.v9-profile .profile-fold[open]>summary {color:#00635d}
+.v9-profile .profile-fold[open] {overflow-wrap:anywhere}
+.v9-profile #buying-context-title {font-size:1.23rem;line-height:1.3}
+.v9-profile .prose {font-size:1rem;line-height:1.6}
+.v9-profile .prose h2 {font-size:1.25rem;letter-spacing:-.02em;margin-top:1.1em}
+.v9-profile :is(a,summary):focus-visible {outline:3px solid #00736c;outline-offset:4px}
+@media(min-width:660px){
+  .v9-profile #store-choices .verified-offer {display:grid;grid-template-columns:1fr minmax(200px,42%);gap:5px 16px;align-items:center}
+  .v9-profile #store-choices .verified-offer .sb-shop,.v9-profile #store-choices .verified-offer .offer-date:last-child {grid-column:1/-1}
+  .v9-profile #store-choices .verified-offer .editorial-button {grid-column:2;grid-row:2/5}
+  .v9-profile #store-choices .verified-offer .offer-date:nth-of-type(2) {grid-column:1}
+}
+@media(max-width:640px){
+  .v9-profile .fit-snapshot {margin:8px 0;gap:10px}
+  .v9-profile .fit-snapshot p {font-size:.9rem}
+  .v9-profile .profile-shortcut {gap:2px 12px}
+  .v9-profile .profile-shortcut .editorial-button {width:100%;justify-content:center}
+  .v9-profile [data-image-fallback-scope] > .h-44 {display:none}
+  .v9-profile > section.prose {padding:18px}
+  .v9-profile #store-choices .verified-offer {padding:13px}
+}
+@media(max-width:425px){
+  .v9-profile .fit-snapshot {grid-template-columns:minmax(0,1fr) 72px;align-items:start}
+  .v9-profile .fit-snapshot div{display:contents}
+  .v9-profile .fit-snapshot a{grid-column:1/-1;grid-row:2;min-height:44px}
+  .v9-profile .fit-snapshot img{grid-column:2;grid-row:1;align-self:center}
+  .v9-profile header {padding:16px}
+}

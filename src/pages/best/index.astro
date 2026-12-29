@@ -3,6 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const lists = (await getCollection('best-of')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const tasks=[
+  ['automate-blinds','bedroom','Measure blinds & curtains'],
+  ['smart-lamp','living-room','Choose a plug or bulb'],
+  ['front-door','entryway','Plan a door camera'],
+];
 ---
 <BaseLayout title="Best Smart Home Picks | FlowHome" description="Browse FlowHome best-of smart home buying guides for starter kits, robot vacuums, security basics, and more." canonicalURL="https://flowhome.dev/best/">
   <section class="premium-page-hero">
@@ -10,6 +15,12 @@ const lists = (await getCollection('best-of')).sort((a, b) => a.data.title.local
     <h1 class="mt-2 text-4xl font-black text-slate-950">Best smart home picks</h1>
     <p class="mt-4 max-w-3xl text-lg text-slate-600">Curated shortlists for common smart home goals, from starter kits to cleaning automation and basic security.</p>
   </section>
+  <nav aria-label="Plan by room" class="mt-6 grid gap-4 md:grid-cols-3">
+    {tasks.map(([slug,image,title])=><a href={'/plans/'+slug+'/'} class="flex items-center gap-3 overflow-hidden rounded-2xl bg-slate-900 pr-3 font-bold text-white shadow-md hover:bg-teal-900">
+      <img src={'/images/editorial/'+image+'-640.webp'} width="100" height="86" alt="" class="h-24 w-1/3 object-cover"/>
+      <span>{title} →</span>
+    </a>)}
+  </nav>
   <section class="mt-8 grid gap-6 md:grid-cols-3">
     {lists.map((list) => <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <p class="text-sm font-bold uppercase tracking-wide text-blue-700">{list.data.category.replaceAll('-', ' ')}</p>

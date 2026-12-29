@@ -15,7 +15,7 @@ test('mobile submenus change layout immediately while panel and chevron motion r
   assert.ok(submenu);
   assert.match(submenu, /transition:\s*none;/);
   assert.doesNotMatch(header, /transition:[^;]*(?:max-height|padding-bottom)/);
-  assert.match(header, /\.mobile-nav-group\.is-open \.mobile-submenu\s*\{ max-height: 42rem; padding-bottom: 0\.55rem; \}/);
+  assert.match(header, /\.mobile-nav-group\.is-open \.mobile-submenu\s*\{ display:\s*grid; \}/);
   assert.match(header, /\.mobile-chevron \{ transition: transform 180ms ease; \}/);
   assert.match(header, /@keyframes mobileMenuDown \{ from \{ opacity: 0; transform: translateY\(-8px\); \}/);
   assert.match(header, /if \(submenu\) submenu\.inert = !isOpen/);
@@ -61,10 +61,15 @@ test('saved-list header count follows local store updates without taking the doc
   let items = [];
   let update;
   let onNavigation;
+  let rooms = [];
+  let refreshRooms;
+  const browserEvents = {};
   const count = { textContent: '0', hidden: true };
   const dockCount = { textContent: 'unchanged' };
   runInNewContext(stripTypeScriptTypes(counterCode), {
-    getCartStore: () => ({ getItems: () => items, subscribe: (callback) => { update = callback; } }),
+    getCartStore: () => ({ getNamespace: ()=>'local',getItems: () => items, subscribe: (callback) => { update = callback; } }),
+    roomRecords: (namespace)=>{assert.equal(namespace,'local');return rooms;},
+    window: { addEventListener: (event,callback)=>{browserEvents[event]=callback;} },
     getUniqueItemCount: (values) => new Set(values.map(item => item.asin)).size,
     document: {
       querySelectorAll(selector) {
@@ -72,6 +77,7 @@ test('saved-list header count follows local store updates without taking the doc
         return [count];
       },
       addEventListener(name, callback) {
+        if(name==='flowhome:plans-updated'){refreshRooms=callback;return;}
         assert.equal(name, 'astro:page-load');
         onNavigation = callback;
       },
@@ -82,6 +88,16 @@ test('saved-list header count follows local store updates without taking the doc
   update();
   assert.equal(count.textContent, '2');
   assert.equal(count.hidden, false);
+  rooms=[{room:'entry'}];
+  refreshRooms();
+  assert.equal(count.textContent,'3');
+  items=[];
+  browserEvents.pageshow();
+  assert.equal(count.textContent,'1');
+  rooms=[];
+  browserEvents.storage();
+  assert.equal(count.hidden,true);
+  assert.equal(count.textContent,'0');
   items = [];
   onNavigation();
   assert.equal(count.textContent, '0');
@@ -122,5 +138,5 @@ test('empty deals recover to research and the saved list without changing promot
   assert.match(deals, /entry\.status === 'active'/);
   assert.match(deals, /getCommerceData\(product\.data, now\)\.showPromotion/);
   assert.doesNotMatch(header, /today-deals-link|Today's deals|See today's deals/);
-  assert.match(header, /label: 'Deals', href: '\/deals\/'/);
+  assert.match(header, /label: dealEnd \? 'Deals' : 'Compare', href: dealEnd \? '\/deals\/'/);
 });

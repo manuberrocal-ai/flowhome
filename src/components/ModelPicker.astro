@@ -1,0 +1,163 @@
+---
+import {getCollection} from 'astro:content';
+import {buyingBrief,documentedRole} from '../lib/buying-fit';
+import {getCategoryLabel,getProductImage,getProductImageAlt} from '../lib/product-art';
+import {thumbnailPath} from '../lib/product-thumbnails';
+import {getInstallationEvidence,getInstallationSummary} from '../lib/product-installation';
+import {comparisonConfigs} from '../lib/comparison-content';
+import {partner} from '../pages/product/_buying-path';
+const active=(await getCollection('products')).filter(p=>p.data.catalogActive);
+const slugs=new Set(active.map(p=>p.data.slug));
+const models = active.map(({data:p})=>{
+  const b=buyingBrief(p);
+  return {slug:p.slug,name:p.name,kind:p.category,brand:p.brand,model:p.model,partner:partner(p.slug,slugs,comparisonConfigs),
+    image:thumbnailPath(getProductImage(p),240),alt:getProductImageAlt(p),
+    cells:[getCategoryLabel(p.category),b.effort,b.use || 'Check the product profile for intended use.',
+    getInstallationSummary(getInstallationEvidence(p)) || 'Confirm installation with the maker.',
+    documentedRole(p)?.function || 'No specific function confirmed here. Check the model documentation.',
+    b.pack,b.cost,b.skip || 'Check your existing equipment before choosing.']};
+}).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+const labels=['Device type','Installation','When it fits','Check first','Voice & platform evidence','What’s in the box','Other costs to check','When to reconsider'];
+---
+<section class="pick-models" data-compare-picker data-devices={JSON.stringify(models)} aria-labelledby="picker-heading" hidden>
+  {models.map(m=><span class="pick-anchor" id={'pick-'+m.slug} aria-hidden="true"></span>)}
+  <div class="picker-intro">
+    <h2 id="picker-heading">Choose two models</h2>
+    <label><input type="checkbox" data-only-changes/> Show differences only</label>
+  </div>
+  <div class="picker-grid">{['First model','Second model'].map((label,i)=><div class="picker-side">
+    <label>{label}<select data-select={i}>{[...new Set(models.map(m=>m.cells[0]))].sort().map(group=><optgroup label={group}>{models.filter(m=>m.cells[0]===group).map(m=><option value={m.slug}>{m.name}</option>)}</optgroup>)}</select></label>
+    <img data-portrait width="146" height="146" loading="lazy" alt=""/>
+    <h3></h3>
+    <p data-cost></p>
+    <a class="picker-buy" data-details data-fh-track="compare_open" data-cta-position="compare_picker">Check fit &amp; price <span aria-hidden="true">→</span></a>
+  </div>)}</div>
+  <p data-pair-status aria-live="polite"></p>
+  <a href="/product/switchbot-blind-tilt/#measure-wand" data-fit-link hidden>Check your wand diameter →</a>
+  <div class="picker-table">{labels.map((label,i)=><div class="picker-row" data-row={i}><h3>{label}</h3><div class="picker-grid"><p></p><p></p></div></div>)}</div>
+  <nav class="picker-grid" data-pair-next aria-label="Check the selected model after comparing">
+    <a data-fh-track="compare_open" data-cta-position="compare_picker_end"></a>
+    <a data-fh-track="compare_open" data-cta-position="compare_picker_end"></a>
+  </nav>
+  <p class="picker-note">A missing detail means we still need evidence. It does not rule a device out. Confirm prices and package contents with the retailer.</p>
+</section>
+<script>
+  import {offerFor} from '../lib/local-offers';
+  const root=document.querySelector<HTMLElement>('[data-compare-picker]');
+  if(root) {
+    type Model={slug:string;name:string;kind:string;image:string;brand:string;model:string;alt:string;cells:string[];partner:string};
+    const models:Model[]=JSON.parse(root.dataset.devices || '[]');
+    const byId=new Map(models.map(p=>[p.slug,p]));
+    const selects=[...root.querySelectorAll('select')];
+    const filter=root.querySelector<HTMLInputElement>('[data-only-changes]')!;
+    const sides=[...root.querySelectorAll<HTMLElement>('.picker-side')];
+    const url=new URL(location.href);
+    const linked=url.hash.startsWith('#pick-') ? byId.get(url.hash.slice(6)) : undefined;
+    const first=linked??byId.get(url.searchParams.get('first') || '')??byId.get('roborock-q5-plus')??models[0];
+    const endLinks=[...root.querySelectorAll<HTMLAnchorElement>('[data-pair-next] a')];
+    const status=root.querySelector<HTMLElement>('[data-pair-status]')!;
+    const table=root.querySelector<HTMLElement>('.picker-table')!;
+    const sizes=root.querySelector<HTMLAnchorElement>('[data-fit-link]')!;
+    let automatic=!url.searchParams.has('second') || Boolean(linked);
+    function renderPair(change?:number){
+      if(change===1) automatic=false;
+      if(change===0 && automatic) selects[1].value=byId.get(selects[0].value)!.partner;
+      if(selects[0].value===selects[1].value){
+        selects[1].value=byId.get(selects[0].value)!.partner;
+      }
+      const pair=selects.flatMap(el=>byId.get(el.value)??[]);
+      if(!pair[0])return;
+      const complete=pair.length===2;
+      table.hidden=!complete;
+      filter.disabled=!complete;
+      const controls=sides[1].querySelectorAll<HTMLElement>('img,p,a');
+      for(const control of controls)control.hidden=!complete;
+      endLinks[1].hidden=!complete;
+      if(!complete)sides[1].querySelector('h3')!.textContent='Choose a second model';
+      const choice=filter.checked?'diff':'all';
+      const returnTo=complete?'#pair='+pair[0].slug+','+pair[1].slug+','+choice:'';
+      pair.forEach((m,i)=>{
+        const s=sides[i];
+        s.querySelector('h3')!.textContent=m.name;
+        const img=s.querySelector('img')!;
+        if(img.getAttribute('src')!==m.image) img.src=m.image;
+        img.alt=m.alt;
+        const offer=offerFor(m);
+        const price=s.querySelector('[data-cost]')!;
+        price.textContent=offer?.currency==='USD'? '$'+offer.price.toFixed(2)+' · '+offer.store+' · '+(offer.pack||'Check package')+' · Checked '+new Date(offer.observedAt).toLocaleDateString('en-US') : 'Check current price at the store';
+        const detail=s.querySelector<HTMLAnchorElement>('a')!;
+        detail.href='/product/'+m.slug+'/'+returnTo;
+        detail.setAttribute('aria-label','Check fit and price for '+m.name);
+        endLinks[i].href=detail.href;
+        endLinks[i].textContent='Check '+m.name+' →';
+      });
+      let count=0;
+      if(complete)root!.querySelectorAll<HTMLElement>('[data-row]').forEach((row,k)=>{
+        const changed=pair[0].cells[k]!==pair[1].cells[k];
+        row.hidden=filter.checked&&!changed;
+        if(changed) count++;
+        row.classList.toggle('varies',changed);
+        row.querySelectorAll('p').forEach((p,i)=>p.textContent=pair[i].cells[k]);
+      });
+      const hasWand=pair.some(m=>m.slug==='switchbot-blind-tilt');
+      sizes.hidden=!hasWand;
+      sizes.href='/product/switchbot-blind-tilt/'+(returnTo?returnTo.replace('#pair=','#measure-wand='):'#measure-wand');
+      status.textContent=!complete?'We have no matched pair for this model. Pick another device to compare.':
+        hasWand && pair.some(m=>m.slug==='switchbot-hub-2')?'Blind Tilt turns the wand. The motor works nearby over Bluetooth. Add a compatible hub for remote access or a linked assistant. Check the package before ordering.':
+        pair[0].kind===pair[1].kind ? count+' differences in the details below.' :
+        'Different device types. Check whether you need one or both.';
+      if(change!==undefined) {
+        const next=new URL(location.href);
+        next.hash='';
+        next.searchParams.set('first',pair[0].slug);
+        if(complete) next.searchParams.set('second',pair[1].slug);
+        else next.searchParams.delete('second');
+        if(filter.checked)next.searchParams.set('show','diff');
+        else next.searchParams.delete('show');
+        history.replaceState(history.state,'',next);
+      }
+    }
+    if(models.length>1) {
+      selects[0].value=first.slug;
+      selects[1].value=linked?first.partner:byId.get(url.searchParams.get('second') || '')?.slug??first.partner;
+      filter.checked=url.searchParams.get('show')==='diff';
+      renderPair();root.hidden=false;
+      if(linked||url.hash==='#picker-heading') root.scrollIntoView({block:'start',behavior:'instant'});
+      selects.forEach((select,i)=>select.addEventListener('change',()=>renderPair(i)));
+      filter.addEventListener('change',()=>renderPair(2));
+      document.addEventListener('flowhome:offers',()=>renderPair());
+      window.addEventListener('pageshow',()=>renderPair());
+    }
+  }
+</script>
+<style>
+  .pick-models [hidden]{display:none!important}
+  [data-fit-link]:not([hidden]),[data-pair-next] a{display:flex;align-items:center;min-height:46px;color:#00655e;font-weight:720;text-decoration:underline;padding:10px clamp(10px,2vw,24px);overflow-wrap:anywhere}
+  [data-pair-next]{background:#e6f5f3}
+  [data-pair-next] a+a{border-left:1px solid #bad8d7}
+  [data-fit-link]:not([hidden]){padding-top:0}
+  .pick-models :is(a,select,input):focus-visible{outline:3px solid #087c75;outline-offset:3px}
+  .pick-anchor{display:block;height:0}
+  .pick-anchor,.pick-models{scroll-margin-top:90px}
+  .pick-models{border:1px solid #cfdae2;border-radius:22px;overflow:hidden;margin:22px 0;background:white;box-shadow:0 14px 42px #0b375018;color:#0e3352}
+  .picker-intro{display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px);color:white;background:linear-gradient(110deg,#10446c,#071f39)}
+  .picker-intro h2{font-size:1.35rem;font-weight:780;letter-spacing:-.02em}
+  .picker-intro label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;font-size:14px}
+  .picker-intro input{width:20px;height:20px;accent-color:#00877c}
+  .picker-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .picker-side{padding:clamp(10px,2vw,24px);display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(#ecf4f8,white);min-width:0;text-align:center}
+  .picker-side label{display:grid;gap:6px;min-width:0;width:100%;text-align:left;font-size:14px;font-weight:650}
+  .picker-side select{background:white;border:1px solid #9db4c1;border-radius:10px;min-height:46px;width:100%;min-width:0;max-width:100%;font-size:16px;padding:6px;text-overflow:ellipsis}
+  .picker-side img{object-fit:contain;max-width:85%;mix-blend-mode:multiply;aspect-ratio:1}
+  .picker-side h3{font-size:clamp(1rem,2vw,1.3rem);font-weight:750;line-height:1.25}
+  .picker-side p{font-size:.9rem;color:#3b556b;max-width:34ch}
+  .picker-side+.picker-side,.picker-row p+p{border-left:1px solid #d8e4ec}
+  .picker-buy{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;color:white;background:#006d65;font-size:.95rem;border-radius:10px;min-height:46px;font-weight:720;gap:6px}
+  .picker-buy:hover{background:#084260}
+  .picker-row h3,[data-pair-status],.picker-note{padding:10px clamp(12px,2vw,24px);font-weight:720;font-size:.92rem}
+  .picker-row h3{background:#f0f5f7}
+  .picker-row.varies h3{background:#def4ef;color:#005b55}
+  .picker-row p{padding:14px clamp(10px,2vw,24px);font-size:clamp(.89rem,1.5vw,1rem);line-height:1.55;overflow-wrap:anywhere}
+  .picker-note{color:#486375;font-weight:500}
+  @media(max-width:550px){.picker-side img{height:94px}.picker-buy{padding:8px;font-size:.87rem}.picker-side select{font-size:16px}.picker-side label{display:block}.picker-side label select{margin-top:6px}}
+</style>

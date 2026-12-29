@@ -1,8 +1,11 @@
 ---
-title: "Google Nest Hub 2nd Gen Review: A Smart Display for Google Home Routines"
-description: "A practical FlowHome review of Google Nest Hub 2nd Gen with setup notes, display use cases, compatibility, privacy tradeoffs, and buying timing."
+title: "Google Nest Hub 2nd Gen Review for Google Home"
+description: "Is a 7-inch screen worth adding to your Google Home setup? Check Matter and Thread support, shared screen privacy and the devices you can control."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Control compatible devices on a 7-inch touchscreen or by voice."
+  tradeoff: "People nearby can see the screen. Check what your household can access before choosing a room."
 productSlug: google-nest-hub-2nd-gen
 category: smart-display
 tags: ["smart home", "review", "smart-display", "google home"]

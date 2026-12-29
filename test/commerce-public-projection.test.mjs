@@ -15,7 +15,8 @@ test('discount telemetry has no zero fallback for absent or expired commercial e
     }
   }
   const home = await source('src/pages/index.astro');
-  assert.match(home, /discountPct: commerce\.displayDiscountPct,/);
+  assert.match(home, /<ProductCard/); // Delegates commercial projection to the gated card.
+  assert.doesNotMatch(home, /discountPct:/);
   assert.doesNotMatch(await source('src/pages/quiz.astro'), /data-discount=/, 'quiz has no verified promotion to project');
   const deal = await source('src/components/DealCard.astro');
   assert.match(deal, /data-discount=\{showPromotion \? commerce\.displayDiscountPct : undefined\}/);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkSiteHealth, inspectHealthHtml } from '../scripts/qa/site-health.mjs';
 
-const cta = '<a href="https://www.amazon.com/dp/B08J4C8871?tag=flowhome-20" target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-cta-position="hero">Amazon</a>';
+const cta = '<a href="https://www.amazon.com/dp/B08J4C8871?tag=flowhomedev-20" target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-cta-position="hero">Amazon</a>';
 const html = (route) => `<html><head><title>FlowHome fixture</title><link rel="canonical" href="https://flowhome.dev${route}">${route === '/cart/' ? '<meta name="robots" content="noindex,follow">' : ''}</head><body><h1>Fixture</h1>${route.startsWith('/product/') ? cta : ''}</body></html>`;
 const response = (body, options = {}) => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8' }, ...options });
 

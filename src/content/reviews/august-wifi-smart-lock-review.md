@@ -3,6 +3,9 @@ title: "August Wi-Fi Smart Lock Review: Retrofit Access Without Replacing Keys"
 description: "A practical FlowHome review of August Wi-Fi Smart Lock with retrofit setup notes, compatibility, access-control tradeoffs, and buying timing."
 pubDate: 2026-06-28
 updatedDate: 2026-09-06
+buyingNotes:
+  benefit: "Keep your exterior lock and original keys with a compatible deadbolt."
+  tradeoff: "The interior hardware must fit. Renters may need permission to change it."
 productSlug: august-wifi-smart-lock
 category: smart-lock
 tags: ["smart home", "review", "smart-lock", "access control"]

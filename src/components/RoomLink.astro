@@ -1,0 +1,31 @@
+---
+import rooms from '../../data/rooms.json';
+import RoomIcon from './RoomIcon.astro';
+const {slug} = Astro.props;
+const room = rooms.find(scene => scene.items.some(item => item.slug===slug));
+const device = room?.items.find(item => item.slug===slug);
+const preview=slug==='switchbot-hub-2'?'hub':slug==='switchbot-blind-tilt'?'motor':null;
+---
+{room && device && <a class="room-link" href={'/#explore-'+device.key}>
+  <span class="preview"><img src={'/images/editorial/'+room.id+'-640.webp'} alt="" width="96" height="64" loading="lazy" decoding="async" /></span>
+  <span><small><RoomIcon name={room.id} />{room.name}</small>Explore placement</span>
+  <span class="arrow" aria-hidden="true">→</span>
+</a>}
+{preview && <a class="model-link" href={'/#studio-'+preview}>
+  <RoomIcon name="cube"/>Rotate in 3D and check the setup <span aria-hidden="true">→</span>
+</a>}
+<style>
+  .model-link { display:flex; justify-content:center; align-items:center; min-height:48px; margin-top:12px; padding:8px; gap:8px; border-radius:10px; background:#d7f3ef; color:#084b50; font-weight:750; font-size:.88rem; }
+  .room-link { display:flex; align-items:center; gap:14px; margin-top:16px; border-radius:12px; background:var(--fh-panel-blue); padding:8px 16px 8px 8px; color:white; font-weight:700; font-size:.94rem; line-height:1.35; }
+  .room-link small { display:flex; align-items:center; gap:6px; color:#a1f4e6; margin-bottom:4px; font-weight:650; }
+  .room-link small :global(svg) { width:18px; height:18px; }
+  .preview { width:min(35%,108px); border-radius:7px; overflow:hidden; }
+  .preview img { display:block; width:100%; height:auto; }
+  .arrow { margin-left:auto; font-size:1.1rem; }
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .preview img, .arrow { transition:transform 200ms var(--v4-ease); }
+    .room-link:hover img { transform:scale(1.05); }
+    .room-link:hover .arrow { transform:translateX(3px); }
+  }
+  @media (scripting:none) { .room-link,.model-link { display:none; } }
+</style>

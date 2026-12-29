@@ -2,14 +2,11 @@ slug: tp-link-kasa-smart-plug-mini
 asin: B091FXQQMQ
 name: "TP-Link Kasa Smart Plug Mini"
 brand: "TP-Link"
-price: 22.99
-originalPrice: 29.99
-discountPct: 23
 category: smart-plug
-affiliateUrl: "https://www.amazon.com/dp/B091FXQQMQ?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B091FXQQMQ?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-plug.png"
-ownerRating: 4.6
-ownerRatingCount: 78000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

@@ -1,0 +1,16 @@
+<nav data-window-paths hidden aria-label="Window fit check" class="my-3 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-slate-900">
+  <div data-window-demos>
+    <strong>Which type of window covering do you have?</strong>
+    <div class="my-2 flex flex-wrap gap-2">
+      {Object.entries({wand:'Twist wand', roller:'Roller shade', curtain:'U-rail curtains'}).map(([kind,label]) =>
+        <a data-window-kind={kind} href={'/#studio-window-'+kind} class="inline-flex min-h-11 items-center rounded-xl bg-teal-800 px-3 font-bold text-white hover:bg-teal-900">
+          {label} <span class="ml-2" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </div>
+  <p data-window-smartthings hidden>We haven’t confirmed SmartThings support for these window setups.</p>
+  <p>Blind Tilt turns horizontal slats using a twist wand. Check which hub and controller your system requires before buying.
+    <a class="ml-1 inline-flex min-h-11 items-center font-bold underline" href="/plans/automate-blinds/">Check fit and costs →</a>
+  </p>
+</nav>

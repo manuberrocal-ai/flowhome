@@ -2,14 +2,11 @@ slug: govee-rgbic-led-strip-lights
 asin: B099S9DXT7
 name: "Govee RGBIC LED Strip Lights"
 brand: "Govee"
-price: 39.99
-originalPrice: 49.99
-discountPct: 20
 category: smart-lighting
-affiliateUrl: "https://www.amazon.com/dp/B099S9DXT7?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B099S9DXT7?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lighting.png"
-ownerRating: 4.6
-ownerRatingCount: 48000
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

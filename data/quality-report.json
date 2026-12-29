@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-09-12T11:27:57.251Z",
+  "generatedAt": "2026-12-28T21:13:07.803Z",
   "results": [
     {
       "file": "src\\content\\reviews\\aeotec-smartthings-hub-review.md",
-      "title": "Aeotec SmartThings Hub Review: Controller Role and Compatibility Checks",
+      "title": "Aeotec GP-AEOHUBV3US Review for SmartThings",
       "passed": true,
       "score": 7,
       "checks": [
@@ -347,7 +347,7 @@
     },
     {
       "file": "src\\content\\reviews\\google-nest-hub-2nd-gen-review.md",
-      "title": "Google Nest Hub 2nd Gen Review: A Smart Display for Google Home Routines",
+      "title": "Google Nest Hub 2nd Gen Review for Google Home",
       "passed": true,
       "score": 7,
       "checks": [

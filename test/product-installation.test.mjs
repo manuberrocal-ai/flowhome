@@ -204,13 +204,14 @@ test('robot setup preserves distinct base clearances, first-use preparation and 
   assert.match(j7Text, /not a Roomba Combo/);
 });
 
-test('cleaning quiz fits guided setup and explicitly widens a power-and-app-only preference', () => {
+test('cleaning quiz fits guided setup and respects a power-and-app-only preference', () => {
   for (const installation of ['plug-and-play', 'light-setup', 'advanced']) {
     const answers = { ...state, goal: 'cleaning', installation };
     const result = selectRecommendationResult(answers, products, 4, NOW);
-    assert.deepEqual(result.recommendations.map((product) => product.slug).sort(), ['irobot-roomba-j7-plus', 'roborock-q5-plus']);
-    assert.equal(result.relaxedFilters.includes('installation'), installation === 'plug-and-play');
-    for (const product of result.recommendations) {
+    assert.deepEqual(result.recommendations.map((product) => product.slug).sort(), installation==='plug-and-play' ? [] : ['irobot-roomba-j7-plus', 'roborock-q5-plus']);
+    assert.deepEqual(result.relaxedFilters, []);
+    assert.equal(result.excluded.length,installation==='plug-and-play'?2:0);
+    for (const product of [...result.recommendations,...result.excluded]) {
       const reasons = getRecommendationReasons(product, answers, result, NOW).join(' ');
       assert.doesNotMatch(reasons, /Installation requirements are not yet verified/);
       assert.match(reasons, /Mounting or guided setup/);
@@ -349,7 +350,8 @@ test('real entertainment selection retains supported setup without unknown categ
 test('when fallback is necessary it preserves supported setup ahead of other candidates', () => {
   const candidates = [get('google-nest-hub-2nd-gen'), get('tp-link-kasa-smart-dimmer-hs220')].map((product) => ({ ...product, category: 'smart-lighting' }));
   const result = selectRecommendationResult(state, candidates, 4, NOW);
-  assert.deepEqual(result.relaxedFilters, ['installation']);
+  assert.deepEqual(result.relaxedFilters, []);
+  assert.equal(result.excluded.length,1);
   assert.equal(result.recommendations[0].slug, 'google-nest-hub-2nd-gen');
   assert.match(getRecommendationReasons(candidates[1], state, result, NOW).join(' '), /exceeds.*preference/);
 });

@@ -9,14 +9,16 @@ const NOW = new Date('2026-09-05T12:00:00Z');
 const state = { goal: 'security', ecosystem: 'alexa', budget: 'under50', installation: 'plug-and-play', extra: 'open' };
 const product = (slug, overrides = {}) => ({ slug, category: 'security-camera', catalogActive: true, model: 'Synthetic model',
   installation: { model: 'Synthetic model', market: 'US', assessment: 'plug-and-play', requirements: ['Synthetic setup fixture.'], sources: [{ label: 'Synthetic fixture', url: 'https://example.com/setup', accessedAt: '2026-09-04' }] },
-  price: 40, priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-05T11:00:00Z', asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20', ...overrides });
+  price: 40, priceSource: 'amazon-creators-api', priceLastChecked: '2026-09-05T11:00:00Z', asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20', ...overrides });
 const select = (products, answers = state) => selectRecommendationResult(answers, products, 4, NOW);
 const backed = { alexaCompatible: true, compatibilityVerificationEnabled: true, compatibilityProvenance: { alexaCompatible: 'Synthetic prepared source' }, compatibilityConditions: { alexaCompatible: 'Synthetic scoped function' } };
 
 test('raw, missing and malformed flags do not discard valid budget and installation matches', () => {
   for (const raw of [true, false, undefined, null, 'true', 1]) {
     const result = select([product('a', { alexaCompatible: raw }), product('b'), product('expensive', { price: 200 }), product('unknown-setup', { installation: undefined })]);
-    assert.deepEqual(result.recommendations.map(p => p.slug), ['a', 'b']);
+    assert.deepEqual(result.recommendations,[]);
+    assert.deepEqual(result.pending.map(p=>p.slug),['a','b','unknown-setup']);
+    assert.deepEqual(result.excluded.map(p=>p.slug),['expensive']);
     assert.deepEqual(result.relaxedFilters, []);
     assert.equal(result.ecosystemEvidenceUnavailable, true);
   }
@@ -24,9 +26,10 @@ test('raw, missing and malformed flags do not discard valid budget and installat
 
 test('one backed candidate does not force unrelated filter relaxation and leads peers', () => {
   const result = select([product('a-unknown'), product('z-backed', backed), product('expensive', { ...backed, price: 200, catalogActive: false })]);
-  assert.deepEqual(result.recommendations.map(p => p.slug), ['z-backed', 'a-unknown']);
+  assert.deepEqual(result.recommendations.map(p => p.slug), ['z-backed']);
+  assert.deepEqual(result.pending.map(p=>p.slug),['a-unknown']);
   assert.deepEqual(result.relaxedFilters, []);
-  assert.equal(result.ecosystemEvidenceUnavailable, true);
+  assert.equal(result.ecosystemEvidenceUnavailable, false);
 });
 
 test('two backed candidates enable an actual ecosystem filter, excluding raw positives', () => {
@@ -39,15 +42,16 @@ test('source-only candidates cannot activate ecosystem filtering or evidence rea
   const incomplete = { ...backed, compatibilityConditions: {} };
   const result = select([product('a-unknown'), product('b-source-only', incomplete), product('c-source-only', incomplete)]);
   assert.equal(result.ecosystemEvidenceUnavailable, true);
-  assert.deepEqual(result.recommendations.map(p => p.slug), ['a-unknown', 'b-source-only', 'c-source-only']);
-  for (const candidate of result.recommendations) assert.doesNotMatch(getRecommendationReasons(candidate, state, result, NOW).join(' '), /evidence-backed signal/);
+  assert.deepEqual(result.recommendations,[]);
+  assert.deepEqual(result.pending.map(p => p.slug), ['a-unknown', 'b-source-only', 'c-source-only']);
+  for (const candidate of result.pending) assert.doesNotMatch(getRecommendationReasons(candidate, state, result, NOW).join(' '), /evidence-backed signal/);
 });
 
 test('Matter or Zigbee, even backed, never establish SmartThings support', () => {
   const result = select([product('a'), product('b', { matter: true, zigbee: true, compatibilityVerificationEnabled: true, compatibilityProvenance: { matter: 'Fixture', zigbee: 'Fixture' } })], { ...state, ecosystem: 'smartthings' });
   assert.equal(result.ecosystemEvidenceUnavailable, true);
   assert.deepEqual(result.relaxedFilters, []);
-  for (const candidate of result.recommendations) assert.match(getRecommendationReasons(candidate, { ...state, ecosystem: 'smartthings' }, result, NOW).join(' '), /compatibility is not verified/);
+  for (const candidate of result.pending) assert.match(getRecommendationReasons(candidate, { ...state, ecosystem: 'smartthings' }, result, NOW).join(' '), /compatibility is not verified/);
 });
 
 test('reasons distinguish prepared evidence from unknown support even without result metadata', () => {
@@ -79,20 +83,22 @@ test('card signals qualify seven fields including false, absent and malformed va
 test('notices distinguish no preference, insufficient evidence and unsupported SmartThings inference', () => {
   assert.equal(getQuizEcosystemNotice({ ...state, ecosystem: 'open' }, { ecosystemEvidenceUnavailable: true }), '');
   assert.equal(getQuizEcosystemNotice(state, { ecosystemEvidenceUnavailable: false }), '');
-  assert.match(getQuizEcosystemNotice(state, { ecosystemEvidenceUnavailable: true }), /not enough source-backed Alexa evidence/);
-  assert.match(getQuizEcosystemNotice({ ...state, ecosystem: 'smartthings' }, { ecosystemEvidenceUnavailable: true }), /Matter or Zigbee alone does not prove support/);
+  assert.match(getQuizEcosystemNotice(state, { ecosystemEvidenceUnavailable: true }), /could not verify a specific Alexa function/);
+  assert.match(getQuizEcosystemNotice({ ...state, ecosystem: 'smartthings' }, { ecosystemEvidenceUnavailable: true }), /could not verify a specific SmartThings function/);
 });
 
 test('the verified wrapper also enforces the exact quiz surface', () => {
   const graph = loadBlock9Fixtures();
   const productOnly = { ...graph, ledger: graph.ledger.filter(row => row.id !== 'claim:quiz-alpha-alexa') };
   const result = selectVerifiedRecommendationResult(state, [product('alpha-hub', { alexaCompatible: true })], { enabled: true, graph: productOnly, now: '2026-07-30T12:00:00Z' });
-  assert.equal(result.recommendations[0].alexaCompatible, undefined);
+  assert.deepEqual(result.recommendations,[]);
+  assert.equal(result.pending[0].alexaCompatible, undefined);
 });
 
 test('a backed but unsuitable setup never outranks a matching setup when evidence is sparse', () => {
   const result = select([product('a-backed-unknown', { ...backed, installation: undefined }), product('b-setup'), product('c-setup')]);
-  assert.deepEqual(result.recommendations.map(p => p.slug), ['b-setup', 'c-setup']);
+  assert.deepEqual(result.recommendations,[]);
+  assert.deepEqual(result.pending.map(p => p.slug), ['a-backed-unknown','b-setup', 'c-setup']);
   assert.deepEqual(result.relaxedFilters, []);
 });
 
@@ -108,8 +114,13 @@ test('all 180 real-catalog ecosystem combinations preserve other preferences wit
         const expected = select(products, answers);
         for (const ecosystem of ['alexa', 'google', 'apple', 'smartthings']) {
           const result = select(products, { ...answers, ecosystem });
-          assert.equal(result.ecosystemEvidenceUnavailable, true);
-          assert.deepEqual(result.recommendations.map(p => p.slug), expected.recommendations.map(p => p.slug));
+          const allFour = ['august-wifi-smart-lock','philips-hue-white-color-starter-kit'];
+          const confirmed = {alexa:[...allFour,'blink-outdoor-4','tapo-c120-security-camera','echo-dot-5th-gen','echo-show-8-3rd-gen','tp-link-kasa-smart-plug-mini','wyze-bulb-color','roborock-q5-plus','switchbot-blind-tilt'], google:[...allFour,'wyze-bulb-color','tapo-c120-security-camera','google-nest-hub-2nd-gen','roborock-q5-plus','tp-link-kasa-smart-plug-mini','switchbot-blind-tilt'],apple:[...allFour,'switchbot-blind-tilt'], smartthings:[...allFour,'tp-link-kasa-smart-plug-mini']}[ecosystem];
+          assert.deepEqual(result.excluded.map(p=>p.slug).sort(), expected.excluded.map(p=>p.slug).sort());
+          assert.deepEqual(result.relaxedFilters,[]);
+          const ranked = selectRecommendationResult(answers,products.filter(p=>confirmed.includes(p.slug)),4,NOW);
+          assert.deepEqual(result.recommendations.map(p=>p.slug),ranked.recommendations.map(p=>p.slug));
+          if(budget!=='open') assert.equal(result.recommendations.length,0);
           assert.deepEqual(result.relaxedFilters, expected.relaxedFilters);
           cases++;
         }

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "intervalHours": 24,
+  "timezone": "America/Argentina/Buenos_Aires",
+  "runTime": "10:07",
+  "maxFeedBytes": 1000000,
+  "timeoutMs": 15000,
+  "maxOfferHours": 24,
+  "minCommissionUSD": 1,
+  "minExpectedNetPer100ClicksUSD": 1,
+  "minObservedClicks": 30,
+  "minEditorialConfidence": 0.7,
+  "allowHypothesisFeatured": false,
+  "hypotheses": { "purchaseProbability": null, "returnRate": null, "costPerClickUSD": null, "editorialCostUSD": null, "expectedClicks": null },
+  "sources": [
+    { "id": "google-trends-us", "kind": "trends-rss", "url": "https://trends.google.com/trending/rss?geo=US", "market": "US", "maxAgeHours": 48 },
+    { "id": "aqara-us-news", "kind": "news-rss", "url": "https://www.aqara.com/us/feed/", "market": "US", "maxAgeHours": 720 },
+    { "id": "energy-star-thermostats", "kind": "energy-star", "url": "https://data.energystar.gov/resource/7p2p-wkbf.json?$limit=100", "market": "US", "maxAgeHours": 720 }
+  ],
+  "switchBotCJ": {
+    "enabled": false,
+    "deliveryEnabled": false,
+    "advertiserId": "5661292",
+    "publisherCompanyId": null,
+    "websiteId": null,
+    "approvedTrackingHosts": [],
+    "rightsEvidence": null,
+    "validUntil": null,
+    "commissionRate": null,
+    "commissionSource": null,
+    "commissionValidUntil": null,
+    "templates": [
+      {
+        "slug": "switchbot-hub-2", "name": "SwitchBot Hub 2", "model": "Hub 2", "category": "smart-hub",
+        "handle": "switchbot-hub-2", "variantId": 44479749652713, "sku": "850046603242", "pack": "1-Pack",
+        "purpose": "Connect compatible SwitchBot devices in one room.",
+        "conditions": "Check the specific actions your platform supports before buying a bridge."
+      },
+      {
+        "slug": "switchbot-blind-tilt", "name": "SwitchBot Blind Tilt", "model": "SwitchBot Blind Tilt", "category": "smart-blinds",
+        "handle": "switchbot-blind-tilt", "variantId": 44186643857641, "sku": "850046603280", "pack": "1-Pack",
+        "purpose": "Rotate the slats of compatible horizontal blinds.",
+        "conditions": "Check the tilt wand and clearance. This device does not raise the blinds."
+      },
+      {
+        "slug": "switchbot-k10-pro-combo",
+        "previewCard": true,
+        "name": "SwitchBot K10+ Pro Combo",
+        "model": "K10+ Pro Combo",
+        "category": "robot-vacuum",
+        "handle": "switchbot-k10-pro-combo",
+        "variantId": 48108354142441,
+        "sku": "810150542097",
+        "pack": "Default Title",
+        "packLabel": "Robot vacuum combo",
+        "purpose": "Keep floors clean between larger vacuuming jobs.",
+        "conditions": "Check the floor thresholds and measure the space for the dock."
+      },
+      {
+        "slug": "switchbot-air-purifier",
+        "previewCard": true,
+        "name": "SwitchBot Air Purifier",
+        "model": "Air Purifier",
+        "category": "air-purifier",
+        "handle": "switchbot-air-purifier",
+        "variantId": 48083941163241,
+        "sku": "810150541816",
+        "pack": "Default Title",
+        "packLabel": "Standard model",
+        "purpose": "Filter the air in a single room.",
+        "conditions": "Compare the room size with the rated coverage and check replacement filter costs."
+      },
+      {
+        "slug": "switchbot-curtain-3",
+        "previewCard": true,
+        "name": "SwitchBot Curtain 3",
+        "model": "Curtain 3",
+        "category": "smart-blinds",
+        "handle": "switchbot-curtain-3",
+        "variantId": 45390645068009,
+        "sku": "850046603495",
+        "pack": "U Rail / 1-Pack",
+        "purpose": "Open and close a curtain on a compatible U rail.",
+        "conditions": "Check the rail profile and how many motors your panels need. This pack contains one motor."
+      },
+      {
+        "slug": "switchbot-lock-pro",
+        "previewCard": true,
+        "name": "SwitchBot Lock Pro",
+        "model": "Lock Pro",
+        "category": "smart-lock",
+        "handle": "switchbot-lock-pro",
+        "variantId": 47817424175337,
+        "sku": "810150541588",
+        "pack": "Lock Pro / Silver",
+        "purpose": "Operate a compatible door lock from inside your home.",
+        "conditions": "Check the lock dimensions and clearance. Confirm which accessories you need for remote access."
+      },
+      {
+        "slug": "switchbot-roller-shade",
+        "previewCard": true,
+        "name": "SwitchBot Roller Shade",
+        "model": "Roller Shade",
+        "category": "smart-blinds",
+        "handle": "switchbot-roller-shade",
+        "variantId": 47713875067113,
+        "sku": "810150542318",
+        "pack": "Roller Shade (S: 22.8\" - 31.5\") / Grey / 1-Pack",
+        "purpose": "Control daylight with a motorized shade for a narrow window.",
+        "conditions": "Measure the window opening and check the mounting space before choosing a width."
+      },
+      {
+        "slug": "switchbot-hub-mini",
+        "previewCard": true,
+        "name": "SwitchBot Hub Mini",
+        "model": "Hub Mini",
+        "category": "smart-hub",
+        "handle": "switchbot-hub-mini",
+        "variantId": 43179798102249,
+        "sku": "850007706012",
+        "pack": "White / 1-pack",
+        "purpose": "Control compatible Bluetooth devices from outside your home.",
+        "conditions": "Choose this version for remote access. For Matter, check a compatible bridge instead."
+      }
+    ],
+    "approved": []
+  },
+  "commercialSources": [],
+  "approvedProducts": []
+}

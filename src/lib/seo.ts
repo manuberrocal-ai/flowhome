@@ -77,6 +77,20 @@ export function generateProductSchema(product: any, now = new Date()) {
   };
 }
 
+// A specification sheet with no live offer is an informational page. Giving
+// it a bare Product node would claim a snippet the page cannot support.
+export function profileSchema(item: ReturnType<typeof generateProductSchema>) {
+  if (item.offers) return item;
+  return {
+    '@context': item['@context'],
+    '@type': 'ItemPage',
+    name: item.name,
+    url: item.url,
+    image: item.image,
+    inLanguage: 'en-US',
+  };
+}
+
 export function generateReviewSchema(review: any, product: any, now = new Date()) {
   const editorialRating = getValidEditorialRating(review);
   const hasEditorialRating = Boolean(editorialRating);
@@ -96,6 +110,33 @@ export function generateReviewSchema(review: any, product: any, now = new Date()
     },
     ...(reviewRating ? { reviewRating } : {}),
     datePublished: review.pubDate,
+  };
+}
+
+function editorialList(name: string) {
+  return { '@type': 'ItemList', itemListElement: [{ '@type': 'ListItem', position: 1, name }] };
+}
+
+// These notes appear verbatim above the purchase options. The review belongs
+// to the product on this page, without a second unqualified itemReviewed node.
+export function editorialProductSchema(review: any, product: any, now = new Date()) {
+  const notes = review.buyingNotes;
+  if (!review.title?.trim() || !notes?.benefit?.trim() || !notes?.tradeoff?.trim() ||
+      notes.benefit.trim() === notes.tradeoff.trim() || review.productSlug !== product.slug) {
+    throw new Error('Missing or mismatched editorial buying notes');
+  }
+  const { '@context': context, itemReviewed, ...evaluation } = generateReviewSchema(review, product, now);
+  return {
+    '@context': context,
+    ...itemReviewed,
+    review: {
+      ...evaluation,
+      name: review.title,
+      dateModified: review.updatedDate ?? review.pubDate,
+      reviewBody: notes.benefit + ' ' + notes.tradeoff,
+      positiveNotes: editorialList(notes.benefit),
+      negativeNotes: editorialList(notes.tradeoff),
+    },
   };
 }
 

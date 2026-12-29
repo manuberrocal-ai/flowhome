@@ -1,0 +1,59 @@
+/* Geometry is in StudioScene's 900 x 600 viewBox. Keep each overlay on its device. */
+.setup-studio[data-mode=voice] [data-layer=voice],
+.setup-studio[data-mode=air] [data-layer=air],
+.setup-studio[data-mode=lock] [data-layer=lock],
+.setup-studio[data-mode=doorbell] [data-layer=doorbell] { display:inline; }
+
+.studio-fx [data-volume] { transform-origin:553px 262px; }
+.studio-fx [data-airflow] { transform-origin:680px 364px; }
+.studio-fx [data-chime] { transform-origin:571px 370px; }
+.studio-fx [data-shackle] { transform-origin:129px 301px; }
+
+.setup-studio[data-mode=bedside] .studio-night {
+  background:radial-gradient(ellipse 39% 66% at 49% 33%,#040e20 11%,#0a1634ed 41%,#0d1839a6 100%);
+}
+.setup-studio[data-mode=bedside] .studio-bloom {
+  background:
+    radial-gradient(ellipse 10% 15% at 49% 32%,#fff7df 7%,var(--glow) 50%,transparent),
+    radial-gradient(ellipse 32% 51% at 49% 33%,var(--glow),transparent),
+    radial-gradient(ellipse 17% 8% at 49% 55%,var(--glow),transparent);
+}
+
+/* The caption and the photographed lock/bell activate one native button.
+   All other pixels pass through to the usual drag and scroll handlers. */
+.studio-photo button.preview-switch {
+  overflow:visible;
+  padding:8px 18px;
+  border:1px solid #ffffff70;
+  background:#052139f5;
+  box-shadow:0 4px 15px #04152638;
+  touch-action:manipulation;
+}
+.studio-photo .preview-target { display:none; }
+[data-mode=air] .studio-photo button.preview-switch { left:5%; transform:none; }
+@supports (width:1cqw) {
+  .setup-studio:is([data-mode=lock],[data-mode=doorbell]) .studio-photo { container-type:inline-size; }
+  .setup-studio:is([data-mode=lock],[data-mode=doorbell]) .preview-target {
+    display:block;
+    position:absolute;
+    width:max(48px,13cqw);
+    height:max(48px,20cqw);
+    transform:translate(-50%,50%);
+  }
+  /* From the button's lower edge (50%, 93%) to the device at 32/51 or 63/56. */
+  [data-mode=lock] .preview-target { left:calc(50% - 18cqw); bottom:28cqw; }
+  [data-mode=doorbell] .preview-target { left:calc(50% + 13cqw); bottom:24.667cqw; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .studio-photo button.preview-switch:hover { background:#005d61; border-color:var(--studio-mint); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .setup-studio[data-transition] .studio-fx :is([data-airflow],[data-volume],[data-shackle]) {
+    transition:transform 230ms cubic-bezier(.23,1,.32,1),opacity 180ms ease-out;
+  }
+  .preview-switch [data-preview-icon] { transition:transform 170ms cubic-bezier(.23,1,.32,1); }
+  .preview-switch:active [data-preview-icon] { transform:scale(.88); transition-duration:90ms; }
+}
+@media(max-width:540px) {
+  .studio-photo button.preview-switch { padding:6px 14px; font-size:.84rem; }
+}

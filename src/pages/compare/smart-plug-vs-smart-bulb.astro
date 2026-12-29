@@ -1,0 +1,15 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LampDecision from '../../components/LampDecision.astro';
+const products = (await getCollection('products')).map(p => p.data);
+---
+<BaseLayout title="Smart Plug or Smart Bulb? Choose for Your Lamp | FlowHome" description="Choose a Kasa EP10 plug for a timer, Wyze Bulb Color for dimming or a Philips Hue kit for two lamps. Check the switch, socket and app first." canonicalURL="https://flowhome.dev/compare/smart-plug-vs-smart-bulb/">
+  <a class="editorial-link" href="/category/smart-lighting/">← Lighting guide</a>
+  <LampDecision products={products} />
+  <section class="editorial-section">
+    <h2>Already have a timer?</h2>
+    <p>If you just want the light to come on at bedtime, check for a built-in timer before buying anything.</p>
+    <p class="editorial-note">Based on manufacturer guidance. We haven’t tested your lamp. Check the exact package, price and availability with the seller.</p>
+  </section>
+</BaseLayout>

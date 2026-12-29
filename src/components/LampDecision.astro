@@ -1,0 +1,136 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { packageNote } from '../lib/buying-fit';
+import { lampFit } from '../lib/lamp-fit';
+import { getProductImage, getProductImageAlt, getProductImageSourceLabel } from '../lib/product-art';
+import { getProductThumbnailSet } from '../lib/product-thumbnails.js';
+import RoomIcon from './RoomIcon.astro';
+
+interface Props { products: CollectionEntry<'products'>['data'][]; }
+const { products } = Astro.props;
+const choices = [
+  {
+    id:'plug', icon:'plug', job:'On / off on a schedule', hint:'Keep the bulb · Kasa EP10',
+    title:'Keep your bulb',
+    check:'Does the lamp light up again when power returns, without pressing a button? If it stays off, a plug won’t turn it back on.',
+    need:'Check the EP10 US load limits for your lamp and 2.4 GHz Wi-Fi. This plug only switches power.',
+  },
+  {
+    id:'bulb', icon:'lighting', job:'Dim or change colors', hint:'Alexa or Google Home · Wyze',
+    title:'Change the light itself',
+    check:'Look for an open, ventilated E26 lamp rated for 120 V, 60 Hz. Skip this bulb if there’s a dimmer on the lamp or wall.',
+    need:'Use 2.4 GHz Wi-Fi and link Wyze to Alexa or Google Home. Confirm the WLPA19C model with the seller.',
+  },
+  {
+    id:'hue', icon:'hub', job:'Control two lamps together', hint:'Apple Home or SmartThings · Hue',
+    title:'Connect two lamps',
+    check:'Check both sockets for E26 and make room for a Hue Bridge by your router. You’ll need an Ethernet port for setup.',
+    need:'Pair the bridge with Apple Home for Siri on/off control or with SmartThings for dimming. Check for kit 562918.',
+  },
+];
+const options = choices.map(item=>({...item, product:products.find(p=>lampFit(p)===item.id)}));
+---
+<section id="lamp-pick" tabindex="-1" aria-labelledby="lamp-title">
+  <div class="intro">
+    <h1 id="lamp-title">Smart plug or <em>smart bulb?</em></h1>
+    <p>What do you want your lamp to do?</p>
+  </div>
+  <div class="picker">
+    <nav aria-label="Choose a lamp control">
+      {options.map(item=><a href={'#lamp-'+item.id}>
+        <span class="symbol"><RoomIcon name={item.icon}/></span>
+        <span><strong>{item.job}</strong><small>{item.hint}</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>)}
+      <a href="#lamp-check">
+        <span class="symbol"><RoomIcon name="check"/></span>
+        <span><strong>My lamp has a dimmer</strong><small>Or I’m unsure about the fit</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+    <div class="stage">
+      {options.map(({id,product:p,title,check,need})=>
+        <article id={'lamp-'+id} aria-labelledby={'title-'+id} tabindex="-1">
+          <p class="eyebrow">{title}</p>
+          {p ? <>
+            <div class="identity">
+              <img src={getProductImage(p)} srcset={getProductThumbnailSet(p)} sizes="92px" alt={getProductImageAlt(p)} width="100" height="100" loading="lazy" decoding="async"/>
+              <h2 id={'title-'+id}>{p.name}</h2>
+            </div>
+            <p>{check}</p><p>{need}</p>
+            <p class="pack-note" data-package>{packageNote(p)}</p>
+            <a class="editorial-button" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="lamp_decision">Check price on Amazon ↗</a>
+            <small>We may earn a commission. {getProductImageSourceLabel(p)}</small>
+            <a class="editorial-link" href={'/product/'+p.slug+'/#installation-checks'}>Check setup requirements →</a>
+          </> : <h2 id={'title-'+id}>We don’t have a verified model for this setup right now.</h2>}
+          <a class="editorial-link back" href="#lamp-pick">← Change my choice</a>
+        </article>
+      )}
+      <article id="lamp-check" aria-labelledby="title-check" tabindex="-1">
+        <p class="eyebrow">Before you buy</p>
+        <h2 id="title-check">Check the switch first</h2>
+        <p>A knob, slider or touch control that changes brightness may be a dimmer. Wyze Bulb Color rules out external dimmers, even on the lamp itself.</p>
+        <p>Look up the lamp model in its manual. Confirm the socket, fixture type and allowed controls. If you can’t verify them, hold off on buying.</p>
+        <a class="editorial-link" href="https://support.wyze.com/hc/en-us/article_attachments/22881540921627">Read the Wyze bulb manual (PDF) ↗</a>
+        <a class="editorial-link back" href="#lamp-pick">← Change my choice</a>
+      </article>
+      <figure>
+        <img src="/images/editorial/bedroom-640.webp" srcset="/images/editorial/bedroom-640.webp 640w, /images/editorial/bedroom-1200.webp 1200w" sizes="(min-width: 900px) 54vw, 100vw" width="640" height="427" loading="eager" decoding="async" alt="Bedside lamp with a fabric shade in a bedroom." />
+        <figcaption><strong>Start with the switch.</strong>A plug controls power. A bulb controls brightness and color.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+<style>
+  #lamp-pick, article {scroll-margin-top:6rem}
+  .intro {margin:.85rem 0 1.3rem}
+  h1 {font-size:clamp(2.3rem,4.8vw,4.25rem);line-height:1.06;letter-spacing:-.045em;font-weight:800}
+  h1 em {color:#00665c;font-family:Georgia,serif;display:inline-block}
+  .intro p {margin-top:.9rem;font-size:clamp(1rem,1.5vw,1.2rem)}
+  .picker {display:grid;gap:1rem;align-items:start}
+  nav {display:grid;gap:.65rem}
+  nav a {background:white;border-radius:.9rem;border:1px solid #cedad8;padding:.95rem;display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:.85rem;line-height:1.3;color:#10314b;box-shadow:0 5px 14px #12354609}
+  .symbol {width:2.6rem;height:2.6rem;background:#e1f4f0;border-radius:50%;display:grid;place-items:center;color:#00665c}
+  nav small {font-size:.84rem;display:block;margin-top:.25rem;color:#465968}
+  .arrow {font-size:1.35rem;color:#00665c}
+  nav a:hover, .picker:has(#lamp-plug:target) [href="#lamp-plug"], .picker:has(#lamp-bulb:target) [href="#lamp-bulb"],
+  .picker:has(#lamp-hue:target) [href="#lamp-hue"], .picker:has(#lamp-check:target) [href="#lamp-check"] {border-color:#00756c;background:#e9f8f4;box-shadow:inset 4px 0 #00756c}
+  a:focus-visible, article:focus-visible {outline:3px solid #15659f;outline-offset:3px}
+  article,figure {border-radius:1rem;overflow:hidden;box-shadow:0 10px 26px #12233815}
+  article {display:none;padding:clamp(1rem,2vw,1.6rem);background:white;border:1px solid #c6dcda;line-height:1.48}
+  article:target {display:block}
+  article:target ~ figure {display:none}
+  .identity {display:flex;align-items:center;gap:.85rem;margin:.45rem 0}
+  .identity img {max-width:26%;width:92px;aspect-ratio:1;object-fit:contain}
+  h2,figcaption strong {display:block;font:700 clamp(1.45rem,2.25vw,2.1rem)/1.1 Georgia,serif;letter-spacing:-.025em;margin:.45rem 0}
+  article p + p {margin-top:.65rem}
+  .pack-note {font-size:.84rem;font-weight:650;color:#415866}
+  .editorial-button {width:100%;margin:.85rem 0 .5rem;text-align:center}
+  article small {display:block;color:#526373;font-size:.77rem}
+  .back {display:flex;width:fit-content;color:#314f65;font-size:.9rem}
+  figure {position:relative;display:grid;min-height:16rem;align-items:end;height:100%;background:#122338}
+  figure img {position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+  figcaption {position:relative;color:white;line-height:1.45;padding:5rem 1.4rem 1.5rem;background:linear-gradient(transparent,#0a243edf 55%,#081e36)}
+  @media(min-width:900px) {
+    .picker {grid-template-columns:minmax(370px, .86fr) 1.14fr;gap:2rem}
+    .stage {min-height:100%;display:grid}
+    nav a {min-height:5.65rem;font-size:1.08rem}
+  }
+  @media(max-width:899px) {
+    article {scroll-margin-top:5.25rem}
+    nav a:last-child {margin-bottom:.6rem}
+  }
+  @media(max-width:480px) {
+    nav a {gap:.7rem;padding:.78rem .7rem}
+    nav small {font-size:.8rem}
+    .symbol {width:2.15rem;height:2.15rem}
+    .arrow {font-size:1rem}
+    figure {min-height:14rem}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    nav a,.arrow {transition:background .18s, border-color .18s, transform .18s}
+    nav a:hover .arrow {transform:translateX(3px)}
+    article:target {animation:reveal .23s ease-out}
+    @keyframes reveal {from {opacity:.65;transform:translateY(5px)}}
+  }
+</style>

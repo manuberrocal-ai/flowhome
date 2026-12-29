@@ -1,6 +1,11 @@
-<aside class="border-b border-slate-200 bg-white" data-consent-banner role="region" aria-label="Privacy choices" aria-live="polite">
+---
+import { publicConfig } from '../lib/public-config';
+import { analyticsPrivacyCopy } from '../lib/analytics-privacy-copy.js';
+const analyticsCopy = analyticsPrivacyCopy(publicConfig.analyticsEnabled);
+---
+<aside hidden class="border-b border-slate-200 bg-white" data-consent-banner role="region" aria-label="Privacy choices" aria-live="polite">
   <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-    <p class="text-sm leading-5 text-slate-700">Analytics are optional. Essential storage supports your saved list, account and privacy choice. <a class="font-bold text-blue-700 underline" href="/privacy/">Privacy details</a></p>
+    <p class="text-sm leading-5 text-slate-700">{analyticsCopy.banner} Essential storage saves your list and settings. <a class="whitespace-nowrap font-bold text-blue-700 underline" href="/privacy/">Privacy details</a></p>
     <div class="grid shrink-0 grid-cols-2 gap-2">
       <button type="button" class="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-800" data-consent-action="rejected">Reject</button>
       <button type="button" class="min-h-11 rounded-xl bg-slate-950 px-4 py-2 text-sm font-bold text-white" data-consent-action="accepted">Accept</button>
@@ -10,11 +15,18 @@
 </aside>
 
 <script>
+  import { publicConfig } from '../lib/public-config';
   import { CONSENT_STORAGE_KEY, getConsentPreference, setConsentPreference, revokeConsent } from '../lib/consent';
 
+  const inline = document.querySelector<HTMLElement>('#privacy-controls');
   const banner = document.querySelector<HTMLElement>('[data-consent-banner]');
   const errorMessage = banner?.querySelector<HTMLElement>('[data-consent-error]');
   const reportSaveFailure = () => {
+    if (inline) {
+      const message = document.querySelector('#choice-status');
+      if (message) message.textContent = 'Your choice could not be saved. Your previous preference is unchanged.';
+      return;
+    }
     showBanner();
     if (!errorMessage) return;
     errorMessage.textContent = 'Your choice could not be saved. Your previous preference is unchanged. Check your browser’s site storage settings and try again.';
@@ -22,8 +34,11 @@
   };
   const setBannerPreference = (preference: 'accepted' | 'rejected' | 'unset') => {
     document.documentElement.dataset.flowhomeConsent = preference;
+    const status = document.querySelector('#choice-status');
+    if (status) status.textContent = 'Saved preference: ' + preference + (publicConfig.analyticsEnabled ? '.' : '. Analytics remain off.');
   };
   const showBanner = (focusChoice = false) => {
+    if (inline && focusChoice) { inline.querySelector('button')?.focus(); return; }
     if (!banner) return;
     banner.dataset.consentBannerOpen = 'true';
     banner.hidden = false;
@@ -45,7 +60,7 @@
 
   const preference = getConsentPreference();
   setBannerPreference(preference);
-  if (preference === 'unset') showBanner(); else hideBanner();
+  if (publicConfig.analyticsEnabled && !inline && preference === 'unset') showBanner(); else hideBanner();
   document.addEventListener('click', (event) => {
     const target = event.target as Element | null;
     const action = target?.closest<HTMLElement>('[data-consent-action]')?.dataset.consentAction;
@@ -58,7 +73,7 @@
     if (action === 'revoke') {
       if (revokeConsent() !== 'rejected') { reportSaveFailure(); return; }
       setBannerPreference('rejected');
-      showBanner();
+      hideBanner();
       window.dispatchEvent(new CustomEvent('flowhome:consent-change'));
     }
     if (target?.closest('[data-consent-open]')) showBanner(true);
@@ -67,7 +82,7 @@
     if (event.key !== CONSENT_STORAGE_KEY || event.storageArea !== window.localStorage) return;
     const updated = getConsentPreference();
     setBannerPreference(updated);
-    if (updated === 'unset') showBanner(); else hideBanner();
+    if (publicConfig.analyticsEnabled && !inline && updated === 'unset') showBanner(); else hideBanner();
     window.dispatchEvent(new CustomEvent('flowhome:consent-change'));
   });
 </script>

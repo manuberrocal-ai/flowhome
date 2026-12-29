@@ -20,6 +20,7 @@
 - No agregues una dependencia si la plataforma o el proyecto ya ofrecen la capacidad. Si es necesaria, revisa mantenimiento, licencia, seguridad, tamaño y compatibilidad con Astro/Cloudflare.
 - Para cambios de contenido, verifica calidad, enlaces, metadatos, divulgación de afiliados y ausencia de afirmaciones no sustentadas.
 - Para cambios de UI, revisa móvil, teclado, contraste, semántica, estados de error y rendimiento.
+- Al diseñar una interacción, describe qué ve el visitante, qué gesto hace y qué cambia para ayudarlo a elegir. Usa [la guía de movimiento](docs/web-motion-brief.md) y prueba el gesto real, su interrupción y el siguiente toque en móvil. Conserva alternativas con teclado y movimiento reducido.
 
 ## Validación
 

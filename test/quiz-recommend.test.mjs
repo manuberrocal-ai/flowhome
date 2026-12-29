@@ -24,7 +24,7 @@ function product(overrides = {}) { return {
   slug: 'p', category: 'security-camera', catalogActive: true, price: 40, ownerRating: 4.5, ownerRatingCount: 100, alexaCompatible: true,
   compatibilityVerificationEnabled: true, compatibilityProvenance: { alexaCompatible: 'Synthetic prepared source, not catalog evidence' },
   compatibilityConditions: { alexaCompatible: 'Synthetic scoped function, not catalog evidence' },
-  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20', priceSource: 'amazon-creators-api',
+  asin: 'B012345678', affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20', priceSource: 'amazon-creators-api',
   priceLastChecked: '2026-09-04T11:00:00Z', ratingSource: 'amazon-creators-api', ratingLastChecked: '2026-09-04T11:00:00Z', ...overrides,
 }; }
 
@@ -54,13 +54,15 @@ test('keeps ecosystem and budget filters when each has at least two matches', ()
   assert.ok(result.recommendations.every((item) => item.alexaCompatible && item.price <= 50));
 });
 
-test('relaxes constrained preferences while separating unavailable ecosystem evidence', () => {
+test('keeps constrained preferences while separating unavailable ecosystem evidence', () => {
   const products = [product({ slug: 'one', price: 200 }), product({ slug: 'two', category: 'smart-lock', price: 200 }), product({ slug: 'three', category: 'motion-sensor', price: 200, alexaCompatible: false })];
   const result = selectRecommendationResult(state, products);
-  assert.deepEqual(result.relaxedFilters, ['budget']);
-  assert.equal(result.recommendations.length, 2);
+  assert.deepEqual(result.relaxedFilters, []);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.excluded.length, 3);
   const fullRelax = selectRecommendationResult(state, [product({ slug: 'only', category: 'smart-lock', price: 200, alexaCompatible: false }), product({ slug: 'other', category: 'motion-sensor', price: 200, alexaCompatible: false })]);
-  assert.deepEqual(fullRelax.relaxedFilters, ['budget']);
+  assert.deepEqual(fullRelax.relaxedFilters, []);
+  assert.equal(fullRelax.excluded.length, 2);
   assert.equal(fullRelax.ecosystemEvidenceUnavailable, true);
 });
 
@@ -82,8 +84,9 @@ test('manual or stale price and ratings cannot alter ranking or claim a budget m
       product({ slug: 'a-category-match', price: 1_000, ownerRating: 1, ownerRatingCount: 1, ...overrides }),
     ];
     const result = selectRecommendationResult({ ...state, extra: 'best-value' }, products);
-    assert.deepEqual(result.recommendations.map((product) => product.slug), ['a-category-match', 'z-fake-cheap-high-rating']);
-    assert.deepEqual(result.relaxedFilters, ['budget']);
+    assert.equal(result.recommendations.length, 0);
+    assert.deepEqual(result.pending.map((product) => product.slug), ['a-category-match', 'z-fake-cheap-high-rating']);
+    assert.deepEqual(result.relaxedFilters, []);
     const reasons = getRecommendationReasons(products[0], { ...state, extra: 'best-value' }, result).join(' ');
     assert.match(reasons, /budget match is not verified/);
     assert.match(reasons, /Value ranking is not verified/);

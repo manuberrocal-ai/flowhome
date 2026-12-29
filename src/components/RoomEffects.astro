@@ -1,0 +1,71 @@
+---
+/* Coordinates share the 3:2 photo frame. Illustrations explain operation,
+   not measurements, live telemetry or a manufacturer's coverage claim. */
+const slots = Array.from({length:20},(_,i)=>i);
+---
+<div class="room-projection" aria-hidden="true">
+  <div class="room-dusk"></div>
+  <svg viewBox="0 0 900 600" fill="none" stroke="#99fff0" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <defs>
+      <radialGradient id="lit-shade"><stop stop-color="#fff7cd" stop-opacity=".98"/><stop offset=".25" stop-color="#ffb54e" stop-opacity=".61"/><stop offset="1" stop-color="#ffc071" stop-opacity="0"/></radialGradient>
+      <linearGradient id="camera-scope" x1="1" y1="0" x2=".45" y2="1"><stop stop-color="#c2fff1" stop-opacity=".64"/><stop offset="1" stop-color="#69ffe8" stop-opacity=".08"/></linearGradient>
+    </defs>
+    <g data-demo="cleaning">
+      <path d="M706 517C685 543 593 532 542 524S372 520 365 548Q359 564 423 568L589 580" stroke="#07283b" stroke-width="11" opacity=".6"/>
+      <path data-trace d="M706 517C685 543 593 532 542 524S372 520 365 548Q359 564 423 568L589 580" stroke-width="6"/>
+      <circle cx="589" cy="580" r="10" fill="#0b333c" data-ping />
+    </g>
+    <g data-demo="voice">
+      {[0,1,2].map(n=><ellipse data-wave cx="551" cy="289" rx={40+n*22} ry={10+n*7} />)}
+      {[12,24,36,22,16].map((h,i)=><path data-beat d={'M'+(528+i*11)+' '+(203-h/2)+'v'+h} stroke-width="6"/>)}
+    </g>
+    <g data-demo="lighting">
+      <ellipse data-glow cx="449" cy="110" rx="252" ry="225" fill="url(#lit-shade)" stroke="none"/>
+      <path data-ping stroke="#fffae5" d="M337 68l-21-13m18 58-29 1m260-46 21-13m-18 58 29 1M445 24V8"/>
+    </g>
+    <g data-demo="blinds">
+      {slots.map(n=><path data-slat d={'M589 '+(6+n*13.7)+'h293v13.6H589z'} stroke="#5c4833" stroke-width=".9" fill="#b29a7f" />)}
+      <path data-ping d="M739 68v98m-18-18 18 18 18-18" stroke="white" stroke-width="6"/>
+    </g>
+    <g data-demo="bedside">
+      <ellipse data-glow cx="440" cy="183" rx="275" ry="254" fill="url(#lit-shade)" stroke="none"/>
+      <path data-ping stroke="#fff8c2" d="M353 139l-21-16m16 89-22 7m201-80 21-16m-16 89 22 7M440 101V74"/>
+    </g>
+    <g data-demo="air">
+      {[-1,0,1].map(i=><path data-flow d={'M'+(680+26*i)+' 354q-21-24 0-50t0-52'} stroke-width="5"/>)}
+      <ellipse data-wave cx="680" cy="361" rx="58" ry="11" />
+    </g>
+    <g data-demo="lock" stroke-width="5">
+      <rect x="330" y="240" width="90" height="90" rx="25" stroke-width="2" fill="#092a45" />
+      <path data-bolt d="M362 282v-12a13 13 0 0 1 26 0v12"/>
+      <rect x="354" y="280" width="42" height="32" rx="6" fill="#8defdc" stroke="none" />
+      <path data-trace d="m365 296 7 7 14-15" stroke="#093957"/>
+    </g>
+    <g data-demo="doorbell">
+      {[28,48,70].map(r=><circle data-wave cx="571" cy="369" r={r} />)}
+      <circle data-ping cx="571" cy="369" r="12" fill="#cffff5" />
+    </g>
+    <g data-demo="camera">
+      <path fill="url(#camera-scope)" stroke="none" d="M789 85 370 478H877Z"/>
+      <path data-trace d="M496 312v-35h36m217 0h36v35m0 109v37h-36m-217 0h-36v-37" stroke-width="6"/>
+      <path data-scan d="M504 370h275" />
+    </g>
+  </svg>
+</div>
+<style>
+  .room-projection,.room-projection svg,.room-dusk { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .room-projection { overflow:hidden; }
+  .room-dusk { opacity:0; background:
+    radial-gradient(ellipse 26% 54% at 50% 19%,#ffcb614d 3%,#e996383b 25%,transparent 98%),
+    radial-gradient(ellipse 47% 76% at 50% 20%,#3819000a 3%,#111e489c 58%,#060e2ae6 100%); }
+  :global([data-scene=bedroom]) .room-dusk { background:
+    radial-gradient(ellipse 18% 27% at 49% 30%,#ffca614d,transparent),
+    radial-gradient(ellipse 41% 55% at 49% 30%,#5c22000d,#19173a80 54%,#030923d9); }
+  :global([data-scene=entryway]) .room-dusk { background:
+    radial-gradient(ellipse 40% 58% at 56% 7%,#ffbd6833,#37220c61 44%,#071739b8 83%,#041332d9),
+    radial-gradient(circle at 63.5% 61.5%,#97ebff80,transparent 10%); }
+  [data-demo] { visibility:hidden; }
+  [data-demo][data-active] { visibility:visible; }
+  [data-wave],[data-ping],[data-slat],[data-beat],[data-glow] { transform-box:fill-box; transform-origin:center; }
+  [data-slat] { transform-origin:top; }
+</style>

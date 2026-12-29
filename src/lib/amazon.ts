@@ -1,9 +1,9 @@
 /**
  * Amazon Affiliate Link Utilities
- * StoreID: flowhome-20
+ * StoreID: flowhomedev-20
  */
 
-export const ASSOCIATE_TAG = 'flowhome-20';
+export const ASSOCIATE_TAG = 'flowhomedev-20';
 export const AMAZON_BASE_URL = 'https://www.amazon.com';
 
 export function buildAffiliateUrl(asin: string): string {

@@ -20,8 +20,7 @@ test('removes legacy commercial fields and centralizes availability schema mappi
   }
   const index = await readFile(path.join(src, 'pages', 'index.astro'), 'utf8');
   assert.doesNotMatch(index, /heroProducts\[0\]\.(?:rating|ratingCount)\b/);
-  assert.match(index, /heroProducts\[0\]\.ownerRating\b/);
-  assert.match(index, /heroProducts\[0\]\.ownerRatingCount\b/);
+  assert.match(index, /<ProductCard/); // Cards retain the centralized commerce gates.
   const productDirectory = fileURLToPath(new URL('../src/content/products/', import.meta.url));
   for (const file of await readdir(productDirectory)) {
     const text = await readFile(path.join(productDirectory, file), 'utf8');

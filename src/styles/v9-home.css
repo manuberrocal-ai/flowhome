@@ -1,0 +1,142 @@
+/* Preserve the image geometry. The objects share the photo's coordinate
+   system, sit below the numbered buttons and stay usable with pins hidden. */
+.v4-scene [data-room-object] {
+  position:absolute;
+  translate:-50% -50%;
+  min-width:44px;
+  min-height:44px;
+  cursor:pointer;
+}
+.v4-scene .v4-hotspot { z-index:1; }
+.v4-scene .room-clear { z-index:2; }
+.v4-scene [data-room-object="voice"] { z-index:1; }
+.v4-scene [data-objects][hidden] { display:none; }
+.v4-room-explorer:not([data-enhanced]) .v4-lead,
+.v4-room-figure:has(.room-load:not([hidden])) figcaption span,
+.v4-room-explorer:not([data-enhanced]) figcaption span { display:none; }
+.v4-room-explorer .v4-room-figure figcaption { font-size:.78rem; }
+.v4-room-explorer .daylight button { min-width:44px; }
+.v4-room-explorer .scene-controls { background:#08233e; }
+/* Anchor the evening light to each lamp, with a pool of light on the table.
+   The existing opacity slider controls both layers directly. */
+.v4-room-explorer .room-dusk::after {
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse 16% 7% at 50% 48%,#ffb4538c,transparent);
+}
+.v4-room-explorer[data-scene=bedroom] .room-dusk::after {
+  background:radial-gradient(ellipse 16% 6% at 49% 56%,#ffb45380,transparent);
+}
+.v4-room-explorer[data-scene=entryway] .room-dusk::after {
+  background:radial-gradient(ellipse 20% 40% at 54% 0%,#ffb45366,transparent);
+}
+
+/* The room and task selectors describe the current choice. Reserve the
+   solid mint treatment for the action the buyer can take next. */
+.v4-room-explorer .room-picker button[aria-pressed=true] {
+  color:white; background:#11405f; border-color:var(--v4-mint);
+  box-shadow:inset 0 -3px var(--v4-mint);
+}
+.room-picker button[aria-pressed=true] .room-icon { color:var(--v4-mint); }
+.v4-room-explorer .v4-task-picker button[aria-pressed=true] {
+  background:#205976; color:white; border-color:#76dacf;
+}
+.v4-room-explorer .v4-task-picker button[aria-pressed=true] > span:first-child {
+  color:#abfff0;
+}
+.room-next { width:100%; }
+.v4-room-copy .room-guide-launch {
+  display:flex; gap:11px; align-items:center; width:100%; min-height:52px;
+  padding:11px 17px; margin-top:24px; border-radius:12px; font-weight:760;
+  color:#092f48; background:#8be7d8; box-shadow:0 5px 20px #021c3a36;
+}
+.room-guide-launch span:last-child { margin-left:auto; font-size:1.18rem; }
+.room-next :is(button,a):focus-visible { outline:3px solid white; outline-offset:4px; }
+.v4-room-copy .v8-shortcuts a { gap:7px; }
+.v4-room-copy .v8-shortcuts a.room-help { padding-top:0; }
+.v4-room-copy .v8-shortcuts { flex-wrap:wrap; }
+.v4-room-explorer .v4-dock-label { font-size:.91rem; letter-spacing:0; }
+.v4-room-explorer .room-save { background:#fff; border-color:#86afa9; }
+.v4-room-explorer .room-save[aria-pressed=true] { background:#cff3ec; }
+.v4-room-panel [data-plan-icon],
+.v4-room-panel[data-plan-only] :is(.room-save,.room-detail-label,.v4-model-preview img) { display:none; }
+.v4-room-panel[data-plan-only] [data-plan-icon] {
+  display:grid;place-items:center;width:76px;aspect-ratio:1;border-radius:50%;
+  color:#075450;background:#dcf5f0;box-shadow:inset 0 0 0 1px #a9dcd3;
+}
+.v4-room-panel [data-plan-icon] svg { width:58%;height:58%;stroke-width:1.45; }
+/* Keep the action row when the model has no separate save button. */
+.v4-room-panel[data-plan-only] { grid-template-rows:1fr minmax(48px,auto); }
+.v4-decision-dock:has([data-plan-only][aria-hidden=false]) .v4-primary { width:100%; }
+@media(max-width:767px) {
+  .v4-room-panel[data-plan-only] [data-plan-icon] { width:62px; }
+  @supports (grid-template-rows:subgrid) {
+    .v4-decision-dock:has([data-plan-only][aria-hidden=false]) .v4-primary { grid-column:1 / -1; }
+  }
+}
+.v8-routes a { line-height:1.35; }
+.v8-routes a:first-child { background:#ddf2ed; border-color:#a1d7cd; color:#074c4a; }
+.v8-routes a:focus-visible { outline:3px solid #00716c; outline-offset:3px; }
+
+@media (hover:hover) and (pointer:fine) {
+  .v4-room-copy .room-next :is(.studio-launch,.room-guide-launch):hover {
+    background:#a2f4e6;
+  }
+  .v4-room-explorer .room-save:hover { border-color:#00665c; }
+  .v4-scene [data-room-object]:hover {
+    background:radial-gradient(ellipse closest-side,#c3fff445,transparent);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .v4-room-explorer[data-light-transition] :is(.room-dusk,.room-night) {
+    transition:opacity 245ms var(--v4-ease);
+  }
+}
+@media (min-width:1024px) {
+  .v4-room-explorer .v4-room-copy { justify-content:center; }
+  .v4-room-explorer .v4-lead span { display:block; }
+  .v4-room-explorer .room-picker button { font-size:.875rem; }
+}
+/* Short laptop screens still need the full next action above the fold. */
+@media (min-width:1024px) and (max-height:810px) {
+  .v4-room-explorer .v4-room-copy { justify-content:flex-start; padding-block:clamp(22px,4vh,34px); }
+  .v4-room-explorer .v4-room-copy h1 { font-size:clamp(2rem,3.35vw,2.7rem); margin-bottom:12px; }
+  .v4-room-explorer .v4-room-copy .room-picker { margin-top:14px; }
+  .v4-room-explorer .room-picker button { min-height:65px; }
+  .v4-room-explorer .v4-room-copy .room-next :is(.studio-launch,.room-guide-launch) { margin-top:16px; }
+  .v4-room-explorer .v4-room-copy .v8-shortcuts { margin-top:8px; }
+}
+@media (max-width:767px) {
+  .v4-room-explorer .v4-room-copy { padding:13px 14px; }
+  .v4-room-explorer .v4-lead span { display:none; }
+  .v4-room-explorer .v4-room-copy .room-picker { margin-top:10px; }
+  .v4-room-explorer .v4-room-copy .room-guide-launch {
+    padding:6px 14px; min-height:44px; margin-top:10px; font-size:.92rem;
+  }
+  .v4-room-explorer .v4-task-picker button[aria-pressed=true] {
+    box-shadow:inset 0 -3px var(--v4-mint);
+  }
+  .v4-room-explorer .v4-room-figure figcaption { font-size:.75rem; }
+  .v4-room-explorer .v4-model-preview img { height:64px; }
+  .v4-room-explorer .v4-dock-label { font-size:.84rem; }
+  .v4-room-explorer .v4-room-panel h2 { font-size:1.15rem; margin:4px 0; }
+  .v4-room-explorer .v4-room-panel p:not(.v4-dock-label) { font-size:.9rem; max-width:none; }
+  /* Line up the two actions under the model, above the longer fit notes.
+     Every decision still occupies the same rows to avoid moving the pins. */
+  @supports (grid-template-rows:subgrid) {
+    .v4-room-explorer .v4-decision-dock {
+      grid-template-columns:minmax(0,1fr) var(--aside);
+      grid-template-rows:auto auto auto;
+      gap:9px var(--gap);
+    }
+    .v4-room-explorer .v4-room-panel {
+      grid-column:1 / -1; grid-row:1 / 4;
+      grid-template-rows:subgrid; row-gap:9px;
+    }
+    .v4-room-panel .room-fit { display:contents; }
+    .room-fit > div { grid-area:1 / 1; }
+    .room-fit > p { grid-area:3 / 1 / 4 / -1; }
+    .v4-room-panel .v4-model-preview { grid-area:1 / 2; }
+    .v4-room-panel .room-save { grid-area:2 / 2; align-self:stretch; }
+    .v4-decision-dock .v4-primary { grid-area:2 / 1; width:100%; align-self:stretch; }
+  }
+}

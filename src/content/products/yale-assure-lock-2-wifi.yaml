@@ -2,14 +2,11 @@ slug: yale-assure-lock-2-wifi
 asin: B0CPLS7F28
 name: "Yale Assure Lock 2 Wi-Fi"
 brand: "Yale"
-price: 239.99
-originalPrice: 259.99
-discountPct: 8
 category: smart-lock
-affiliateUrl: "https://www.amazon.com/dp/B0CPLS7F28?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B0CPLS7F28?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lock.png"
-ownerRating: 4.3
-ownerRatingCount: 7600
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-29"
 catalogActive: true

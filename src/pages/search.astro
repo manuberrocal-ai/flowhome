@@ -1,10 +1,14 @@
 ﻿---
 import { getCollection } from 'astro:content';
+import SearchPaths from '../components/SearchPaths.astro';
+import WindowPaths from './products/_WindowPaths.astro';
+import LiveCatalog from '../components/LiveCatalog.astro';
+import {documentedRole, packageNote} from '../lib/buying-fit';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getProductImage } from '../lib/product-art';
 import { getCommerceData } from '../lib/commerce-data';
 
-const products = (await getCollection('products')).map((product) => {
+const products = (await getCollection('products')).filter(p=>p.data.catalogActive).map((product) => {
   const commerce = getCommerceData(product.data);
   return {
     name: product.data.name,
@@ -12,6 +16,9 @@ const products = (await getCollection('products')).map((product) => {
     brand: product.data.brand,
     category: product.data.category,
     asin: product.data.asin,
+    model: product.data.model,
+    systems: documentedRole(product.data)?.systems,
+    pack: packageNote(product.data),
     affiliateUrl: product.data.affiliateUrl,
     ownerRating: commerce.displayRating,
     ownerRatingCount: commerce.displayRatingCount,
@@ -31,21 +38,28 @@ const products = (await getCollection('products')).map((product) => {
   <section class="premium-page-hero">
     <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Search</p>
     <h1 class="mt-2 text-4xl font-black text-slate-950">Search FlowHome</h1>
-    <p class="mt-4 max-w-3xl text-lg text-slate-600">Find smart home products by brand, category, or product name.</p>
+    <p class="mt-4 max-w-3xl text-lg text-slate-600">Search by task, assistant, model or category. Check the exact function before choosing.</p>
     <label for="site-search" class="mt-6 block font-bold text-slate-950">Search products</label>
-    <input id="site-search" type="search" placeholder="Try robot vacuum, camera, thermostat..." class="mt-2 w-full rounded-2xl border border-slate-300 px-5 py-4 text-lg placeholder:text-slate-600 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+    <input id="site-search" maxlength="120" type="search" placeholder="Try robot vacuum, camera, thermostat..." class="mt-2 w-full rounded-2xl border border-slate-300 px-5 py-4 text-lg placeholder:text-slate-600 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
   </section>
   <noscript><p class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-slate-700">Interactive search requires JavaScript. You can still <a href="/products/" class="underline">browse the complete product catalog</a>.</p></noscript>
   <p id="search-status" role="status" aria-atomic="true" class="mt-8 text-sm font-semibold text-slate-600"></p>
+  <WindowPaths />
   <div id="search-empty" hidden class="mt-4 rounded-2xl border border-slate-200 bg-white p-6">
     <h2 class="text-xl font-bold text-slate-950">No matching products</h2>
-    <p class="mt-2 text-slate-600">Try a different product name, brand, or category, or clear your search to see every product.</p>
+    <p class="mt-2 text-slate-600">Try a shorter model name or choose a search below.</p>
+    <div id="search-suggestions" class="mt-3 flex flex-wrap gap-2"></div>
     <button id="search-clear" type="button" class="mt-4 rounded-xl bg-brand-dark px-5 py-3 font-bold text-white">Clear search</button>
     <a href="/products/" class="ml-3 inline-block py-3 font-semibold text-brand underline underline-offset-4">Browse the catalog</a>
   </div>
   <section id="search-results" aria-label="Product results" class="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-search-products={JSON.stringify(products)}></section>
+  <LiveCatalog />
+  <SearchPaths />
   <script>
-    import { matchesCatalogQuery } from '../lib/catalog-filter.js';
+    import { trackEvent } from '../lib/analytics';
+    import { matchesCatalogQuery, isWindowSearch, updateWindowPaths, windowSearchSystem } from '../lib/catalog-filter.js';
+    import { offerFor,showPriceChecks } from '../lib/local-offers';
+    import { showSuggestions } from '../lib/catalog-feedback.js';
     import { getProductThumbnailSet } from '../lib/product-thumbnails';
     import { getProductImageAlt, getProductImageSourceLabel } from '../lib/product-art';
     import { getCommerceData, type CommerceProduct } from '../lib/commerce-data';
@@ -53,7 +67,9 @@ const products = (await getCollection('products')).map((product) => {
       name: string;
       slug: string;
       brand: string;
+      model: string;
       category: string;
+      pack: string;
       priceLabel: string;
       image: string;
     };
@@ -72,36 +88,75 @@ const products = (await getCollection('products')).map((product) => {
     function escapeHtml(value: unknown) {
       return String(value).replace(/[&<>'"]/g, (character) => htmlEscapes[character] ?? '');
     }
+    let quiet = 0;
+    document.addEventListener('flowhome:catalog-updated',()=>{
+      render(input.value);
+    });
     function render(query = '') {
+      // A cached local feed can render before this module registers its listener.
+      const active = [...document.querySelectorAll<HTMLElement>('[data-search-extra]')];
       const q = query.trim().toLowerCase();
+      updateWindowPaths(requiredElement('[data-window-paths]'),isWindowSearch(q),windowSearchSystem(q));
       const filtered = products.filter((item) => matchesCatalogQuery(item, q));
+      if (/^(alexa|alxea|alexea|alxa)$/i.test(q.trim())) filtered.sort((a,b)=>Number(b.slug.startsWith('echo-'))-Number(a.slug.startsWith('echo-')) || a.name.localeCompare(b.name,'en'));
+      for(const item of active) item.hidden = !matchesCatalogQuery(item.dataset,q);
+      const total = filtered.length + active.filter(e=>!e.hidden).length;
+      const live = document.querySelector<HTMLElement>('[data-live-catalog]');
+      if(live) live.hidden = total === filtered.length;
+      clearTimeout(quiet);
+      if(q && !total) quiet=window.setTimeout(()=>trackEvent('search_empty',{page_type:'search'}),650);
       status.textContent = q
-        ? `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'} found.`
-        : `Showing all ${filtered.length} products.`;
-      empty.hidden = filtered.length !== 0;
+        ? `${total} ${total === 1 ? 'product' : 'products'} found.`
+        : `Showing all ${total} products.`;
+      empty.hidden = total !== 0;
+      if (!total) showSuggestions(document.querySelector('#search-suggestions'),
+        [...products,...active.map(el=>el.dataset)],q,(term:string)=>{
+          input.value=term;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+          input.focus();
+        });
       results.innerHTML = filtered.map((item) => {
         const category = item.category.replaceAll('-', ' ');
         const commerce = getCommerceData(item);
+        const offer = offerFor(item);
+        const cost = offer?.currency === 'USD' ? '<p class="mt-2 font-bold text-teal-800">$' + escapeHtml(offer.price.toFixed(2)) +
+          ' at ' + escapeHtml(offer.store) + '</p><p class="text-xs text-slate-700">' +
+          (offer.pack ? escapeHtml(offer.pack) + ' · ' : '') + 'Checked ' +
+          escapeHtml(new Date(offer.observedAt).toLocaleString('en-US')) + '</p>' : '';
         return '<article data-image-fallback-scope class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">' +
           '<a href="/product/' + encodeURIComponent(item.slug) + '/" class="block">' +
           '<img src="' + escapeHtml(item.image) + '" srcset="' + escapeHtml(getProductThumbnailSet(item)) + '" sizes="104px" alt="' + escapeHtml(getProductImageAlt(item)) + '" class="mx-auto h-32 w-full object-contain rounded-xl bg-slate-100 p-3" width="320" height="128" loading="lazy" decoding="async" data-fallback-src="/images/product-placeholder.svg" />' +
           '<p class="mt-2 text-xs text-slate-600" data-image-source-caption>' + escapeHtml(getProductImageSourceLabel(item)) + '</p>' +
           '<h2 class="mt-4 text-lg font-extrabold text-slate-950">' + escapeHtml(item.name) + '</h2>' +
-          '<p class="mt-1 text-sm text-slate-500">' + escapeHtml(item.brand) + ' · ' + escapeHtml(category) + '</p>' +
-          '<p class="mt-2 font-bold text-blue-700">' + (commerce.displayPrice === undefined ? 'View product details' : escapeHtml(item.priceLabel) + ': $' + escapeHtml(commerce.displayPrice)) + '</p>' +
+          '<p class="mt-1 text-sm text-slate-500">' + escapeHtml(item.brand) + ' · ' + escapeHtml(category) + '</p><p class="mt-2 text-sm">' + escapeHtml(item.pack) + '</p>' +
+          (cost || (commerce.displayPrice === undefined ? '' : '<p class="mt-2 font-bold">' + escapeHtml(item.priceLabel) + ': $' + escapeHtml(commerce.displayPrice) + '</p>')) +
+          '<p class="mt-2 inline-flex min-h-11 items-center font-bold text-blue-700">Check fit &amp; buying options →</p>' +
           (commerce.isRatingFresh ? '<p class="mt-1 text-xs text-slate-500">Amazon customer rating ' + escapeHtml(commerce.displayRating) + ' / 5 · checked ' + escapeHtml(commerce.ratingLastCheckedLabel) + '</p>' : '') +
-          '</a></article>';
+          '</a>'+(item.brand==='SwitchBot'?'<div data-price-check="'+escapeHtml(item.slug)+'"></div>':'')+'</article>';
       }).join('');
+      showPriceChecks(results);
     }
-    const params = new URLSearchParams(window.location.search);
-    const initialQuery = params.get('q') || '';
+    function restoreSearch() {
+      const saved = history.state?.searchTerm;
+      const query = new URLSearchParams(location.search).get('q') ?? (typeof saved === 'string' ? saved : '');
+      input.value = query.slice(0,120);
+      render(input.value);
+    }
+    function rememberSearch() {
+      const url = new URL(location.href);
+      url.searchParams.delete('q');
+      history.replaceState({...history.state,searchTerm:input.value.slice(0,120)},'',url);
+    }
     input.addEventListener('input', (event) => {
+      rememberSearch();
       if (event.target instanceof HTMLInputElement) render(event.target.value);
     });
-    input.value = initialQuery;
-    render(initialQuery);
+    restoreSearch();
+    window.addEventListener('popstate',restoreSearch);
+    window.addEventListener('pageshow',event=>{if(event.persisted) restoreSearch();});
     clear.addEventListener('click', () => {
       input.value = '';
+      rememberSearch();
       render();
       input.focus();
     });

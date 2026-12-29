@@ -24,7 +24,7 @@ Never commit real secrets. Configure these in GitHub Actions / Cloudflare dashbo
 ## Amazon
 Store ID used in generated links:
 ```text
-flowhome-20
+flowhomedev-20
 ```
 
 Do not commit Amazon API credentials. Use Associate links until approved API access is available.

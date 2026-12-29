@@ -8,7 +8,7 @@ const product = (overrides = {}) => ({
   originalPrice: 100,
   discountPct: 20,
   asin: 'B012345678',
-  affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhome-20',
+  affiliateUrl: 'https://www.amazon.com/dp/B012345678?tag=flowhomedev-20',
   priceSource: 'amazon-creators-api',
   priceLastChecked: '2026-07-26T11:00:00Z',
   availabilityStatus: 'in-stock',

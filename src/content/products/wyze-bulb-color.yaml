@@ -2,14 +2,11 @@ slug: wyze-bulb-color
 asin: B08WZN4JW2
 name: "Wyze Bulb Color"
 brand: "Wyze"
-price: 29.98
-originalPrice: 39.98
-discountPct: 25
 category: smart-lighting
-affiliateUrl: "https://www.amazon.com/dp/B08WZN4JW2?tag=flowhome-20"
+affiliateUrl: "https://www.amazon.com/dp/B08WZN4JW2?tag=flowhomedev-20"
 image: "/images/product-art/illustrations-v1/smart-lighting.png"
-ownerRating: 4.4
-ownerRatingCount: 9800
+ownerRating: null
+ownerRatingCount: null
 ratingSource: "Amazon customer ratings"
 ratingLastChecked: "2026-06-28"
 catalogActive: true

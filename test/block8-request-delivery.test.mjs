@@ -6,7 +6,7 @@ import { offerFixture, evidenceFixture, NOW } from './helpers/block8-fixtures.mj
 const asin = 'B0FIXTUR01';
 const request = (query = `asin=${asin}&market=US`, options) => new Request(`https://flowhome.dev/test-only?${query}`, options);
 function snapshot() {
-  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhome-20` });
+  const offer = offerFixture({ source: 'amazon-creators-api', affiliateUrl: `https://www.amazon.com/dp/${asin}?tag=flowhomedev-20` });
   const evidence = evidenceFixture(offer); evidence.knownVariants[0].marketplaceId = asin;
   return { offer, evidence, authorizationExpiresAt: '2026-07-30T12:10:00Z' };
 }

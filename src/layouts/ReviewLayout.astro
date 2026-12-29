@@ -1,12 +1,16 @@
 ---
+import {packageNote} from '../lib/buying-fit';
+import {c120Model,c120Models,c120Pair,c120Path,isNestDisplay} from '../lib/c120';
 import BaseLayout from './BaseLayout.astro';
 import { getProductThumbnailSet } from '../lib/product-thumbnails';
 import { getProductImageSourceLabel, getProductImage, getProductImageAlt, getProductFallbackImage, getCategoryLabel } from '../lib/product-art';
-import { generateReviewSchema, generateBreadcrumbSchema, getValidEditorialRating } from '../lib/seo';
+import { editorialProductSchema, generateBreadcrumbSchema, getValidEditorialRating } from '../lib/seo';
 import { serializeJsonLd } from '../lib/json-ld.js';
 import { getCollection } from 'astro:content';
 import RelatedProducts from '../components/RelatedProducts.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
+import RoomShortcut from '../components/RoomShortcut.astro';
+import {hubChoice, hubGuidePath} from '../lib/hub-picker';
 import { selectDirectAlternatives } from '../lib/product-taxonomy';
 import { getCommerceData } from '../lib/commerce-data';
 import { getEditorialMetadata, EDITORIAL_TEAM } from '../lib/editorial';
@@ -17,6 +21,7 @@ interface Props {
 }
 
 const { review, product } = Astro.props;
+const hub = hubChoice(product);
 const productImage = product ? getProductImage(product) : undefined;
 const productAlt = product ? getProductImageAlt(product) : review.title;
 const productFallback = product ? getProductFallbackImage(product) : undefined;
@@ -25,16 +30,18 @@ const reviewDate = review.pubDate?.toLocaleDateString('en-US', { year: 'numeric'
 const updatedDate = review.updatedDate?.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const editorial = getEditorialMetadata({ authorId: review.authorId, reviewedBy: review.reviewedBy, humanReviewedDate: review.humanReviewedDate, sources: review.sources });
 const editorialRating = getValidEditorialRating(review);
-const reviewSchema = product ? generateReviewSchema(review, product) : undefined;
+const reviewSchema = product ? editorialProductSchema(review, product) : undefined;
 const commerce = product ? getCommerceData(product) : undefined;
 const allProducts = product ? await getCollection('products') : [];
+const compareCameras = product && c120Model(product) && c120Pair(allProducts.map(p=>p.data));
+const nestCamera = product && isNestDisplay(product) && allProducts.some(p=>c120Model(p.data)===c120Models.tapo);
 const alternatives = product ? selectDirectAlternatives(product, allProducts, 4) : [];
 const allGuides = product ? await getCollection('best-of') : [];
 const relevantGuides = allGuides.filter((guide) => guide.data.category === (product?.category ?? review.category));
 const breadcrumbItems = [
   { name: 'Home', href: '/', url: 'https://flowhome.dev/' },
   { name: 'Reviews', href: '/reviews/', url: 'https://flowhome.dev/reviews/' },
-  { name: review.title, url: `https://flowhome.dev/review/${review.slug}/` },
+  { name: product?.name??review.title, url: `https://flowhome.dev/review/${review.slug}/` },
 ];
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, url }) => ({ name, url })));
 ---
@@ -46,15 +53,34 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
   canonicalURL={`https://flowhome.dev/review/${review.slug}/`}
   image={productImage ?? product?.image}
 >
-  {reviewSchema && <script type="application/ld+json" set:html={serializeJsonLd(reviewSchema)} />}
+  {reviewSchema && <script is:inline type="application/ld+json" set:html={serializeJsonLd(reviewSchema)} />}
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
-  <header class="premium-page-hero">
+  <header class="premium-page-hero review-lead">
     <div class="grid items-center gap-8 lg:grid-cols-[1.35fr_0.65fr]">
       <div>
-        <p class="text-sm font-bold uppercase tracking-wide text-blue-700">{categoryLabel} review</p>
+        <p class="review-category text-sm font-bold uppercase tracking-wide text-blue-700">{categoryLabel} review</p>
         <h1 class="mt-3 text-4xl font-black leading-tight text-slate-950 md:text-5xl">{review.title}</h1>
-        <p class="mt-5 max-w-3xl text-lg leading-8 text-slate-600">{review.description}</p>
+        {product && <section class="buying-notes" aria-label="Buying decision">
+          <div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <p><strong>Why choose it?</strong> <span data-review-benefit>{review.buyingNotes.benefit}</span></p>
+          </div>
+          <div>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <p><strong>What are the limits?</strong> <span data-review-tradeoff>{review.buyingNotes.tradeoff}</span></p>
+          </div>
+        </section>}
+        {product && <div class="review-first lg:hidden" data-product-card-slug={product.slug}>
+          <p class="pack-note" data-package>{packageNote(product)}</p>
+          <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
+          <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="review_first">Check price on Amazon ↗</a>
+          <a class="underline text-sm font-bold block mt-3" href={'/product/'+product.slug+'/#buying-context'}>When to skip this model →</a>
+        </div>}
+        {hub && <a class="mt-2 inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={hubGuidePath+'#'+hub.id}>{hub.task} →</a>}
+        {product?.catalogActive && <RoomShortcut slug={product.slug} name={product.name} />}
+        {compareCameras && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={c120Path} data-fh-track="compare_open" data-cta-position="c120_review">Tapo or eufy? Compare both C120 cameras →</a>}
+        {nestCamera && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href="/product/tapo-c120-security-camera/#nest-view">Tapo C120 on a Nest Hub · the 10-minute limit →</a>}
         <div class="mt-6 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-600">
           {editorial.author && <a href={editorial.author.profileUrl} class="rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-blue-700">By {editorial.author.name}</a>}
           {reviewDate && <span class="rounded-full border border-slate-200 bg-white px-4 py-2">Published {reviewDate}</span>}
@@ -66,24 +92,25 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
         </div>
       </div>
       {product && (
-        <aside class="premium-card p-5">
+        <aside class="premium-card p-5" data-product-card-slug={product.slug}>
           <div class="rounded-3xl bg-slate-50 p-4" data-image-fallback-scope>
             <img src={productImage} srcset={getProductThumbnailSet(product)} sizes="192px" alt={productAlt} class="mx-auto h-48 w-full object-contain" width="640" height="480" loading="eager" decoding="async" fetchpriority="high" data-fallback-src={productFallback} />
             <p class="mt-2 text-xs text-slate-600" data-image-source-caption>{getProductImageSourceLabel(product)}</p>
           </div>
           <p class="mt-4 text-xs font-black uppercase tracking-wide text-slate-500">Product covered</p>
           <h2 class="mt-1 font-heading text-2xl font-black text-slate-950">{product.name}</h2>
-          <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div class="rounded-2xl bg-orange-50 p-3">
+          <div class="hidden lg:block"><div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div></div>
+          {(commerce?.displayPrice!==undefined||commerce?.isRatingFresh)&&<div class="mt-4 grid grid-flow-col gap-3 text-sm">
+            {commerce?.displayPrice!==undefined&&<div class="rounded-2xl bg-orange-50 p-3">
               <p class="font-bold text-orange-700">{commerce?.priceLabel}</p>
-              <p class="mt-1 text-lg font-black text-slate-950">{commerce?.displayPrice === undefined ? 'Check on Amazon' : `$${commerce.displayPrice}`}</p>
-            </div>
-            <div class="rounded-2xl bg-blue-50 p-3">
+              <p class="mt-1 text-lg font-black text-slate-950">{`$${commerce.displayPrice}`}</p>
+            </div>}
+            {commerce?.isRatingFresh&&<div class="rounded-2xl bg-blue-50 p-3">
               <p class="font-bold text-blue-700">Amazon customer rating</p>
-              <p class="mt-1 text-lg font-black text-slate-950">{commerce?.isRatingFresh ? `${commerce.displayRating}/5` : 'Not verified'}</p>
-            </div>
-          </div>
-          <a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="premium-action mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerce?.displayDiscountPct} data-cta-position="review_summary">
+              <p class="mt-1 text-lg font-black text-slate-950">{`${commerce.displayRating}/5`}</p>
+            </div>}
+          </div>}
+          <p class="pack-note" data-package>{packageNote(product)}</p><a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="premium-action mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerce?.displayDiscountPct} data-cta-position="review_summary">
             <span class="amazon-cta-label">Check on <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
           </a>
            <p class="mt-3 text-center text-xs leading-relaxed text-slate-500">{commerce?.hasOffer ? `Price checked ${commerce.priceLastCheckedLabel}. ` : ''}Confirm the exact model, included package, price, and availability on Amazon. The current seller offer is not verified by this review. <a class="underline" href={`/product/${product.slug}/#identity-evidence`}>Check model evidence and unknowns</a>. FlowHome may earn from qualifying purchases.</p>
@@ -96,6 +123,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
     <div class="not-prose affiliate-disclosure mb-8">
       <strong>Affiliate Disclosure:</strong> As an Amazon Associate, FlowHome earns from qualifying purchases. This review may contain affiliate links at no extra cost to you.
     </div>
+    <p class="mb-4 text-base leading-7 text-slate-700">{review.description}</p>
     <slot />
   </article>
   <section class="premium-card mt-8 rounded-3xl border border-blue-100 bg-blue-50 p-6" aria-labelledby="review-methodology">
@@ -117,3 +145,37 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
   </nav>}
   <RelatedProducts products={alternatives} title="Models to compare" description="These are research candidates, not confirmed drop-in replacements. Compare device roles, installation requirements and the exact functions you need before choosing." />
 </BaseLayout>
+
+<style>
+  .buying-notes {
+    margin-block: 1.1rem .75rem;
+    display: grid;
+    gap: .85rem;
+    color: #183753;
+    line-height: 1.42;
+  }
+  .buying-notes > div { display: grid; grid-template-columns: 22px 1fr; gap: .65rem; }
+  .buying-notes svg, .buying-notes strong { color: #00665d; }
+  .buying-notes > div + div :is(svg, strong) { color: #184e7c; }
+  .buying-notes strong { display: block; margin-bottom: .15rem; }
+  @media (max-width: 1023px) {
+    .review-first .editorial-button { width: 100%; justify-content: center; }
+    .review-first a.underline { display: flex; align-items: center; min-height: 44px; margin-top: .25rem; }
+  }
+  @media (max-width: 520px) {
+    header.review-lead { padding: 1rem; }
+    .review-lead h1 { margin-top: .4rem; text-wrap: pretty; }
+    .buying-notes { margin-top: .9rem; font-size: .9375rem; gap: .65rem; }
+    .buying-notes > div { gap: .5rem; }
+  }
+  @media (max-width: 370px), (max-width: 520px) and (max-height: 730px) {
+    header.review-lead { padding: .75rem; }
+    .review-category { display: none; }
+    header.review-lead h1 { font-size: 1.375rem; line-height: 1.15; margin-top: 0; }
+    .buying-notes { margin-block: .75rem; font-size: .91rem; gap: .5rem; line-height: 1.34; }
+    .buying-notes strong { display: inline; }
+    .review-first { padding: .5rem; margin-top: .5rem; }
+    .review-first .pack-note { margin-top: 0; }
+    .review-first .editorial-button { padding: .65rem .25rem; font-size: .94rem; min-height: 48px; }
+  }
+</style>

@@ -2,6 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import CompareTable from '../components/CompareTable.astro';
+import C120Choice from '../components/C120Choice.astro';
+import {c120Pair, c120Path} from '../lib/c120';
+import {buyingBrief} from '../lib/buying-fit';
+import {getProductThumbnailSet} from '../lib/product-thumbnails.js';
+import {getProductImage, getProductImageAlt} from '../lib/product-art';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../lib/seo';
 import { serializeJsonLd } from '../lib/json-ld.js';
@@ -12,12 +17,15 @@ import { getComparisonFeatureLabel } from '../lib/comparison-insights';
 interface Props { products: any[]; title: string; description: string; angle: string; guidance: string; updatedThrough?: string; relatedComparisons: any[]; }
 const { products, title, description, angle, guidance, updatedThrough, relatedComparisons } = Astro.props;
 const comparisonSlug = products.map((product) => product.slug).join('-vs-');
+const pair = products.length === 2 && '/compare/'+comparisonSlug+'/' === c120Path ? c120Pair(products) : undefined;
+// Keep the existing canonical URL, with one display order from the picker through the table.
+const orderedProducts = pair?.map(({product}) => product) ?? products;
 const decisionGuides = (await getCollection('best-of')).filter((guide) => guide.data.comparisonSlug === comparisonSlug);
 const compatibilityEnvironment = getCompatibilityEnvironment(import.meta.env);
-const comparisonProducts = prepareVerifiedComparisonProducts(products, compatibilityEnvironment);
-const insights = buildVerifiedComparisonInsights(products, compatibilityEnvironment);
+const comparisonProducts = prepareVerifiedComparisonProducts(orderedProducts, compatibilityEnvironment);
+const insights = buildVerifiedComparisonInsights(orderedProducts, compatibilityEnvironment);
 const canonicalURL = `https://flowhome.dev${Astro.url.pathname}`;
-const itemListSchema = generateItemListSchema(products, canonicalURL);
+const itemListSchema = generateItemListSchema(orderedProducts, canonicalURL);
 const breadcrumbItems = [{ name: 'Home', href: '/', url: 'https://flowhome.dev/' }, { name: 'Comparisons', href: '/compare/', url: 'https://flowhome.dev/compare/' }, { name: title, url: canonicalURL }];
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, url }) => ({ name, url })));
 ---
@@ -26,24 +34,52 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
   <section class="space-y-6" data-comparison-presentation>
-    <script is:inline type="application/json" data-comparison-base set:html={serializeJsonLd(products.map(({ slug, asin, name, category, formFactor }) => ({ slug, asin, name, category, formFactor })))} />
-    <div class="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-800 to-cyan-700 p-5 text-white sm:p-8">
+    <script is:inline type="application/json" data-comparison-base set:html={serializeJsonLd(orderedProducts.map(({ slug, asin, name, category, formFactor }) => ({ slug, asin, name, category, formFactor })))} />
+    {pair ? <C120Choice pair={pair} title={title} /> : <div class="editorial-compare-hero">
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-100">FlowHome Compare</p>
       <h1 class="mt-3 break-words text-3xl font-extrabold sm:text-4xl md:text-5xl">{title}</h1>
       <p class="mt-4 max-w-3xl text-lg text-blue-50">{description}</p>
-    </div>
+    </div>}
     <nav class="comparison-page-links flex flex-wrap gap-x-5 gap-y-1 border-b border-slate-200 pb-3" aria-label="On this comparison">
       <a href="#comparison-table">Task &amp; setup</a>
-      <a href="#quick-decision">Decision guidance</a>
+      <a href={pair ? '#camera-choice' : comparisonSlug === 'echo-dot-5th-gen-vs-echo-show-8-3rd-gen' ? '#alexa-choice-heading' : '#quick-decision'}>Decision guidance</a>
       <a href="#evidence-limits">Evidence limits</a>
       <a href="#comparison-methodology">Methodology</a>
     </nav>
+    {!pair && <section class="decision-differences" aria-labelledby="alexa-choice-heading">
+      <h2 class="text-2xl font-bold scroll-mt-24" id="alexa-choice-heading">{comparisonSlug.startsWith('echo-dot') ? 'Voice alone or a screen?' : 'Which one fits your setup?'}</h2>
+      <p class="my-3 text-sm">{guidance}</p>
+      <div class="device-pair">
+        {products.map(product=>{
+          const b=buyingBrief(product);
+          return <article>
+            <img src={getProductImage(product)} srcset={getProductThumbnailSet(product)} sizes="88px" loading="lazy" decoding="async" width="88" height="88" alt={getProductImageAlt(product)} />
+            <h3 class="font-bold text-lg"><a href={'/product/'+product.slug+'/'}>{product.name}</a></h3>
+            <p class="text-teal-900 font-semibold">{b.effort}</p>
+            <p class="text-xs">Model illustration</p>
+            <p class="clear-both pt-3">{b.use}</p>
+            <details><summary class="cursor-pointer py-3 font-bold">When to skip it</summary>{b.skip}<p>{b.cost}</p></details>
+            <p class="pack-note" data-package>{b.pack}</p>
+            <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="comparison_choice">Check price on Amazon ↗</a>
+          </article>
+        })}
+      </div>
+      <a class="inline-flex items-center min-h-11 underline text-teal-900 font-bold" href="/cart/">Return to saved devices →</a>
+    </section>}
     <section class="py-2" aria-labelledby="comparison-angle">
       <h2 id="comparison-angle" class="text-2xl font-black text-slate-950">What this comparison helps you decide</h2>
       <p class="mt-3 text-lg leading-8 text-slate-700">{angle}</p>
        <p class="mt-3 text-sm font-semibold text-slate-600">Prices and Amazon customer ratings are shown only when current authorized data is available. Otherwise they remain unverified{updatedThrough ? `. Catalog record dates: ${updatedThrough}` : ''}; listings can change.</p>
     </section>
-    <CompareTable products={comparisonProducts} />
+    <CompareTable products={comparisonProducts}>
+      <Fragment slot="selection">
+        {pair && <p class="c120-filter">
+          <span class="c120-outdoor">Only Tapo has a buying link for an outdoor setup.</span>
+          <span class="c120-cordless">Both C120s need power cables, so neither has a buying link for a battery setup.</span>
+          <a href="#camera-choice" class="inline-flex min-h-11 items-center underline font-bold ml-1">Change setup ↑</a>
+        </p>}
+      </Fragment>
+    </CompareTable>
     <div data-comparison-controls hidden>
       <p data-comparison-status role="status" class="text-sm text-slate-600"></p>
       <button data-comparison-refresh type="button" class="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-base font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Refresh evidence</button>
@@ -120,6 +156,12 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
     </nav>
   </section>
   <style>
+  .c120-filter,.c120-outdoor,.c120-cordless {display:none}
+  :global(#camera-choice:has(#camera-outside:checked, #camera-battery:checked)) ~ :global(#comparison-table) .c120-filter {
+    display:block;background:#e3f7f3;color:#103452;padding:.5rem 1rem;border-radius:.65rem;
+  }
+  :global(#camera-choice:has(#camera-outside:checked)) ~ :global(#comparison-table) .c120-outdoor,
+  :global(#camera-choice:has(#camera-battery:checked)) ~ :global(#comparison-table) .c120-cordless {display:inline}
     .comparison-page-links a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #12304f; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
     .comparison-page-links a:hover { color: #0f766e; }
     :is(.comparison-page-links a, summary):focus-visible { outline: 3px solid #12304f; outline-offset: 3px; }
