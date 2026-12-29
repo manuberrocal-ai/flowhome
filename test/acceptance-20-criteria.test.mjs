@@ -219,7 +219,7 @@ test('C13 - Product cards expose distinct actions (Amazon CTA, details, list) wi
   assert.match(card, /data-product-action="details"/);
   assert.match(card, /data-product-action="list"/);
   assert.match(card, /aria-pressed="false"/);
-  assert.match(card, /aria-label=\{`Check on Amazon: \$\{data\.name\}`/);
+  assert.ok(card.includes("aria-label={isSearchOnly(data)?'Search Amazon for '+data.name:`Check on Amazon: ${data.name}`}"));
   assert.match(card, /aria-label=\{`Add to list: \$\{data\.name\}`/);
   assert.match(card, /aria-label=\{`View details: \$\{data\.name\} on FlowHome`/);
   const mediaLink = card.match(/<a[^>]*class="product-card-media-link[^>]*>/)?.[0];

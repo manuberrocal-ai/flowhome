@@ -4,6 +4,7 @@ import {units} from './home-plans.ts';
 import {cameraFits,cameraKit} from './camera-kit.ts';
 import {storeLinkFor,type Offer} from './local-offers.ts';
 import {quickRoom} from './room-purchase.ts';
+import {isSearchOnly} from './amazon-options.ts';
 
 const make=<T extends keyof HTMLElementTagNameMap>(tag:T,text='')=>{
   const node=document.createElement(tag);
@@ -81,7 +82,7 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     if(target.firstElementChild?.getAttribute('href')!==source.href){
       const link=source.cloneNode(true) as HTMLAnchorElement;
       link.dataset.ctaPosition='home_room_quick';
-      link.setAttribute('aria-label','Check price on Amazon for '+name(item));
+      link.setAttribute('aria-label',(isSearchOnly({asin,slug})?'Search Amazon for ':'Check price on Amazon for ')+name(item));
       target.replaceChildren(link);
     }
     get('[data-direct-limit]').textContent=state.ceiling?'Check the price against your $'+state.ceiling+' limit. ':'';
@@ -264,7 +265,7 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
       shop.hidden=!!cost||selected||!destination||soldOut(id);
       if(!shop.hidden&&destination){
         shop.href=destination;
-        shop.textContent='Check price '+(cj?'at SwitchBot':'on Amazon')+' ↗';
+        shop.textContent=!cj && isSearchOnly({slug,asin:row(id).dataset.asin})?'Search Amazon ↗':'Check price '+(cj?'at SwitchBot':'on Amazon')+' ↗';
         shop.setAttribute('aria-label',shop.textContent+' · '+name(id));
         shop.dataset.productSlug=slug;
         shop.dataset.ctaPosition='home_room';

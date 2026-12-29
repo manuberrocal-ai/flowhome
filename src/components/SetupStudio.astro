@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import {approvedDestination,isSearchOnly} from '../lib/amazon-options';
 import { devices, sceneRoom, type Mode } from '../lib/setup-plan';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
 import { thumbnailPath } from '../lib/product-thumbnails';
@@ -35,7 +36,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
   return {id,model,art:getProductImage(model)};
 });
 ---
-<section id="studio" class="setup-studio" aria-labelledby="studio-heading" data-mode="blinds" hidden>
+<section id="studio" class="setup-studio" aria-labelledby="studio-heading" data-mode="blinds" inert>
   <div class="studio-heading">
     <h2 id="studio-heading" tabindex="-1">Build your setup</h2>
     <a href="/cart/" data-studio-list><RoomIcon name="save" />Saved list <span>0</span></a>
@@ -176,12 +177,12 @@ const rows = Object.entries(devices).map(([id,slug])=>{
             </div>
             <p data-line-subtotal hidden></p>
             <div data-local-offer data-offer-brand={model.brand} data-offer-model={model.model} hidden></div>
-            {model.affiliateUrl==='https://www.amazon.com/dp/'+model.asin+'?tag=flowhomedev-20' &&
+            {model.affiliateUrl && model.affiliateUrl===approvedDestination(model) &&
               <div data-backup-store hidden>
                 <a href={model.affiliateUrl} data-fh-amazon-cta data-asin={model.asin} data-product-slug={model.slug}
                    data-category={model.category} data-cta-position="home_room" target="_blank"
-                   rel="nofollow sponsored noopener noreferrer">Check price on Amazon ↗</a>
-                <small>FlowHome may earn a commission. Check quantity and package at the store.</small>
+                   rel="nofollow sponsored noopener noreferrer">{isSearchOnly(model)?'Search Amazon':'Check price on Amazon'} ↗</a>
+                <small>FlowHome may earn a commission. {isSearchOnly(model)?'Check the 7-inch 2nd gen, US adapter and warranty.':'Check quantity and package at the store.'}</small>
               </div>}
           </div>)}
           {Object.entries(accessories).map(([id,p])=><div data-studio-item={id} data-product-card-slug={p.slug} data-name={p.name} hidden>

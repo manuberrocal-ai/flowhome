@@ -1,6 +1,7 @@
 import { devices, needsFit, planFor, readSetup, type Setup } from './setup-plan.ts';
 import { roomRecords,roomsKey } from './room-index.ts';
 import { canTransferAmazonAsin, completeAmazonSelection } from './cart-store.js';
+import {approvedDestination,isSearchOnly} from './amazon-options.ts';
 import { offerFor,storeLinkFor } from './local-offers.ts';
 import { switchBotSlug } from './cj-switchbot-link.ts';
 import { extrasFor } from './room-choices.ts';
@@ -68,10 +69,11 @@ export function shoppingPlan(raw:Setup,models:PlanModel[]) {
     const amazon=profile && canTransferAmazonAsin(profile.asin) &&
       profile.affiliateUrl==='https://www.amazon.com/dp/'+profile.asin+'?tag=flowhomedev-20'?profile:undefined;
     const check=!offer&&model?.brand==='SwitchBot'?storeLinkFor(model.slug):undefined;
-    const destination=offer?.url || check?.url || amazon?.affiliateUrl;
+    const search=profile && isSearchOnly(profile) && profile.affiliateUrl===approvedDestination(profile) ? profile.affiliateUrl : undefined;
+    const destination=offer?.url || check?.url || amazon?.affiliateUrl || search;
     const extra=optionalItems.has(key)?descriptions.find(item=>item.id===key):undefined;
     return {key,model,profile,offer,amazon,destination,count:units(key,plan),optional:!!extra,extra,
-      shop:offer?.store || (check?'SwitchBot':amazon?'Amazon':'Still to check')};
+      shop:offer?.store || (check?'SwitchBot':amazon||search?'Amazon':'Still to check')};
   });
   const prices=lines.flatMap(row=>Array<number|undefined>(row.count).fill(row.offer?.price));
   // Only one complete all-Amazon selection may transfer. Keep mixed plans

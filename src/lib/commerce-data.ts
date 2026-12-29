@@ -1,4 +1,5 @@
 import { COMMERCIAL_DATA_POLICY } from './commercial-policy.ts';
+import { nestReference } from './amazon.ts';
 
 // Replaced in every Astro server/client bundle. Unbundled policy consumers
 // retain observation evaluation; connected serving needs its own rights gate.
@@ -67,7 +68,7 @@ function hasMatchingAmazonLink(product: CommerceProduct): boolean {
     const url = new URL(product.affiliateUrl ?? '');
     const asin = /^\/(?:dp|gp\/product)\/([A-Z0-9]{10})\/?$/.exec(url.pathname)?.[1];
     return url.protocol === 'https:' && ['amazon.com', 'www.amazon.com'].includes(url.hostname)
-      && !url.username && !url.password && !url.port && !url.hash && Boolean(asin)
+      && !url.username && !url.password && !url.port && !url.hash && Boolean(asin) && asin !== nestReference
       && (product.asin === undefined || product.asin === asin);
   } catch {
     return false;

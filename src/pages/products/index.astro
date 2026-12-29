@@ -51,7 +51,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
       <button id="catalog-reset" type="button" class="catalog-reset" disabled>Clear filters</button>
     </div>
     <details id="more-filters" class="mt-3 text-sm">
-      <summary class="cursor-pointer py-3 font-semibold">Room, task, system &amp; verified price</summary>
+      <summary class="cursor-pointer py-3 font-semibold">Room, task &amp; system<span id="price-summary" hidden> · Verified price</span></summary>
       <div class="grid gap-3 sm:grid-cols-3">
         <label>Room or task<select id="catalog-task" class="catalog-field">
           <option value="">Any task</option><option value="blinds">Automate blinds</option><option value="lamp">Lamp control</option><option value="cleaning">Clean floors</option>
@@ -61,9 +61,10 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         <label>Documented function<select id="catalog-system" class="catalog-field">
           <option value="">Any system</option><option value="alexa">Alexa</option><option value="google">Google Assistant</option><option value="smartthings">SmartThings</option><option value="apple">Apple Home</option>
         </select></label>
-        <label>Verified item price<select id="catalog-limit" class="catalog-field">
+        <label id="price-filter" hidden>Verified item price<select id="catalog-limit" aria-describedby="price-coverage" class="catalog-field">
           <option value="">Any price</option><option value="50">Up to $50</option><option value="150">Up to $150</option>
         </select></label>
+        <p id="price-coverage" role="status" class="self-center rounded-xl px-3 py-2 text-sm leading-5" hidden></p>
       </div>
       <p class="py-2">Counts keep your other filters. System matches require a documented function. Models with missing information appear separately.</p>
     </details>
@@ -97,8 +98,9 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
       <ul class="mt-2 divide-y divide-teal-100 [&>li]:py-3"></ul>
     </details>
     <div id="catalog-empty" hidden class="catalog-empty">
-      <h2 class="text-xl font-bold">No confirmed matches</h2>
+      <h2 class="text-xl font-bold" id="catalog-empty-title">No confirmed matches</h2>
       <p class="mt-2" id="catalog-reason">Try a different task or category.</p>
+      <div id="price-paths" class="mt-3 space-y-2" hidden></div>
       <div id="catalog-suggestions" class="mt-3 flex flex-wrap gap-2"></div>
       <button type="button" id="catalog-keep-query" hidden class="mt-3 mr-3 min-h-11 font-bold text-teal-900 underline">Keep search and clear filters</button>
       <button type="button" id="catalog-empty-reset" class="catalog-reset mt-4">Clear filters and start again</button>
@@ -135,7 +137,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     import {trackEvent} from '../../lib/analytics';
     import {neutralOfferPage} from '../../lib/cj-switchbot-link';
     import { catalogDecision, rentalGoal, matchesCatalogQuery, readCatalogFilters, writeCatalogFilters, isWindowSearch, updateWindowPaths, windowSearchSystem, windowLink } from '../../lib/catalog-filter.js';
-    import { showPending, showSuggestions, updateChoiceCounts } from '../../lib/catalog-feedback.js';
+    import { priceFeedback, showPricePaths, showPending, showSuggestions, updateChoiceCounts } from '../../lib/catalog-feedback.js';
     const search = document.querySelector<HTMLInputElement>('#catalog-search');
     const category = document.querySelector<HTMLSelectElement>('#catalog-category');
     const installation = document.querySelector<HTMLSelectElement>('#catalog-installation');
@@ -150,6 +152,10 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     if (search && category && installation && reset && count && empty && controls) {
       const extras = ['task','system','limit'].map(k => document.querySelector<HTMLSelectElement>('#catalog-'+k)!);
       const [task,system,limit] = extras;
+      const priceFilter = document.querySelector<HTMLElement>('#price-filter')!;
+      const priceSummary = document.querySelector<HTMLElement>('#price-summary')!;
+      const priceNote = document.querySelector<HTMLElement>('#price-coverage')!;
+      const paths = document.querySelector<HTMLElement>('#price-paths')!;
       const filters = document.querySelector<HTMLDetailsElement>('#more-filters')!;
       let quiet = 0;
       const more=document.querySelector<HTMLButtonElement>('#catalog-more')!;
@@ -219,6 +225,10 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
           const price = live && Date.parse(live.dataset.expiresAt || '') > Date.now() ? Number(live.dataset.price) : Date.parse(d.until || '') > Date.now() ? Number(d.price) : NaN;
           return {item, product:d, price, inStock:stocked.has(item)};
         });
+        const feedback = priceFeedback(rows,selection);
+        priceFilter.hidden = priceSummary.hidden = !feedback.visible;
+        priceNote.hidden = !feedback.note;
+        if (priceNote.textContent !== feedback.note) priceNote.textContent = feedback.note;
         const pending = [];
         for (const row of rows) {
           const missing = catalogDecision(row,selection);
@@ -237,14 +247,18 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         document.querySelectorAll('[data-catalog-total]').forEach(node => { node.textContent = String(items.length); });
         empty.hidden = visible !== 0;
         if (!visible) {
+          const heading = document.querySelector<HTMLElement>('#catalog-empty-title');
+          if (heading) heading.textContent = feedback.reason && feedback.missing
+            ? 'Check prices before choosing' : 'No confirmed matches';
           const reason = document.querySelector<HTMLElement>('#catalog-reason');
           const keep = document.querySelector<HTMLButtonElement>('#catalog-keep-query');
           const fallback=document.querySelector<HTMLAnchorElement>('#catalog-quiz-fallback');
           if (quiz && fallback) fallback.href=quiz.href;
           const choices = search.value.trim() ? rows.filter(r=>catalogDecision(r,{...selection,query:''})?.length===0) : [];
-          if (reason) reason.textContent = pending.length
+          showPricePaths(paths,pending,feedback);
+          if (reason) reason.textContent = feedback.reason || (pending.length
             ? 'Models with missing evidence are listed under “Still to verify”. You can also change one filter.'
-            : 'Try another search or change a filter. Counts show how many models would match.';
+            : 'Try another search or change a filter. Counts show how many models would match.');
           if (keep) keep.hidden = !search.value.trim() || !rows.some(r=>matchesCatalogQuery(r.product,search.value));
           const suggestions=document.querySelector<HTMLElement>('#catalog-suggestions');
           showSuggestions(suggestions,choices.map(r=>r.product),search.value,(term:string)=>{
@@ -374,6 +388,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     .catalog-tools a:hover > span[aria-hidden], .catalog-tools a:hover strong span { transform: translate(2px, -2px); }
     .catalog-filter-bar { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; margin-top: 1.5rem; }
     .catalog-filter-bar label { min-width: 0; }
+    #price-coverage { background:#092b46; color:#f5fcff; border-left:3px solid #83ebdc; }
     #stock-control:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#084d50;font-weight:660}
     #stock-only {width:21px;height:21px;accent-color:#00665a}
     #stock-control small {color:#345773;font-weight:500}
@@ -403,8 +418,12 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
       .catalog-filter-bar { margin-top: 1rem; gap: .5rem; }
       .catalog-filter-bar label { font-size: .8rem; }
       .catalog-field { padding-inline: .5rem; }
+      .catalog-empty { padding:1rem; }
       .catalog-quick-filters { display: none; }
       .catalog-commerce-note { font-size: .8rem; }
+    }
+    @media (max-width:460px) {
+      .catalog-filter-bar { grid-template-columns:minmax(0,1fr); }
     }
     @media (max-width: 380px) {
       .catalog-filter-bar { grid-template-columns: minmax(0, 1fr); }

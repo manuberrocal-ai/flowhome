@@ -34,7 +34,12 @@ const visibleDeals = allDeals
     {visibleDeals.length === 0 ? (
       <div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:col-span-2" data-deals-empty>
         <h2 class="text-2xl font-bold text-slate-950">No verified active deals right now</h2>
-        <p class="mt-3 max-w-2xl leading-7 text-slate-600">Browse models with recent price checks or open a saved plan to check the total at each store.</p>
+        <p class="mt-3 max-w-2xl leading-7 text-slate-600">Check the price and stock at the store. Before you buy, see if you need a hub, a power cable or another accessory.</p>
+        <nav aria-label="Check what you need" class="mt-5 grid gap-2 text-sm font-bold text-teal-900 sm:grid-cols-3">
+          <a class="flex min-h-11 items-center rounded-xl bg-teal-50 px-4 py-3 hover:bg-teal-100" href="/plans/smart-lamp/">Do I need a plug or a bulb? →</a>
+          <a class="flex min-h-11 items-center rounded-xl bg-teal-50 px-4 py-3 hover:bg-teal-100" href="/plans/front-door/">Can I power an outdoor camera? →</a>
+          <a class="flex min-h-11 items-center rounded-xl bg-teal-50 px-4 py-3 hover:bg-teal-100" href="/plans/automate-blinds/">Will a motor fit my blinds? →</a>
+        </nav>
         <div class="mt-5 flex flex-wrap gap-3">
           <a href="/products/" class="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 py-3 font-bold text-white hover:bg-slate-700">Browse products</a>
           <a href="/cart/" class="inline-flex min-h-11 items-center rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-900 hover:bg-slate-50">Review saved list</a>

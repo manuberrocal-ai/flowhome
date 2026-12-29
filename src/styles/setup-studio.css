@@ -9,6 +9,9 @@
 [data-studio-tone=rose] [data-demo=lighting] [data-glow] { filter:hue-rotate(289deg); }
 .lamp-options button[data-open-studio] { background:transparent; border:0; color:#8decda; padding:0; margin-top:10px; }
 .setup-studio { margin:clamp(32px,5vw,68px) auto; color:var(--studio-ink); scroll-margin-top:88px; }
+/* Keep /#studio addressable even if the interactive bundle never arrives. */
+.setup-studio[inert] { margin:0; }
+.setup-studio[inert] > * { display:none !important; }
 .setup-studio button,.setup-studio select,.setup-studio input { cursor:pointer; }
 .setup-studio :is(button,a,select,input) { scroll-margin-block:104px; }
 .setup-studio :is(button,a,select,input):focus-visible, .studio-launch:focus-visible {

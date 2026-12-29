@@ -1,4 +1,5 @@
 ---
+import {isSearchOnly} from '../lib/amazon-options';
 import EditorialCitation from '../components/EditorialCitation.astro';
 import {packageNote} from '../lib/buying-fit';
 import {c120Model,c120Models,c120Pair,c120Path,isNestDisplay} from '../lib/c120';
@@ -75,7 +76,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
         {product && <div class="review-first lg:hidden" data-product-card-slug={product.slug}>
           <p class="pack-note" data-package>{packageNote(product)}</p>
           <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
-          <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="review_first">Check price on Amazon ↗</a>
+          <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="review_first">{isSearchOnly(product)?'Search Amazon':'Check price on Amazon'} ↗</a>
           <a class="underline text-sm font-bold block mt-3" href={'/product/'+product.slug+'/#buying-context'}>When to skip this model →</a>
         </div>}
         {hub && <a class="mt-2 inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={hubGuidePath+'#'+hub.id}>{hub.task} →</a>}
@@ -103,7 +104,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
           <div class="hidden lg:block"><div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div></div>
           {(commerce?.displayPrice!==undefined||commerce?.isRatingFresh)&&<div class="mt-4 grid grid-flow-col gap-3 text-sm">
             {commerce?.displayPrice!==undefined&&<div class="rounded-2xl bg-orange-50 p-3">
-              <p class="font-bold text-orange-700">{commerce?.priceLabel}</p>
+              <p class="font-bold text-orange-700">{isSearchOnly(product)?'Compare sellers':commerce?.priceLabel}</p>
               <p class="mt-1 text-lg font-black text-slate-950">{`$${commerce.displayPrice}`}</p>
             </div>}
             {commerce?.isRatingFresh&&<div class="rounded-2xl bg-blue-50 p-3">
@@ -112,7 +113,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
             </div>}
           </div>}
           <p class="pack-note" data-package>{packageNote(product)}</p><a href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="premium-action mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl px-5 py-3 text-sm font-black text-white" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-discount={commerce?.displayDiscountPct} data-cta-position="review_summary">
-            <span class="amazon-cta-label">Check on <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+            <span class="amazon-cta-label">{isSearchOnly(product)?'Search':'Check on'} <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
           </a>
            <p class="mt-3 text-center text-xs leading-relaxed text-slate-500">{commerce?.hasOffer ? `Price checked ${commerce.priceLastCheckedLabel}. ` : ''}Confirm the exact model, included package, price, and availability on Amazon. The current seller offer is not verified by this review. <a class="underline" href={`/product/${product.slug}/#identity-evidence`}>Check model evidence and unknowns</a>. FlowHome may earn from qualifying purchases.</p>
         </aside>

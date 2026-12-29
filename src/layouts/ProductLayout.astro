@@ -1,4 +1,5 @@
 ﻿---
+import {isSearchOnly} from '../lib/amazon-options';
 import {packageNote} from '../lib/buying-fit';
 import {garage,isGarageKit} from '../lib/garage-fit';
 import {lampFit,wyzeGuide} from '../lib/lamp-fit';
@@ -102,14 +103,14 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
         </div>}
         <div class="space-y-4 p-6">
           <div>
-            <p class="text-xs font-black uppercase tracking-[0.18em] text-accent-dark">Amazon listing link</p>
+            <p class="text-xs font-black uppercase tracking-[0.18em] text-accent-dark">{isSearchOnly(product)?'Amazon search results':'Amazon listing link'}</p>
             <p class="mt-2 text-2xl font-black leading-tight text-slate-950">{product.name}</p>
           </div>
           <div class="rounded-2xl bg-slate-50 p-4">
             <CommerceObservation asin={product.asin} />
             <div class="flex items-start justify-between gap-3">
               <div>
-                <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{commerce.priceLabel}</p>
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-500">{isSearchOnly(product)?'Compare sellers':commerce.priceLabel}</p>
                 {commerce.displayPrice !== undefined && <p class="mt-1 text-2xl font-black text-slate-950">${commerce.displayPrice}</p>}
                 {hasDeal && <p class="text-slate-500 line-through">${commerce.displayOriginalPrice}</p>}
               </div>
@@ -118,7 +119,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
                 {commerce.isRatingFresh && <div class="product-detail-stars product-detail-stars--side" aria-label={`Amazon customer rating ${commerce.displayRating} out of 5`}><span aria-hidden="true">{stars.map(({ index, state }) => <span data-star-index={index} class:list={["product-detail-star", `product-detail-star--${state}`]}>{'\u2605'}</span>)}</span><strong>{commerce.displayRating}</strong></div>}
               </div>
             </div>
-            <p class="mt-2 text-sm text-slate-600">{commerce.isRatingFresh ? `Amazon customer rating from ${commerce.displayRatingCount?.toLocaleString()} ratings, checked ${commerce.ratingLastCheckedLabel}.` : 'Confirm current price, availability and customer feedback on Amazon.'} {commerce.hasOffer ? `Price checked ${commerce.priceLastCheckedLabel}.` : ''}</p>
+            <p class="mt-2 text-sm text-slate-600">{isSearchOnly(product)?'Amazon may show other generations, international versions or refurbished units. Compare the total price and return terms.' : commerce.isRatingFresh ? `Amazon customer rating from ${commerce.displayRatingCount?.toLocaleString()} ratings, checked ${commerce.ratingLastCheckedLabel}.` : 'Confirm current price, availability and customer feedback on Amazon.'} {commerce.hasOffer ? `Price checked ${commerce.priceLastCheckedLabel}.` : ''}</p>
           </div>
           <p class="pack-note" data-package>{packageNote(product)}</p>
           <a
@@ -131,9 +132,9 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
             data-category={product.category}
             data-discount={commerce.displayDiscountPct}
             data-cta-position="product_sidebar"
-            aria-label={`Check on Amazon: ${product.name}`}
+            aria-label={isSearchOnly(product)?'Search Amazon for '+product.name:`Check on Amazon: ${product.name}`}
           >
-            <span class="amazon-cta-label">Check on <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+            <span class="amazon-cta-label">{isSearchOnly(product)?'Search':'Check on'} <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
           </a>
           <p class="text-center text-xs font-medium leading-relaxed text-slate-500">As an Amazon Associate, FlowHome may earn from qualifying purchases. No extra cost to you.</p>
         </div>

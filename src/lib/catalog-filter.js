@@ -116,6 +116,15 @@ export function catalogDecision(row, filters) {
   return missing;
 }
 
+// Treat a missing price separately from a verified price above the cap.
+// Evaluate without the price cap only to explain coverage, never to add a match.
+export function priceCoverage(rows, filters) {
+  const eligible = rows.filter(row => catalogDecision(row, { ...filters, limit: '' })?.length === 0);
+  const priced = eligible.filter(({ price }) => Number.isFinite(price) && price > 0);
+  const above = filters.limit ? priced.filter(({ price }) => price > Number(filters.limit)).length : 0;
+  return { eligible: eligible.length, priced: priced.length, above };
+}
+
 /** Each choice count keeps every other filter, including stock and text. */
 export function catalogFacets(rows, filters, choices) {
   const result = new Map();

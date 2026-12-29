@@ -25,7 +25,10 @@ const ref={store:p.brand,sku:'test',variant:'one',available:true,price:42,observ
 test('historical products retain destinations and provenance without manual values',()=>{
   const legacy=products.filter(p=>p.priceSource==='manual' && p.priceLastChecked<='2026-07-18');
   assert.equal(legacy.length,28);
-  assert.equal(lookupIds(legacy).length,28);
+  const direct=legacy.filter(p=>p.slug!=='google-nest-hub-2nd-gen');
+  assert.equal(direct.length,27);
+  assert.deepEqual(lookupIds(legacy),direct.map(p=>p.asin).sort());
+  assert.equal(review({catalog:legacy}).summary.validDestinations,28);
   for (const row of legacy) {
     assert.equal(linkHealth(row,now).status,'retired');
     assert.equal(getCommerceData(row,now).displayPrice,undefined);
@@ -101,7 +104,9 @@ test('a missing variant or failed check is never a sale, price drop or stock cha
 });
 
 test('ASIN checks require credentials and two opt-ins, use batches of ten and discard response content',async()=>{
-  const ids=lookupIds(products).slice(0,28);
+  const ids=lookupIds(products);
+  assert.equal(ids.length,27);
+  assert.ok(!ids.includes('B08R8N3Q7C'));
   const calls=[];
   const factory=()=>({getItems:async batch=>{
     calls.push(batch.length);
@@ -113,9 +118,9 @@ test('ASIN checks require credentials and two opt-ins, use batches of ten and di
     assert.equal((await checkIdentities(ids,denied,now,factory)).batches,0);
   }
   const audit=await checkIdentities(ids,env,now,factory);
-  assert.deepEqual(calls,[10,10,8]);
+  assert.deepEqual(calls,[10,10,7]);
   assert.equal(audit.status,'complete');
-  assert.equal(Object.keys(audit.results).length,28);
+  assert.deepEqual(Object.keys(audit.results).sort(),ids);
   assert.doesNotMatch(JSON.stringify(audit),/test-only|DO_NOT_RETAIN|123\.45/);
   assert.equal(review({lookup:audit}).summary.identityMatches,1);
   assert.equal(review({lookup:audit,now:new Date(+now+86400000)}).summary.identityMatches,0);

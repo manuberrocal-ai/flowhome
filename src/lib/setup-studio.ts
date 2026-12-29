@@ -506,7 +506,7 @@ export function initStudio(root:HTMLElement) {
   store.subscribe(syncList);
   window.addEventListener('storage',syncList);
   render();
-  root.hidden=false;
+  root.removeAttribute('inert');
   function fromHash() {
     const preview=previewModel(location.hash);
     if(preview) {

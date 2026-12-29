@@ -99,6 +99,25 @@ function fixture(t){
   return {root,state,photo,images,action,dial,pref,enter,writes,output:root.querySelector('output')};
 }
 
+test('Voice preview distinguishes a sample speaker from the chosen display across system changes',t=>{
+  const {root,state,enter}=fixture(t);
+  const hint=()=>root.querySelector('[data-scene-hint]').textContent;
+  state.system='google';
+  state.pick='nest';
+  enter('voice');
+  assert.equal(root.querySelector('.studio-stamp span').textContent,'Speaker example');
+  assert.match(hint(),/Nest Hub display/);
+  state.system='alexa';
+  enter('voice');
+  assert.doesNotMatch(hint(),/Nest Hub/);
+  state.pick='display';
+  enter('voice');
+  assert.match(hint(),/Echo Show display/);
+  enter('cleaning');
+  assert.doesNotMatch(hint(),/Echo Show|Nest Hub/);
+  assert.equal(root.querySelector('.studio-stamp span').textContent,'Example room');
+});
+
 test('changing the plan destination never moves a preview onto the wrong photograph',t=>{
   const {root,images,action,enter,state}=fixture(t);
   for(const room of ['office','entry','bedroom','living']){

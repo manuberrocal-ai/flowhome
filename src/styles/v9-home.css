@@ -11,7 +11,7 @@
 .v4-scene .room-clear { z-index:2; }
 .v4-scene [data-room-object="voice"] { z-index:1; }
 .v4-scene [data-objects][hidden] { display:none; }
-.v4-room-explorer:not([data-enhanced]) .v4-lead,
+.v4-room-explorer:not([data-enhanced]) .v4-lead span,
 .v4-room-figure:has(.room-load:not([hidden])) figcaption span,
 .v4-room-explorer:not([data-enhanced]) figcaption span { display:none; }
 .v4-room-explorer .v4-room-figure figcaption { font-size:.78rem; }
@@ -73,9 +73,44 @@
     .v4-decision-dock:has([data-plan-only][aria-hidden=false]) .v4-primary { grid-column:1 / -1; }
   }
 }
-.v8-routes a { line-height:1.35; }
-.v8-routes a:first-child { background:#ddf2ed; border-color:#a1d7cd; color:#074c4a; }
-.v8-routes a:focus-visible { outline:3px solid #00716c; outline-offset:3px; }
+.v4-room-explorer .guide-jump {
+  display:inline-flex; min-height:44px; align-items:center; color:#93f6e6;
+  text-decoration:underline; text-underline-offset:4px; font-weight:700;
+}
+.v4-room-explorer .guide-jump:focus-visible { outline:3px solid white; outline-offset:2px; }
+.buying-guides { margin:32px auto 44px; scroll-margin-top:96px; }
+.guide-heading { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin-bottom:16px; }
+.guide-heading h2 { font-size:clamp(1.45rem,2.6vw,2rem); font-weight:760; letter-spacing:-.045em; color:#0b2b47; }
+.guide-heading small { font-size:.8rem; color:#4c6472; }
+.guide-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.guide-links a {
+  display:flex; gap:12px; align-items:center; isolation:isolate; padding:12px 18px 12px 10px;
+  border:1px solid #c8e0e6; border-radius:16px; background:linear-gradient(110deg,#e2f2f5,#f8fcfc);
+  box-shadow:0 4px 10px #062b4910; color:#38556a; line-height:1.35; font-size:.9rem;
+}
+.guide-links img {
+  width:clamp(48px,6vw,72px); aspect-ratio:1; object-fit:contain; flex:none;
+  border-radius:12px; mix-blend-mode:multiply;
+}
+.guide-links strong { display:block; color:#082f4c; font-size:1.04rem; letter-spacing:-.02em; margin-bottom:3px; }
+.guide-links [aria-hidden] { margin-left:auto; color:#00665c; font-size:1.3rem; }
+.guide-links a:is(:hover,:focus-visible) { border-color:#118578; box-shadow:0 7px 20px #093c5421; }
+.buying-guides:focus-visible,.guide-links a:focus-visible { outline:3px solid #00716c; outline-offset:3px; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .guide-links img,.guide-links [aria-hidden] { transition:transform .2s ease-out; }
+  .guide-links a:hover img { transform:scale(1.08); }
+  .guide-links a:hover [aria-hidden] { transform:translateX(4px); }
+}
+@media (max-width:940px) {
+  .guide-links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+}
+@media (max-width:620px) {
+  .guide-links a { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; align-items:start; padding:10px 12px 13px; gap:5px; font-size:.84rem; }
+  .guide-links a span:first-of-type { grid-row:2; grid-column:1/-1; }
+  .guide-links img { width:52px; }
+  .guide-links strong { font-size:.96rem; }
+  .guide-heading small { font-size:.73rem; }
+}
 
 @media (hover:hover) and (pointer:fine) {
   .v4-room-copy .room-next :is(.studio-launch,.room-guide-launch):hover {
@@ -93,7 +128,6 @@
 }
 @media (min-width:1024px) {
   .v4-room-explorer .v4-room-copy { justify-content:center; }
-  .v4-room-explorer .v4-lead span { display:block; }
   .v4-room-explorer .room-picker button { font-size:.875rem; }
 }
 /* Short laptop screens still need the full next action above the fold. */
@@ -107,7 +141,6 @@
 }
 @media (max-width:767px) {
   .v4-room-explorer .v4-room-copy { padding:13px 14px; }
-  .v4-room-explorer .v4-lead span { display:none; }
   .v4-room-explorer .v4-room-copy .room-picker { margin-top:10px; }
   .v4-room-explorer .v4-room-copy .room-guide-launch {
     padding:6px 14px; min-height:44px; margin-top:10px; font-size:.92rem;

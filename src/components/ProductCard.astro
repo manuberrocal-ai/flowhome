@@ -1,4 +1,5 @@
 ﻿---
+import {isSearchOnly} from '../lib/amazon-options';
 import {packageNote} from '../lib/buying-fit';
 import { getCategoryLabel, getProductImageSourceLabel, getProductImage, getProductImageAlt, getProductFallbackImage } from '../lib/product-art';
 import { getCommerceData } from '../lib/commerce-data';
@@ -87,7 +88,7 @@ const stars = Array.from({ length: 5 }, (_, index) => {
       {commerceSlots && <CommerceObservation asin={data.asin} />}
       {commerce.displayPrice !== undefined && <div class="flex items-end justify-between gap-3">
         <div>
-          <div class="text-[10px] font-black uppercase tracking-wide text-slate-500">{commerce.priceLabel}</div>
+          <div class="text-[10px] font-black uppercase tracking-wide text-slate-500">{isSearchOnly(data)?'Compare sellers':commerce.priceLabel}</div>
           {commerce.displayPrice !== undefined && <div class="mt-0.5 text-2xl font-black leading-none text-slate-950">${commerce.displayPrice}</div>}
           {hasDeal && <div class="mt-1 text-xs font-bold text-slate-400 line-through">${commerce.displayOriginalPrice}</div>}
           {commerce.isPriceFresh && <div class="mt-1 text-[10px] font-semibold text-slate-500">Price last checked {commerce.priceLastCheckedLabel}</div>}
@@ -117,9 +118,9 @@ const stars = Array.from({ length: 5 }, (_, index) => {
            data-discount={commerce.displayDiscountPct}
            data-cta-position="product_card"
           class="amazon-cta-button product-card-amazon-action inline-flex min-h-11 items-center justify-center rounded-2xl px-4 py-2.5 text-center text-sm font-black text-white transition duration-300 focus:outline-none focus:ring-4 focus:ring-orange-300/50"
-            aria-label={`Check on Amazon: ${data.name}`} data-fh-amazon-cta
+            aria-label={isSearchOnly(data)?'Search Amazon for '+data.name:`Check on Amazon: ${data.name}`} data-fh-amazon-cta
         >
-          <span class="amazon-cta-label"><span class="amazon-cta-prefix">Check price on</span> <span class="amazon-cta-word">Amazon</span><span class="ml-1" aria-hidden="true">↗</span></span>
+          <span class="amazon-cta-label"><span class="amazon-cta-prefix">{isSearchOnly(data)?'Search':'Check price on'}</span> <span class="amazon-cta-word">Amazon</span><span class="ml-1" aria-hidden="true">↗</span></span>
         </a>}
         <a
           href={`/product/${slug}/`}

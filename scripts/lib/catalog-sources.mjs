@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { digest } from './commerce-cycle-core.mjs';
 import { allowsMarketRead, trackedReference, verifyStorefront } from './commerce-market.mjs';
 import { validateCommercialLink } from '../maintenance/link-check.mjs';
+import { approvedDestination, isSearchOnly } from '../../src/lib/amazon-options.ts';
 
 const DAY=86400000;
 const sites=new Map([
@@ -41,8 +42,10 @@ const site=s=>sites.get(new URL(s.url).hostname);
 const matches=(record,product)=>['asin','brand','model','slug'].every(k=>record[k]===product?.[k]);
 function eligible(s,catalog) {
   const row=catalog.find(p=>p.slug===s.slug);
-  return matches(s,row) && row.catalogActive!==false && !validateCommercialLink(row.affiliateUrl).length &&
-    new URL(row.affiliateUrl).pathname.replace(/\/$/,'')==='/dp/'+s.asin &&
+  // The manufacturer can still be monitored separately from the retired Amazon listing.
+  return matches(s,row) && row.catalogActive!==false && (isSearchOnly(row)
+    ? row.affiliateUrl===approvedDestination(row)
+    : !validateCommercialLink(row.affiliateUrl).length && new URL(row.affiliateUrl).pathname.replace(/\/$/,'')==='/dp/'+s.asin) &&
     catalog.filter(p=>p.slug===s.slug || p.asin===s.asin).length===1;
 }
 

@@ -1,6 +1,7 @@
 import { horizontalDrag } from './scene-gestures';
 import { bindRoomChoice } from './room-motion';
 import { sceneRoom, type Setup } from './setup-plan';
+import { mainChoice } from './room-choices.ts';
 
 // The plan may be saved to a different room, but the artwork never changes
 // coordinate systems. A bedside bulb belongs over the bedroom lamp.
@@ -225,7 +226,8 @@ export function initScene(root:HTMLElement, state:Setup, persist:()=>void) {
     inspect.dataset.inspect=remote?'hub':'blinds';
     inspect.querySelector('span')!.textContent=remote?'Hub 2 · 3D':'Blind Tilt · 3D';
     el('.studio-stamp').hidden=!inspect.hidden;
-    el('.studio-stamp span').textContent=showWindow()?(state.fit==='roller'?'Shade preview':state.fit==='curtain'?'Curtain preview':'Example only'):'Example room';
+    el('.studio-stamp span').textContent=state.mode==='voice'?'Speaker example':
+      showWindow()?(state.fit==='roller'?'Shade preview':state.fit==='curtain'?'Curtain preview':'Example only'):'Example room';
   }
   movie.addEventListener('click',toggle);
   lamp.addEventListener('click',toggle);
@@ -279,7 +281,11 @@ export function initScene(root:HTMLElement, state:Setup, persist:()=>void) {
     el('.studio-dial label').textContent=name;
     el('[data-bound="0"]').textContent=min;
     el('[data-bound="100"]').textContent=max;
-    el('[data-scene-hint]').textContent=mode==='movie' && state.fit==='other'?'Only the lamp changes with this hardware.':hint;
+    const selection=mode==='voice'?mainChoice(state):undefined;
+    const display=selection==='nest'?'Nest Hub':selection==='display'?'Echo Show':undefined;
+    el('[data-scene-hint]').textContent=display
+      ? 'Your pick is the '+display+' display. The speaker shows volume only. Drag for a silent preview.'
+      : mode==='movie' && state.fit==='other'?'Only the lamp changes with this hardware.':hint;
     setLabels();
     paint();
     if(changed && !root.querySelector(':focus-visible')) playCue();

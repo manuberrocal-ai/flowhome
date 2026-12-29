@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { readProducts, readDeals } from '../lib/content-utils.mjs';
 import { getDealStatus } from '../../src/lib/deal-state.ts';
 import { formatCommerceDate } from '../../src/lib/commerce-data.ts';
+import {approvedDestination,isSearchOnly,modelSearchAllowed,nestReference} from '../../src/lib/amazon-options.ts';
 
 export const REQUIRED_REL = 'nofollow sponsored noopener noreferrer';
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -24,6 +25,7 @@ export function validateCommercialLink(value, path = 'unknown') {
   if (url.port) problems.push(issue(path, 'URL must not include a non-default port'));
   if (url.hash) problems.push(issue(path, 'URL must not include a fragment'));
   const isProduct = /^\/dp\/[A-Z0-9]{10}\/?$/.test(url.pathname);
+  if (isProduct && url.pathname.split('/')[2]===nestReference) problems.push(issue(path, 'Retired Nest listing'));
   const isCart = url.pathname === '/gp/aws/cart/add.html';
   if (!isProduct && !isCart) problems.push(issue(path, 'Destination must be /dp/{ASIN} or /gp/aws/cart/add.html'));
   const entries = [...url.searchParams.entries()];
@@ -37,6 +39,7 @@ export function validateCommercialLink(value, path = 'unknown') {
     for (const [key, parameter] of entries) {
       if (key === 'AssociateTag' && parameter === 'flowhomedev-20') { tags += 1; continue; }
       const asin = /^ASIN\.([1-9]\d*)$/.exec(key);
+      if (asin && parameter===nestReference) problems.push(issue(path,'Nest display requires seller selection'));
       if (asin && ASIN_PATTERN.test(parameter) && !asins.has(asin[1])) { asins.set(asin[1], parameter); continue; }
       const quantity = /^Quantity\.([1-9]\d*)$/.exec(key);
       if (quantity && POSITIVE_INTEGER_PATTERN.test(parameter) && !quantities.has(quantity[1])) { quantities.set(quantity[1], parameter); continue; }
@@ -57,7 +60,9 @@ export function validateCtaContract(cta, path = 'unknown') {
   if (!cta.amazonCta) problems.push(issue(path, 'CTA is missing data-fh-amazon-cta'));
   if (!cta.placement || !/^[a-z0-9_]{2,80}$/i.test(cta.placement)) problems.push(issue(path, 'CTA needs a safe data-cta-position'));
   if (cta.elementType !== 'a') problems.push(issue(path, 'Retailer CTA must be a direct anchor, not a button'));
-  if (cta.hrefKind === 'literal' && typeof cta.href === 'string' && cta.href) problems.push(...validateCommercialLink(cta.href, path));
+  if (cta.hrefKind === 'literal' && typeof cta.href === 'string' && cta.href) {
+    if(!modelSearchAllowed(cta.href,cta.productSlug,cta.placement)) problems.push(...validateCommercialLink(cta.href, path));
+  }
   else if (cta.hrefKind !== 'dynamic' || typeof cta.href !== 'string' || !KNOWN_DYNAMIC_HREF_PATTERN.test(cta.href)) problems.push(issue(path, 'CTA href is missing or not a recognized affiliate/cart expression'));
   return problems;
 }
@@ -95,8 +100,8 @@ export function scanSourceCtas(source, path = 'source:unknown') {
           : dynamicHref
             ? 'unknown'
             : 'missing';
-    const href = literalHref || expressionHref || (hrefKind === 'dynamic' ? 'data-cart-page-buy' : '');
-    return { path, elementType: match[1].toLowerCase(), href, hrefKind, target: attribute('target'), rel: attribute('rel'), placement: attribute('data-cta-position'), amazonCta: /\bdata-fh-amazon-cta\b/.test(opening) };
+    const href = literalHref.replaceAll('&amp;', '&') || expressionHref || (hrefKind === 'dynamic' ? 'data-cart-page-buy' : '');
+    return { path, elementType: match[1].toLowerCase(), href, hrefKind, target: attribute('target'), rel: attribute('rel'), placement: attribute('data-cta-position'), amazonCta: /\bdata-fh-amazon-cta\b/.test(opening), productSlug:attribute('data-product-slug') };
   });
 }
 
@@ -119,8 +124,10 @@ export function checkCommercialLinks({ items = [], ctas = [], now = new Date() }
   const findings = [];
   for (const item of items) {
     const path = `catalog:${item.slug || 'unknown'}`;
-    const broken = validateCommercialLink(item.affiliateUrl, path);
-    if (!broken.length && item.asin && new URL(item.affiliateUrl).pathname.replace(/\/$/,'') !== '/dp/'+item.asin) broken.push(issue(path,'Retailer destination does not match catalog ASIN'));
+    const search=isSearchOnly(item) && item.affiliateUrl===approvedDestination(item) &&
+      !item.productSlug && item.endDate==null && item.dealPrice==null;
+    const broken = search ? [] : validateCommercialLink(item.affiliateUrl, path);
+    if (!search && !broken.length && item.asin && new URL(item.affiliateUrl).pathname.replace(/\/$/,'') !== '/dp/'+item.asin) broken.push(issue(path,'Retailer destination does not match catalog ASIN'));
     if (broken.length) findings.push(...broken);
     else if (item.productSlug || item.endDate!=null || item.dealPrice!=null) {
       const {status}=getDealStatus({start:item.startDate,end:item.endDate},now);

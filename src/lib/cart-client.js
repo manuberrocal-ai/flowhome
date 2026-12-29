@@ -1,5 +1,6 @@
 import { canTransferAmazonAsin, completeAmazonSelection, getUniqueItemCount, getCartStore } from './cart-store.js';
 import { getProductThumbnailSet } from './product-thumbnails.js';
+import { isSearchOnly } from './amazon-options.ts';
 
 import { getLocalProductIllustration, getIllustrationCaption, getIllustrationAlt } from './product-image-policy.js';
 
@@ -186,7 +187,7 @@ export function setupCartPage() {
         <div class="min-w-0">
           <p class="text-xs text-slate-600" data-image-source-caption>${escapeHtml(getIllustrationCaption(item))}</p>
           <a href="${escapeHtml(productUrl)}" class="flow-cart-page-item__name">${escapeHtml(item.name)}</a>
-          <p class="my-2 text-sm text-slate-700">${valid(item) ? escapeHtml(briefs.get(item.asin).pack) : 'Model unavailable. Check your saved reference before buying.'}</p>
+          <p class="my-2 text-sm text-slate-700">${valid(item) ? escapeHtml(briefs.get(item.asin).pack) : isSearchOnly(item) ? 'Choose a seller before buying. This display stays on your list and won’t transfer to Amazon. <a class="font-bold underline" href="/product/google-nest-hub-2nd-gen/#store-choices">See Nest Hub options →</a>' : 'Model unavailable. Check your saved reference before buying.'}</p>
           ${valid(item) ? `<div class="transfer-line"><label><input type="checkbox" data-select-transfer ${choice.has(item.asin)?'checked':''} aria-label="Select ${escapeHtml(item.name)} for Amazon"> Include</label>
           <label>Qty <select aria-label="Quantity for ${escapeHtml(item.name)}" ${choice.has(item.asin)?'':'disabled'}>${Array.from({length:9},(_,i)=>`<option ${choice.get(item.asin)===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>` : ''}
           <div class="flow-cart-page-item__controls mt-3">
