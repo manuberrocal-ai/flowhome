@@ -74,7 +74,10 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
           </div>
         </section>}
         {product && <div class="review-first lg:hidden" data-product-card-slug={product.slug}>
-          <p class="pack-note" data-package>{packageNote(product)}</p>
+          <div class="flex items-center gap-3">
+            <img src={productImage} srcset={getProductThumbnailSet(product)} alt="" width="54" height="54" sizes="54px" class="h-[54px] w-[54px] rounded-lg object-contain" />
+            <p class="pack-note" data-package>{packageNote(product)}</p>
+          </div>
           <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
           <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="review_first">{isSearchOnly(product)?'Search Amazon':'Check price on Amazon'} ↗</a>
           <a class="underline text-sm font-bold block mt-3" href={'/product/'+product.slug+'/#buying-context'}>When to skip this model →</a>
@@ -94,7 +97,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
         </div>
       </div>
       {product && (
-        <aside class="premium-card p-5" data-product-card-slug={product.slug}>
+        <aside class="premium-card p-5 review-side" data-product-card-slug={product.slug}>
           <div class="rounded-3xl bg-slate-50 p-4" data-image-fallback-scope>
             <img src={productImage} srcset={getProductThumbnailSet(product)} sizes="192px" alt={productAlt} class="mx-auto h-48 w-full object-contain" width="640" height="480" loading="eager" decoding="async" fetchpriority="high" data-fallback-src={productFallback} />
             <p class="mt-2 text-xs text-slate-600" data-image-source-caption>{getProductImageSourceLabel(product)}</p>
@@ -161,6 +164,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
   .buying-notes > div + div :is(svg, strong) { color: #184e7c; }
   .buying-notes strong { display: block; margin-bottom: .15rem; }
   @media (max-width: 1023px) {
+    .review-lead .review-side { display:none; }
     .review-first .editorial-button { width: 100%; justify-content: center; }
     .review-first a.underline { display: flex; align-items: center; min-height: 44px; margin-top: .25rem; }
   }

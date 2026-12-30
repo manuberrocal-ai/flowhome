@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "Echo Dot 5th Gen"
 decisionSummary:
+  quickCheck: "For Alexa voice control without a screen, check the commands your devices support first."
   model: "Echo Dot 5th Gen"
   market: US
   useCase: "Consider it for a room where you want Alexa voice access without a screen. Choose the exact commands and check support for your account, region and linked devices before buying."

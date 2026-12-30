@@ -14,7 +14,8 @@ test('First projects point to three distinct decisions without commercial parame
 test('Only the matching Alexa use cases have alternate setups',()=>{
   assert.equal(alexaAlternative('alexa-lamp').href,starterPaths[0].href);
   assert.equal(alexaAlternative('alexa-porch').href,'/plans/front-door/#cable');
-  for (const id of ['alexa-voice','alexa-screen','alexa-door','alexa-climate','unknown']){
+  assert.equal(alexaAlternative('alexa-climate').href,'/calculator/');
+  for (const id of ['alexa-voice','alexa-screen','alexa-door','unknown']){
     assert.equal(alexaAlternative(id),undefined);
   }
 });

@@ -23,7 +23,7 @@ After acceptance, before `gtm.js`, the runtime queues Google's arguments-object 
 | `list_add` | `page_type`, `cta_position`, `product_slug`, `category` |
 | `quiz_start` | `page_type` |
 | `quiz_complete` | `page_type`, `goal`, `ecosystem`, `budget`, `installation`, `extra`, `result_count` |
-| `calculator_used` | `page_type`, `device_type`, `estimated_savings` |
+| `calculator_used` | `page_type`, `device_type`, optional `estimated_savings` for manual watts only. For `thermostat` send no inputs or results. Reset and invalid forms send no event. |
 | `compare_open` | `page_type`, `cta_position` |
 | `feed_follow` | `page_type`, `cta_position` |
 | `experiment_exposure` | `page_type`, `experiment_id`, `variant_id`, `assignment_version`, `mutual_exclusion_group`, `assignment_bucket` |

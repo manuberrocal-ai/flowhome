@@ -33,7 +33,7 @@ options.push(
 <section class="studio-fallback studio-default" aria-label="Room planning guides">
   <h2>Plan your room</h2>
   <p>The interactive planner hasn’t loaded. Compare devices and check what fits with our buying guides.</p>
-  <a href="#buying-guides">Choose a buying guide ↑</a>
+  <a href="#buying-guides">Choose a buying guide ↓</a>
   <a href="/category/robot-vacuum/">Compare robot vacuums →</a>
 </section>
 {options.map(([id, name, href, label]) => (
@@ -46,6 +46,9 @@ options.push(
 
 <style>
   .studio-fallback { display:none; scroll-margin-top:96px; }
+  :global(.studio-fold:has(#studio[inert]:target)) ~ .studio-default,
+  :global(.studio-fold:has(#studio[inert])[open]) ~ .studio-default,
+  :global(.studio-fold:has(#studio[inert])) ~ .studio-fallback:target,
   :global(#studio[inert]:target) ~ .studio-default,
   :global(#studio[inert]) ~ .studio-fallback:target {
     display:block; padding:clamp(18px,4vw,32px); margin:22px 0; background:#e6f4f6;

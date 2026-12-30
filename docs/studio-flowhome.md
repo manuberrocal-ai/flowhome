@@ -1,5 +1,15 @@
 # Configurador de FLOWHOME
 
+## Planes por tarea · V21 local
+
+Una misma entrada admite cámara, cerradura y timbre. Al guardar una segunda tarea, el configurador conserva la primera con su límite, equipo y cantidades. Para modificarla, abrir su tarjeta con «Edit plan». «Undo save», «Undo update» y «Undo removal» solo actúan sobre esa tarea y se inhiben cuando el registro que se quiere recuperar cambió.
+
+La grabación local con Tapo C120 agrega un requisito de microSD. Mientras el comprador no indique que ya tiene una compatible, el presupuesto incluye un gasto pendiente. La tarjeta de memoria no tiene precio, referencia de venta ni cantidad transferible. El enlace público omite tanto el límite como la declaración de propiedad.
+
+La lista ofrece revisar juntas las cantidades de las tareas de una habitación si cada modelo tiene destino Amazon directo, supera los controles y ya está en la lista separada. Si hay artículos repetidos, destinos mixtos o falta una verificación se revisan por separado. Confirmar siempre las cantidades en esa lista antes de abrir el carrito.
+
+Se conserva la clave por perfil y el primer registro válido por habitación de la versión previa. El primer guardado escribe registros normalizados con `planVersion: 2`. Las rutas de edición identifican ambiente y tarea, por ejemplo `/#room-plan-entry-camera`. Un enlace antiguo identifica una habitación solo si queda una tarea. Al volver a V20, los planes adicionales no son visibles y un nuevo guardado desde V20 puede descartarlos. Para conservarlos, mantener este lector y escritor al revertir el resto de la interfaz.
+
 La portada incluye un simulador para evaluar un conjunto de dispositivos. El cliente puede probar una escena, abrir los requisitos del modelo y guardar los productos. El sitio conserva el idioma inglés para los compradores de EE. UU.
 
 ## Entrada y grabación · V10 local

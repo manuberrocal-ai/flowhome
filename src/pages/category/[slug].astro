@@ -1,10 +1,13 @@
-﻿---
+---
 import { getCollection } from 'astro:content';
 import {buyingBrief} from '../../lib/buying-fit';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import RoomShortcut from '../../components/RoomShortcut.astro';
+import CardCompare from '../../components/CardCompare.astro';
+import { cardComparisons } from '../../lib/card-compare';
+import CategoryPaths from '../../components/CategoryPaths.astro';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../../lib/seo';
 import { serializeJsonLd } from '../../lib/json-ld.js';
 
@@ -18,6 +21,7 @@ const products = (await getCollection('products'))
   .filter((product) => product.data.category === category.data.slug && product.data.catalogActive)
   .sort((a, b) => a.data.name.localeCompare(b.data.name, 'en') || a.id.localeCompare(b.id, 'en'));
 const [guides, reviews] = await Promise.all([getCollection('best-of'), getCollection('reviews')]);
+const compareModels = cardComparisons(products.map(p=>p.data));
 const single = products.length === 1 ? buyingBrief(products[0].data) : null;
 const relevantGuides = guides.filter((guide) => guide.data.category === category.data.slug);
 const relevantReviews = reviews.filter((review) => review.data.category === category.data.slug);
@@ -34,26 +38,43 @@ const itemListSchema = generateItemListSchema(products.map((product) => product.
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   {products.length > 0 && <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />}
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
-  <section class="premium-page-hero">
-    <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Category</p>
-    <h1 class="mt-2 text-4xl font-black text-slate-950">{category.data.name}</h1>
-    <p class="mt-4 max-w-3xl text-lg text-slate-600">{category.data.description}</p>
-    {single ? <div class="mt-3 text-sm leading-6">
+  <CategoryPaths slug={category.data.slug} title={category.data.name} description={category.data.description} products={products} />
+  <section id="models" tabindex="-1" aria-label={category.data.name + ' models'} class="models">
+    {!single && <p class="order">Products are listed alphabetically, not ranked by ratings, price or compatibility.</p>}
+    <div id="directory" class:list={['grid gap-6', !single && 'sm:grid-cols-2', products.length===3 && 'lg:grid-cols-3', products.length>=4 && 'lg:grid-cols-4']}>
+      {products.map((product) => <ProductCard product={product} compareTarget={compareModels.get(product.data.slug)?.choices[0]} />)}
+    </div>
+    {compareModels.size>0 && <CardCompare models={compareModels} />}
+    {single && <div class="brief">
+      <h2>Is {products[0].data.name} right for you?</h2>
       <p><strong>One model in this guide.</strong> {single.use}</p>
       <RoomShortcut slug={products[0].data.slug} name={products[0].data.name} />
       <details><summary class="py-3 cursor-pointer font-bold">When to skip it</summary><p>{single.skip || single.cost}</p></details>
-      <a class="inline-flex min-h-11 items-center underline font-bold" href={category.data.slug === 'smart-plug' ? '/compare/smart-plug-vs-smart-bulb/' : category.data.slug === 'smart-speaker' ? '/best/best-alexa-smart-home-devices/' : '/best/'}>Explore other approaches →</a>
-    </div> : <p class="mt-3 text-sm text-slate-600">Products are listed alphabetically, not ranked by ratings, price or compatibility.</p>}
-    <a href="/products/" class="mt-5 inline-flex font-bold text-blue-700 hover:underline">← All products</a>
+    </div>}
   </section>
-  <section class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-    {products.map((product) => <ProductCard product={product} />)}
-  </section>
-  <section class="mt-10" aria-labelledby="category-guides">
-    <h2 id="category-guides" class="text-2xl font-black text-slate-950">More {category.data.name} resources</h2>
+  {(relevantGuides.length>0 || relevantReviews.length>0) && <section class="mt-10" aria-labelledby="category-guides">
+    <h2 id="category-guides" class="text-2xl font-black text-slate-950">Buying guides and reviews</h2>
     <div class="mt-4 flex flex-wrap gap-3 text-sm font-bold">
       {relevantGuides.map((guide) => <a class="rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-blue-700 hover:underline" href={`/best/${guide.data.slug}/`}>{guide.data.title}</a>)}
       {relevantReviews.slice(0, 6).map((review) => <a class="rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:underline" href={`/review/${review.id}/`}>{review.data.title}</a>)}
     </div>
-  </section>
+  </section>}
+  <a href="/products/" class="mt-5 inline-flex min-h-11 items-center font-bold text-blue-700 hover:underline">← All products</a>
 </BaseLayout>
+<style>
+  .models{scroll-margin-top:7rem;margin-top:1.35rem}
+  .models:focus-visible{outline:3px solid #03766d;outline-offset:5px}
+  .order{margin-bottom:1rem;font-size:.906rem;line-height:1.45;color:#445765}
+  .brief{color:#374f67;line-height:1.55;font-size:1rem;align-self:start}
+  .brief h2{font-size:clamp(1.3rem,2.4vw,1.75rem);line-height:1.2;color:#0a2745;font-weight:760;letter-spacing:-.022em;margin-bottom:.65rem}
+  .brief details{color:#105266}
+  @media(min-width:700px){
+    .models:has(.brief){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(1.4rem,4vw,4rem);
+      max-width:56rem;margin:2.25rem auto 0}
+  }
+  @media(max-width:699px){
+    .models:has(.brief){display:flex;flex-direction:column;gap:1.35rem}
+    .models :global(.product-card-media){height:7.2rem}
+    .models :global(.product-card-media-link){padding-top:1.8rem}
+  }
+</style>

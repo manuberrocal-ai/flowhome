@@ -1,17 +1,23 @@
 ---
 title: "Aeotec GP-AEOHUBV3US Review for SmartThings"
-description: "Document-based Aeotec GP-AEOHUBV3US review: SmartThings controller role, US regional hardware, and setup checks—not Smart Home Hub 2."
+description: "Document-based guide to US regional Z-Wave support. For SmartThings, look for the Aeotec GP-AEOHUBV3US, not Smart Home Hub 2. Check the model before you buy."
 pubDate: 2026-07-15
-updatedDate: 2026-09-06
+updatedDate: 2026-12-30
 buyingNotes:
-  benefit: "Connect supported Zigbee and Z-Wave devices to SmartThings."
-  tradeoff: "Check for the US GP-AEOHUBV3US model and confirm each device is supported."
+  benefit: "Connect supported US Z-Wave and Zigbee devices to SmartThings."
+  tradeoff: "Check each device in the app. You may already have a suitable hub."
 productSlug: aeotec-smartthings-hub
 category: smart-hub
 tags: ["smart home", "review", "smart-hub", "Matter", "Zigbee"]
 featured: false
 qualityScore: 8
 sources:
+  - label: "Aeotec Smart Home Hub 2 model numbers and radios"
+    url: "https://aeotec.freshdesk.com/support/solutions/articles/6000287531-smart-home-hub-2-technical-specification"
+    accessedAt: "2026-12-30"
+  - label: "Aeotec Water Sensor 8 and SmartThings hubs with Z-Wave"
+    url: "https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings"
+    accessedAt: "2026-12-30"
   - label: "Aeotec Smart Home Hub initial setup and registration"
     url: "https://aeotec.freshdesk.com/support/solutions/articles/6000240326-how-to-setup-smart-home-hub"
     accessedAt: "2026-09-05"
@@ -28,9 +34,11 @@ sources:
 
 ## Quick verdict
 
-Aeotec SmartThings Hub is a controller candidate for a SmartThings-based home. Aeotec documents Zigbee, Z-Wave, Matter, and Thread support for its Smart Home Hub, alongside Alexa and Google Home integration through SmartThings. This is a useful starting point, not evidence that every device using one of those protocols will work.
+If you use SmartThings and want to connect a US Z-Wave device, look for **GP-AEOHUBV3US** on the box. The [US V3 specifications](https://aeotec.freshdesk.com/support/solutions/articles/6000240466-smart-home-hub-technical-specifications) list a 908.4 MHz Z-Wave radio. Aeotec's newer [Smart Home Hub 2](https://aeotec.freshdesk.com/support/solutions/articles/6000287531-smart-home-hub-2-technical-specification) carries the US model number **GP-AEOHUBV4US** and lacks that radio.
 
-This review is document-based guidance, not a physical evaluation. Current prices, customer ratings, seller bundles, and individual device pairings were not verified. Check the exact hardware generation and regional model; Aeotec also sells a newer Smart Home Hub 2, whose specifications should not be transferred to the older hub automatically.
+Take the [Aeotec Water Sensor 8](https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings). It needs a Z-Wave radio to pair directly with a SmartThings hub. Even if both boxes say SmartThings, the Hub 2 cannot make that connection. If your existing hub already supports the sensor and the alerts you need, keep it.
+
+This review is based on manufacturer documentation, not a physical evaluation. We haven't checked the seller's current package, price, ratings or individual accessory pairings.
 
 ## Key specifications and features
 
@@ -40,7 +48,7 @@ The manufacturer's FAQ directs buyers to compatible devices in the SmartThings a
 
 ## Installation and regional model checks
 
-The catalog's documented US identity is GP-AEOHUBV3US, not Smart Home Hub 2. Regional Z-Wave versions are not interchangeable. Check the [model evidence](/product/aeotec-smartthings-hub/#identity-evidence) and the actual unit label; the documented destination does not certify the current seller package or installed firmware.
+Check the exact hardware generation and region on the seller’s label. The US model in the [catalog record](/product/aeotec-smartthings-hub/#identity-evidence) is GP-AEOHUBV3US, not Smart Home Hub 2. European and Australian versions use different Z-Wave frequencies. If the listing only says “SmartThings,” ask the seller for a photo of the model label before ordering.
 
 Aeotec recommends Ethernet for initial setup; its wireless connection uses 2.4 GHz Wi-Fi with WPA2. Registration requires the SmartThings app, a Samsung account, and the hub's QR code or serial number. Allow registration and updates to finish. The [installation checklist](/product/aeotec-smartthings-hub/#installation-checks) covers initial setup, not the separate work of migrating devices and validating household routines.
 

@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "YRD420-WF1-619"
 decisionSummary:
+  quickCheck: "Want to manage entry codes in the app? Check the door fit and the Wi-Fi module in the kit."
   model: "YRD420-WF1-619"
   market: US
   useCase: "Replacing a suitable deadbolt with the keyed Assure Lock 2 touchscreen and Wi-Fi configuration, with app-managed entry codes. DoorSense can report open/closed state after installation and calibration. Confirm the exact Wi-Fi module, four-AA battery setup and seller kit for YRD420-WF1-619."

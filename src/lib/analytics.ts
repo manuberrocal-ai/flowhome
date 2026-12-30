@@ -60,6 +60,37 @@ function sanitizePathname(value: unknown) {
   return value;
 }
 
+// Never convert free-form search or preference text into a comparison dimension.
+const comparisonSlugs=new Set([
+  'aeotec-smartthings-hub',
+  'amazon-smart-thermostat',
+  'aqara-hub-m2',
+  'aqara-motion-sensor-p1',
+  'arlo-essential-outdoor-camera',
+  'august-wifi-smart-lock',
+  'blink-outdoor-4',
+  'echo-dot-5th-gen',
+  'echo-show-8-3rd-gen',
+  'ecobee-smart-thermostat-premium',
+  'eufy-security-indoor-cam-c120',
+  'google-nest-hub-2nd-gen',
+  'govee-rgbic-led-strip-lights',
+  'irobot-roomba-j7-plus',
+  'levoit-core-300s-air-purifier',
+  'meross-smart-garage-door-opener',
+  'philips-hue-white-color-starter-kit',
+  'ring-video-doorbell-wired',
+  'roborock-q5-plus',
+  'schlage-encode-smart-wifi-deadbolt',
+  'switchbot-blind-tilt',
+  'switchbot-hub-2',
+  'tapo-c120-security-camera',
+  'tp-link-kasa-smart-dimmer-hs220',
+  'tp-link-kasa-smart-light-switch-hs200',
+  'tp-link-kasa-smart-plug-mini',
+  'wyze-bulb-color',
+  'yale-assure-lock-2-wifi'
+]);
 function cleanValue(key: string, value: unknown) {
   if (key === 'setup_task') return typeof value === 'string' && /^(blinds|lighting|movie|cleaning|camera|voice|bedside|air|lock|doorbell)$/.test(value) ? value : undefined;
   if (key === 'discount') return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100 ? value : undefined;
@@ -145,6 +176,10 @@ export function sanitizeEvent(name: string, parameters: Record<string, unknown> 
   for (const [key, value] of Object.entries(parameters)) {
     if (!allowed.has(key) && !COMMON_FIELDS.has(key)) return null;
     if (value === undefined || value === '') continue;
+    if(name==='compare_open' && (key==='product_slug'||key==='second_slug')
+      && (typeof value!=='string'||!comparisonSlugs.has(value)))return null;
+    if(key==='need_key' && (typeof value!=='string'||!/^(browse|porch|lighting|floors|blinds|entry|climate)$/.test(value)))return null;
+    if(key==='second_slug' && (!parameters.product_slug||parameters.product_slug===value))return null;
     const clean = cleanValue(key, value);
     if (clean === undefined) return null;
     output[key] = clean;
@@ -342,6 +377,10 @@ function pageParameters(element: HTMLElement) {
     const mode = element.closest<HTMLElement>('#studio')?.dataset.mode;
     if (mode) parameters.setup_task = mode;
   }
+  if(element.dataset.fhTrack==='compare_open'){
+    if(element.dataset.secondSlug) parameters.second_slug=element.dataset.secondSlug;
+    if(element.dataset.needKey) parameters.need_key=element.dataset.needKey;
+  }
   if (element.dataset.discount?.trim()) parameters.discount = Number(element.dataset.discount);
   if (element.dataset.productSlug) parameters.product_slug = element.dataset.productSlug;
   if (element.dataset.category) parameters.category = element.dataset.category;
@@ -360,6 +399,12 @@ function setupEventDelegation() {
     const eventName = element.hasAttribute('data-fh-amazon-cta') ? 'affiliate_click' : element.dataset.fhTrack;
     // Saving is measured from the cart's confirmed transition, never a toggle click.
     if (eventName === 'list_add') return;
+    // An unavailable or held merchant action is not a referral. Never
+    // intercept navigation, and leave all consent checks in trackOutboundEvent.
+    if (eventName === 'affiliate_click' || eventName === 'retailer_click') {
+      if (event.defaultPrevented || element.matches?.(':not(a[href]), a[href=""]') ||
+        element.closest?.('[hidden], [inert], [data-fit-held], [aria-disabled="true"]')) return;
+    }
     if (eventName) {
       const parameters = { ...pageParameters(element), dedupe_key: element.dataset.fhDedupeKey || undefined };
       if (eventName === 'retailer_click') trackOutboundEvent(retailerEvent(element), parameters);

@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "Levoit Core 300S Smart Air Purifier"
 decisionSummary:
+  quickCheck: "Leave 15 inches clear on every side. You can use the controls on the unit without the app."
   model: "Levoit Core 300S Smart Air Purifier"
   market: US
   useCase: "Filtering room air indoors with on-device controls, with optional VeSync app features if you want an account-based setup. The Core 300S manual requires a stable surface and at least 15 inches of clearance on all sides; plan the location and filter upkeep before buying."

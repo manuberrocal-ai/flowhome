@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "H617C"
 decisionSummary:
+  quickCheck: "Measure the full 10 m run. This H617C strip uses Bluetooth for nearby control."
   model: "H617C"
   market: US
   useCase: "Adding decorative RGBIC lighting along a route that fits the complete 10 m H617C strip, with nearby Bluetooth control. This is the H617C, not the Wi-Fi H618C."

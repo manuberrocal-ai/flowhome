@@ -1,0 +1,47 @@
+---
+import RoomIcon from './RoomIcon.astro';
+import {hubGuidePath, type hubChoices} from '../lib/hub-picker';
+
+interface Props {
+  choices: (typeof hubChoices)[number][];
+  title: string;
+}
+const {choices,title}=Astro.props;
+---
+<section class="hub-intro" id="hub-options" tabindex="-1" aria-labelledby="hub-title">
+  <h1 id="hub-title" aria-label={title}>
+    {choices.map((choice,i)=><>{i>0 && <span> vs </span>}<a href={'/product/'+choice.slug+'/'} data-fh-track="device_select" data-product-slug={choice.slug} data-cta-position="comparison_overview">{choice.brand==='Aeotec'?'Aeotec SmartThings Hub':choice.brand==='SwitchBot'?'SwitchBot Hub 2':'Aqara Hub M2'}</a></>)}
+  </h1>
+  <p id="connect-which">What do you want to connect?</p>
+  <nav aria-labelledby="connect-which">
+    {choices.map(choice=>
+      <a href={'#'+choice.id}>
+        <RoomIcon name={choice.icon} />
+        <span>{choice.accessory}</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    )}
+  </nav>
+  <a class="check-first" href={hubGuidePath+'#hub-check'}>Do I need a hub at all? →</a>
+</section>
+
+<style>
+  .hub-intro {scroll-margin-top:5.5rem; background:var(--fh-panel-blue); color:#fff; padding:clamp(.95rem,3vw,2rem); box-shadow:var(--fh-card-depth); border-radius:1rem;}
+  h1 {color:white; font-weight:700; font-size:clamp(1.38rem,3vw,2.25rem); letter-spacing:-.015em; line-height:1.18; text-wrap:balance;}
+  h1 a{color:inherit;text-decoration:underline;text-decoration-color:#85d2c6;text-underline-offset:.14em;text-decoration-thickness:1px}
+  h1 a:hover{color:#adf9eb}
+  h1 span{color:#9edfd9;font-size:.84em}
+  p {color:#91ede1; line-height:1.35; font-weight:700; margin:.9rem 0 .65rem;}
+  nav {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr)); gap:.5rem;}
+  nav a {display:grid; grid-template-columns:1.4rem 1fr auto; gap:.55rem; align-items:center; min-height:3.1rem; padding:.55rem .75rem; border-radius:.75rem; color:#0b2b46; background:#f4fffd; line-height:1.25; font-size:.975rem; font-weight:750; text-decoration:none;}
+  nav a:is(:hover,:focus-visible) {background:#b8f7ed;}
+  nav a :global(svg), nav a span:last-child {width:1.35rem; height:1.35rem; color:#00675d; font-size:1.2rem;}
+  .check-first {display:inline-flex; min-height:44px; align-items:center; text-decoration:underline; text-underline-offset:4px; color:white; font-size:.925rem; font-weight:650;}
+  a:focus-visible, .hub-intro:focus-visible {outline:3px solid #28c8b5; outline-offset:3px;}
+  @media(max-width:370px) {
+    .hub-intro {padding:.8rem .8rem .2rem;}
+    h1 {font-size:1.15rem;}
+    p {margin:.65rem 0 .4rem; font-size:.925rem;}
+    nav a {font-size:.9rem; min-height:44px; padding:.5rem .6rem;}
+  }
+</style>

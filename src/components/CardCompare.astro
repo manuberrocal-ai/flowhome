@@ -1,0 +1,192 @@
+---
+import type { CardModel } from '../lib/card-compare';
+import '../styles/card-compare.css';
+interface Props { models:Map<string,CardModel>; }
+const {models}=Astro.props;
+const staticPairs=[...models.values()].filter(model=>model.choices[0].href.startsWith('/compare/?'));
+---
+{staticPairs.map(first=><section class="compare-fallback" id={'pair-'+first.slug} aria-label="Device comparison">
+  {[first,models.get(first.choices[0].slug)!].map(item=><div>
+    <h2>{item.name}</h2><p>{item.use}</p><p>{item.check}</p>
+    <a href={'/product/'+item.slug+'/'}>View {item.name} →</a>
+  </div>)}
+  <a href="#directory">Back to devices ↑</a>
+</section>)}
+{models.size>0 && <dialog id="catalog-comparison" aria-labelledby="card-compare-heading" data-compare-models={JSON.stringify([...models.values()])}>
+  <div class="comparison-top">
+    <h2 id="card-compare-heading">Compare devices</h2>
+    <button type="button" data-compare-close aria-label="Close comparison" autofocus>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="m6 6 12 12M6 18 18 6"/>
+      </svg>
+    </button>
+  </div>
+  <div class="comparison-content">
+    <label class="comparison-select" hidden>
+      <span>Compare with</span>
+      <select data-compare-second></select>
+    </label>
+    <p class="sr-only" aria-live="polite" data-compare-status></p>
+    <table>
+      <caption class="sr-only">Use cases and setup checks for the two selected US models</caption>
+      <thead><tr>{['Your pick','Alternative'].map(label=><th scope="col">
+        <span>{label}</span>
+        <img width="128" height="128" alt="" />
+        <strong></strong><small data-fit-warning hidden></small>
+      </th>)}</tr></thead>
+      <tbody data-facts></tbody>
+      <tfoot>
+        <tr>{[0,1].map(()=> <td><a data-compare-profile>View details <span aria-hidden="true">→</span></a></td>)}</tr>
+      </tfoot>
+    </table>
+    <p class="comparison-caption">Illustrations of US models. Check each profile for setup requirements and sources.</p>
+    <a data-compare-full class="comparison-guide"></a>
+  </div>
+</dialog>}
+<script>
+  import { comparisonCost } from '../lib/local-offers';
+  import { decisionRows,decisionHighlight } from '../lib/decision-facts';
+  import { trackEvent } from '../lib/analytics';
+  import type { CardModel } from '../lib/card-compare';
+  import {activateComparison, comparisonUrl, eligibleChoices, makeShortlist} from '../lib/compare-scope';
+  import {checkModel} from '../lib/shopping-guard';
+
+  const modal=document.querySelector<HTMLDialogElement>('#catalog-comparison');
+  if(modal && typeof modal.showModal==='function'){
+    const items:CardModel[]=JSON.parse(modal.dataset.compareModels!);
+    const index=new Map(items.map(item=>[item.slug,item]));
+    const select=modal.querySelector<HTMLSelectElement>('[data-compare-second]')!;
+    const choice=modal.querySelector<HTMLLabelElement>('.comparison-select')!;
+    const full=modal.querySelector<HTMLAnchorElement>('[data-compare-full]')!;
+    const status=modal.querySelector<HTMLElement>('[data-compare-status]')!;
+    const top=modal.querySelectorAll('thead th');
+    const profiles=modal.querySelectorAll<HTMLAnchorElement>('[data-compare-profile]');
+    const body=modal.querySelector<HTMLTableSectionElement>('[data-facts]')!;
+    const context=()=>document.querySelector<HTMLElement>('[data-catalog-need][aria-current="true"]')?.dataset.catalogNeed ?? 'browse';
+    let opener:HTMLAnchorElement|undefined;
+    function compare(first:CardModel,slug:string){
+      const link=first.choices.find(option=>option.slug===slug);
+      const second=index.get(slug);
+      if(!link || !second || !choicesFor(first).includes(link))return false;
+      [first,second].forEach((item,i)=>{
+        const image=top[i].querySelector('img')!;
+        image.src=item.image;
+        image.alt=item.alt;
+        top[i].querySelector('strong')!.textContent=item.name;
+        const warning=top[i].querySelector<HTMLElement>('[data-fit-warning]')!;
+        const fit=checkModel(item.slug);
+        warning.hidden=!fit.message;
+        warning.textContent=fit.message;
+        Object.assign(profiles[i].dataset,{fhTrack:'compare_open',ctaPosition:'pair_profile',productSlug:item.slug,
+          secondSlug:i?first.slug:second.slug,needKey:context()});
+        profiles[i].href='/product/'+item.slug+'/#pair='+first.slug+','+second.slug+',diff';
+        profiles[i].setAttribute('aria-label','View details for '+item.name);
+      });
+      const facts=decisionRows(first.slug,second.slug);
+      const highlight=decisionHighlight(first.slug,second.slug);
+      if(highlight)facts.sort((a,b)=>Number(b.label===highlight.label)-Number(a.label===highlight.label));
+      const rows=facts.length?facts:[
+        {label:'What it does',values:[first.use,second.use]},
+        {label:'Check before buying',values:[first.check,second.check]}
+      ];
+      const prices=[first,second].map(comparisonCost);
+      if(prices.some(Boolean))rows.push({label:'US price & stock',values:prices.map(cost=>cost||'Check at the store')});
+      body.replaceChildren();
+      for(const {label,values} of rows){
+        const h=document.createElement('th');
+        h.colSpan=2;h.textContent=label;
+        body.insertRow().append(h);
+        const row=body.insertRow();
+        for(const value of values)row.insertCell().textContent=value;
+      }
+      Object.assign(full.dataset,{fhTrack:'compare_open',ctaPosition:'pair_guide',productSlug:first.slug,
+        secondSlug:second.slug,needKey:context()});
+      const current=shortlist(first.slug,second.slug);
+      if(current)activateComparison(current);
+      full.href=current ? comparisonUrl(current) : link.href;
+      full.textContent=(current?'Compare all differences':link.label)+' →';
+      status.textContent='Comparing '+first.name+' and '+second.name+'.';
+      return true;
+    }
+    const triggers=[...document.querySelectorAll<HTMLAnchorElement>('a[data-card-compare]')];
+    if(!document.getElementById('catalog-search') && location.pathname.startsWith('/category/')){
+      const cards=document.querySelectorAll<HTMLElement>('#directory [data-product-card-slug]');
+      if(cards.length)modal.dataset.matches=[...cards].map(node=>node.dataset.productCardSlug).join('.');
+    }
+    const peers=(id:string)=>index.get(id)?.choices.map(c=>c.slug)??[];
+    const matched=()=>modal!.dataset.matches?.split('.').filter(Boolean) ?? null;
+    function shortlist(first?:string,second?:string) {
+      const ids=matched();
+      return ids ? makeShortlist(ids,peers,first??modal!.dataset.pairFirst,second??(first?undefined:modal!.dataset.pairSecond)) : undefined;
+    }
+    function choicesFor(first:CardModel){
+      return eligibleChoices(first.choices,matched());
+    }
+    // Long press, copy link, the dialog and the top Compare action share one pool.
+    function syncDestinations(){
+      const ids=matched();
+      activateComparison(shortlist(),ids && !ids.length ? '#catalog-empty' : '');
+      for(const trigger of triggers){
+        const first=index.get(trigger.dataset.cardCompare!);
+        if(!first)continue;
+        const link=choicesFor(first)[0];
+        const scope=shortlist(first.slug);
+        trigger.href=scope?comparisonUrl(scope):link?.href??'#catalog-results';
+        trigger.querySelector('span')!.textContent=link?'Compare':'Check fit';
+        trigger.setAttribute('aria-label',link?'Compare '+first.name:'Check why '+first.name+' has no matching alternative');
+        if(link)trigger.setAttribute('aria-haspopup','dialog');
+        else trigger.removeAttribute('aria-haspopup');
+      }
+      if(modal!.open)refreshPair();
+    }
+    syncDestinations();
+    modal.addEventListener('flowhome:matches',syncDestinations);
+    function refreshPair(){
+      if(!modal!.open)return;
+      const first=index.get(opener?.dataset.cardCompare??'');
+      if(!first || !compare(first,select.value))modal!.close();
+    }
+    for(const event of ['flowhome:limits','flowhome:offers'])document.addEventListener(event,refreshPair);
+    for(const trigger of triggers){
+      const first=index.get(trigger.dataset.cardCompare!);
+      if(!first?.choices.length)continue;
+      trigger.setAttribute('aria-controls',modal.id);
+      trigger.addEventListener('click',event=>{
+        // Native anchor behavior remains available for new tabs and no-script use.
+        if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+        const options=choicesFor(first);
+        if(!options.length || !compare(first,options[0].slug))return;
+        select.replaceChildren(...options.map(({slug})=>new Option(index.get(slug)!.name,slug)));
+        choice.hidden=options.length<2;
+        trigger.dataset.secondSlug=options[0].slug;
+        trigger.dataset.needKey=context();
+        opener=trigger;
+        modal.showModal();
+        modal.scrollTop=0;
+        event.preventDefault();
+      });
+    }
+    select.addEventListener('change',()=>{
+      const first=index.get(opener?.dataset.cardCompare??'');
+      if(!first)return;
+      if(!compare(first,select.value)){select.value=choicesFor(first)[0].slug;return;}
+      trackEvent('compare_open',{page_type:'products',cta_position:'pair_switch',product_slug:first.slug,
+        second_slug:select.value,need_key:context()});
+    });
+    document.addEventListener('flowhome:retail-rendered',()=>{
+      const first=index.get(opener?.dataset.cardCompare??'');
+      if(modal.open && first)compare(first,select.value);
+    });
+    modal.querySelector('[data-compare-close]')!.addEventListener('click',()=>modal.close());
+    modal.addEventListener('click',e=>{
+      if(e.target!==modal)return;
+      const bounds=modal.getBoundingClientRect();
+      if(e.clientX<bounds.left || e.clientX>bounds.right || e.clientY<bounds.top || e.clientY>bounds.bottom)modal.close();
+    });
+    modal.addEventListener('close',()=>{
+      const target=opener?.getClientRects().length?opener:document.querySelector<HTMLElement>('#catalog-search');
+      target?.focus({preventScroll:true});
+      opener=undefined;
+    });
+  }
+</script>

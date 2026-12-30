@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getProductImage } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails.js';
+interface Props {products:CollectionEntry<'products'>[]}
+const model=Astro.props.products.find(p=>p.data.slug==='ecobee-smart-thermostat-premium')!.data;
+---
+<section hidden id="climate-path" aria-labelledby="climate-title">
+  <div>
+    <span>Heating &amp; cooling</span>
+    <h2 id="climate-title">Check the wiring.</h2>
+    <p>Use the maker’s guide to confirm HVAC and C-wire requirements. Then decide whether you need a separate room sensor.</p>
+    <nav aria-label="Thermostat planning">
+      <a href="/compare/amazon-smart-thermostat-vs-ecobee-smart-thermostat-premium/">Compare thermostats →</a>
+      <button type="button" data-other-rooms>Explore other rooms ↓</button>
+    </nav>
+  </div>
+  <figure>
+    <img width="220" height="220" src={thumbnailPath(getProductImage(model),480)} alt="" loading="lazy" />
+    <figcaption>ecobee Premium · Illustration</figcaption>
+  </figure>
+</section>
+<script>
+  import {readCatalog} from '../lib/catalog-return';
+  import {readTask} from '../lib/compare-scope';
+  const panel=document.querySelector<HTMLElement>('#climate-path')!;
+  const home=panel.closest<HTMLElement>('.home-shop')!;
+  const links=Array.from(home.querySelectorAll<HTMLAnchorElement>('.guide-links a'));
+  const area=home.querySelector<HTMLElement>('#explore-rooms')!;
+  let showRooms=false;
+  function alignHome(){
+    const saved=readCatalog();
+    const need=saved?.need || (saved?.filters.category==='smart-thermostat'||saved?.filters.task==='energy'?'climate':readTask()?.need);
+    const direct=location.hash && !['#recent-heading','#buying-guides','#climate-path','#guide-title'].includes(location.hash);
+    panel.hidden=need!=='climate'||showRooms||!!direct;
+    home.toggleAttribute('data-climate',!panel.hidden);
+    const next=links.find(a=>a.querySelector<HTMLElement>('[data-topic-guide]')?.dataset.topicGuide===need);
+    for(const a of links){
+      a.hidden=!!a.querySelector('[data-context-only]') && a!==next;
+      a.toggleAttribute('data-recommended',a===next);
+    }
+    const list=links[0]?.parentElement;
+    if(list && list.firstElementChild!==(next||links[0])){
+      if(next)list.append(next);
+      for(const a of links)if(a!==next)list.append(a);
+    }
+  }
+  panel.querySelector('button')!.addEventListener('click',()=>{
+    showRooms=true;
+    alignHome();
+    area.tabIndex=-1;
+    area.focus({preventScroll:true});
+    area.scrollIntoView({block:'start'});
+  });
+  alignHome();
+  window.addEventListener('hashchange',alignHome);
+  window.addEventListener('pageshow',alignHome);
+  document.addEventListener('flowhome:journey-reset',()=>{showRooms=false;alignHome();});
+</script>
+<style>
+  #climate-path:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 32%;align-items:center;gap:18px;padding:clamp(22px,4vw,54px);border-radius:24px;background:radial-gradient(circle at 85% 25%,#267991,#134569 38%,#082843 88%);color:white;box-shadow:0 12px 30px #0a395223}
+  #climate-path span{color:#83edda;font-weight:760;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+  #climate-path h2{font-size:clamp(2rem,4.2vw,3.5rem);letter-spacing:-.055em;line-height:1.08;margin:.5rem 0 .8rem;color:white}
+  #climate-path p{max-width:52ch;color:#e1f1f7;line-height:1.5}
+  nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:1.25rem}
+  nav :is(a,button){display:inline-flex;align-items:center;min-height:46px;font-weight:770;font-size:.94rem}
+  nav a{background:#8ce6d5;color:#082843;padding:0 18px;border-radius:12px}
+  nav a:hover{background:white}
+  button{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  img{margin:0 auto 6px;border-radius:20%;filter:drop-shadow(0 12px 12px #02192f66)}
+  figcaption{color:#deeffa;text-align:center;font-size:.8rem}
+  @media(max-width:650px){
+    #climate-path:not([hidden]){grid-template-columns:1fr 88px;gap:9px}
+    #climate-path div{display:contents}
+    #climate-path h2{grid-column:1}
+    #climate-path figure{grid-area:1/2/3/3}
+    figcaption{font-size:.69rem}
+    #climate-path p,nav{grid-column:1/-1}
+    nav{margin-top:4px}
+  }
+</style>

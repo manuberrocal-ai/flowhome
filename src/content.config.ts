@@ -83,6 +83,7 @@ const productsCollection = defineCollection({
     decisionSummary: z.object({
       model: z.string().min(1),
       market: z.literal('US'),
+      quickCheck: z.string().trim().min(1).max(120).optional(),
       useCase: z.string().min(1),
       reconsiderIf: z.string().min(1),
       sources: z.array(z.object({

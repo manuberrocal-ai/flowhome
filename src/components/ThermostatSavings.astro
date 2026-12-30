@@ -1,0 +1,228 @@
+---
+import { getCollection } from 'astro:content';
+import RoomIcon from './RoomIcon.astro';
+import { describeScenario, example } from '../lib/thermostat-savings.js';
+import { thermostatChoice } from '../lib/thermostat-choices';
+import { packageNote } from '../lib/buying-fit';
+
+const choices = (await getCollection('products')).map(p=>thermostatChoice(p.data)).filter(c=>c!==undefined);
+const preview = describeScenario(example)!;
+const energyStar = {
+  savings: 'https://www.energystar.gov/products/heating_cooling/smart_thermostats/smart_thermostat_faq',
+  rebates: 'https://www.energystar.gov/products/smart_thermostats',
+};
+const fields = [
+  ['spend','Heating & cooling per year','Only the heating and cooling portion of your bills.'],
+  ['percent','Savings to try','Use 0% to see what happens if nothing changes.'],
+  ['installed','Installed cost','Include the device, tax, accessories and labor.'],
+  ['rebate','Confirmed rebate','Leave at zero if you’re unsure or it’s already deducted.'],
+] as const;
+---
+<section class="thermo" aria-labelledby="thermostat" id="heat">
+  <header>
+    <h1 id="thermostat">Smart thermostat savings calculator</h1>
+    <p>How long will it take to earn back the cost? Try your own bills in U.S. dollars.</p>
+    <nav aria-label="Savings tools">
+      <a href="#models"><RoomIcon name="thermometer"/>Compare thermostats ↓</a>
+      <a href="#electricity"><RoomIcon name="lighting"/>Lights &amp; plugs ↓</a>
+    </nav>
+  </header>
+  <div class="workbench">
+    <form id="hvac-form" hidden autocomplete="off">
+      <div class="row"><h2>Your costs</h2><button type="reset">Reset example</button></div>
+      <p>Start with the example or enter a quote.</p>
+      <div class="inputs">
+        {fields.map(([key,label,hint])=><label for={'hvac-'+key}>
+          {label}
+          <span class="entry">
+            {key!=='percent' && <span aria-hidden="true">$</span>}
+            <input id={'hvac-'+key} type="number" inputmode="decimal" required value={example[key]} min="0"
+              step="0.01" max={key==='percent'?100:1000000} aria-describedby={'hint-'+key}
+              aria-label={label + (key==='percent'?' (percent)':' (US dollars)')}/>
+            {key==='percent' && <span aria-hidden="true">%</span>}
+          </span>
+          <small id={'hint-'+key}>{hint}</small>
+        </label>)}
+      </div>
+      <button class="run" type="submit">Calculate my payback <span aria-hidden="true">→</span></button>
+    </form>
+    <div id="hvac-static">
+      <h2>Example calculation</h2>
+      <p>At $1,200 a year for heating and cooling, an 8% reduction saves $96 a year. A $240 installation with no rebate would take 30 months to pay for itself.</p>
+      <p>To use your own numbers, multiply your annual heating and cooling cost by the percentage divided by 100. Divide your cost after rebates by that annual saving to get years to payback.</p>
+    </div>
+    <section id="estimate" aria-labelledby="estimate-title" tabindex="-1">
+      <h2 id="estimate-title">Example savings per year</h2>
+      <div id="figures">
+        <p id="annual">{preview.savings}</p>
+        <dl>
+          <div><dt>After rebates</dt><dd id="upfront">{preview.upfront}</dd></div>
+          <div><dt>Simple payback</dt><dd id="payback">{preview.time}</dd></div>
+        </dl>
+        <div class="line" aria-hidden="true"><span style={'width:'+preview.coverage+'%'}></span></div>
+        <p id="outcome">{preview.outcome}</p>
+        <p id="guidance">{preview.guidance}</p>
+      </div>
+      <p id="dirty" hidden>Calculate again to see the result for these numbers.</p>
+      <a href="#models">Check fit &amp; compare models ↓</a>
+    </section>
+  </div>
+  <div class="method">
+    <p><a href={energyStar.savings}>ENERGY STAR</a> reports about 8% average savings on heating and cooling for certified thermostats. Your schedule, equipment and weather can change that. Neither model has a guaranteed return.</p>
+    <details>
+      <summary>How the estimate works</summary>
+      <p>Use 12 months of heating and cooling costs. Exclude fixed charges and other appliances. If you already follow a schedule, try a smaller reduction.</p>
+      <p>Annual savings equal those costs times the percentage you enter. We subtract your rebate once, then divide the remaining cost by annual savings and round up to the next whole month. Zero cost needs no payback. With zero savings, you won’t recover a positive cost.</p>
+      <p>The bar shows how much of that cost three years of savings could cover. We hold rates and use constant, round dollars only for display and exclude financing and recurring fees. <a href={energyStar.rebates}>Check for rebates with ENERGY STAR</a>.</p>
+    </details>
+  </div>
+  <section id="models" tabindex="-1" aria-labelledby="fit-title">
+    <h2 id="fit-title">Which thermostat fits your home?</h2>
+    <p>Both options need a compatible 24 V system. If you have line-voltage heat or you’re unsure, pause here and ask an HVAC professional to verify your setup.</p>
+    {choices.length > 0 ? <>
+      <p id="commission">FlowHome may earn a commission if you buy through these links.</p>
+      <div class="models">
+        {choices.map(({icon,goal,check,guide,product:p})=><article>
+          <p class="goal"><RoomIcon name={icon}/>{goal}</p>
+          <h3>{p.name}</h3>
+          <p>{check}</p>
+          <nav aria-label={p.name + ' research'}>
+            <a href={guide} rel="noopener noreferrer">Manufacturer guide ↗</a>
+            <a href={'/product/'+p.slug+'/'}>Model details →</a>
+          </nav>
+          <p class="pack-note" data-package>{packageNote(p)}</p>
+          <a class="buy" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+            data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category}
+            data-cta-position="calculator_thermostat" aria-describedby="commission"
+            aria-label={'Check price on Amazon for '+p.name}>Check price on Amazon ↗</a>
+        </article>)}
+      </div>
+    </> : <a href="/category/smart-thermostat/">Browse thermostats →</a>}
+    <a class="back" href="#heat">Enter an installed quote ↑</a>
+  </section>
+</section>
+
+<script>
+  import { trackEvent } from '../lib/analytics';
+  import { describeScenario, example } from '../lib/thermostat-savings.js';
+
+  const form = document.querySelector<HTMLFormElement>('#hvac-form')!;
+  const estimate = document.querySelector<HTMLElement>('#estimate')!;
+  const field = (key:string) => form.querySelector<HTMLInputElement>('#hvac-'+key)!;
+  const output = (id:string) => estimate.querySelector<HTMLElement>('#'+id)!;
+  const rebate = field('rebate');
+  const bar = estimate.querySelector<HTMLElement>('.line span')!;
+  const show = (isExample:boolean) => {
+    const data = describeScenario(isExample ? example : {
+      spend:field('spend').valueAsNumber, percent:field('percent').valueAsNumber,
+      installed:field('installed').valueAsNumber, rebate:rebate.valueAsNumber,
+    });
+    if (!data) return;
+    output('estimate-title').textContent = (isExample?'Example':'Estimated')+' savings per year';
+    output('figures').hidden = false;
+    output('dirty').hidden = true;
+    output('annual').textContent = data.savings;
+    output('upfront').textContent = data.upfront;
+    output('payback').textContent = data.time;
+    output('outcome').textContent = data.outcome;
+    output('guidance').textContent = data.guidance;
+    bar.style.width = data.coverage+'%';
+    if (!isExample) {
+      estimate.focus({preventScroll:true});
+      estimate.scrollIntoView({block:'nearest'});
+      trackEvent('calculator_used', {page_type:'calculator', device_type:'thermostat'});
+    }
+  };
+  form.addEventListener('input', () => {
+    rebate.setCustomValidity(rebate.valueAsNumber > field('installed').valueAsNumber ? 'A rebate cannot exceed the installed cost.' : '');
+    output('estimate-title').textContent = 'Updated numbers';
+    output('figures').hidden = true;
+    output('dirty').hidden = false;
+  });
+  form.addEventListener('submit', e => {e.preventDefault(); show(false)});
+  form.addEventListener('reset', () => {
+    rebate.setCustomValidity('');
+    show(true);
+  });
+  document.querySelector<HTMLElement>('#hvac-static')!.hidden = true;
+  form.hidden = false;
+</script>
+
+<style>
+  .thermo{color:#122338;line-height:1.5;overflow-wrap:anywhere}
+  .thermo [hidden]{display:none}
+  #heat,#estimate,#models{scroll-margin-block-start:7rem}
+  h1,h2,h3{font-weight:750;line-height:1.1;text-wrap:balance}
+  h1{font-size:clamp(2rem,4vw,3.35rem);letter-spacing:-.045em}
+  h2{font-size:clamp(1.45rem,2.6vw,2rem);letter-spacing:-.03em}
+  h3{font-size:1.4rem;margin-block:.6rem}
+  header p{margin-top:.65rem;font-size:clamp(1rem,1.6vw,1.13rem);max-width:69ch}
+  nav,.row{display:flex;gap:0 1.25rem;align-items:center;flex-wrap:wrap}
+  header nav{margin-block:.5rem 1rem}
+  a,summary,button{color:#00665c;cursor:pointer;font-weight:700;text-underline-offset:4px}
+  nav a,.back,.row button,#estimate a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-size:.94rem}
+  a:hover,button:hover,summary:hover,.method a{text-decoration:underline}
+  :is(a,summary,button):focus-visible,#models:focus-visible{outline:3px solid #00665c;outline-offset:3px}
+  .workbench{display:grid;grid-template-columns:1.35fr 1fr;background:white;box-shadow:var(--fh-card-depth);border-radius:1.3rem}
+  form,#hvac-static,#estimate{padding:clamp(1.1rem,2.65vw,2.5rem);min-width:0}
+  .row{justify-content:space-between;gap:0 .5rem}
+  .row button{font-size:.86rem;text-decoration:underline}
+  form>p,.method,#commission,.pack-note{font-size:.91rem;color:#415569}
+  .inputs{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.4rem;margin:1.2rem 0}
+  label{display:grid;grid-template-rows:1fr auto auto;font-size:1rem;font-weight:700;line-height:1.32;align-content:end}
+  .entry{display:flex;gap:.5rem;align-items:center;margin:.4rem 0;padding:0 .8rem;border:1px solid #7993a2;border-radius:.65rem;font-size:1.15rem;color:#456170}
+  .entry:focus-within{outline:3px solid #007168;outline-offset:2px}
+  input{color:#102e4a;width:100%;height:46px;min-width:0;font-size:1.16rem;outline:none;appearance:textfield}
+  input::-webkit-inner-spin-button{appearance:none}
+  small{font-size:.84rem;color:#43586d;font-weight:450;min-height:2.7em}
+  .run,.buy{display:flex;align-items:center;justify-content:center;min-height:48px;background:#00665c;color:white;border-radius:.7rem;padding:.7rem 1.15rem;font-size:1rem;gap:.9rem}
+  .run:hover,.buy:hover{background:#00483f;text-decoration:none}
+  #estimate{background:linear-gradient(125deg,#134a70,#0b243d 85%);color:#fff;border-radius:1.3rem;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums}
+  #estimate:focus-visible{outline:3px solid #008473;outline-offset:3px}
+  #estimate h2{font-size:1.1rem;letter-spacing:0;color:#c9e4f2}
+  #annual{font-size:clamp(2.4rem,4.6vw,4rem);font-weight:750;letter-spacing:-.04em;color:#87e7d8;line-height:1.15;margin:.35rem 0 .85rem}
+  dl>div{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;border-top:1px solid #ffffff40;padding:.55rem 0}
+  dd,#outcome{font-weight:700}
+  .line{margin:1rem 0 .7rem;background:#ffffff35;border-radius:8px;overflow:hidden}
+  .line span{display:block;height:7px;background:#80e8d5;border-radius:8px}
+  @media(prefers-reduced-motion:no-preference){.line span{transition:width .35s ease-out}}
+  #guidance,#dirty{margin-top:.45rem;color:#d4ebf1}
+  #estimate a{color:#98f5e1;text-decoration:underline;margin-top:.45rem;align-self:start}
+  #estimate a:focus-visible{outline-color:white}
+  .method{margin:1.2rem 0 2rem;max-width:88ch}
+  summary{padding-block:.7rem}
+  details p,#hvac-static p,#models>p{margin-top:.65rem;max-width:78ch}
+  #models{padding-top:1.6rem;border-top:1px solid #bdcecf}
+  .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1.4rem;margin-top:1rem}
+  article{display:flex;flex-direction:column;padding:1.3rem;background:#edf4f6;border-radius:1rem;min-width:0}
+  .goal{display:flex;align-items:center;gap:.5rem;color:#00665c;font-weight:700}
+  article nav{margin:.55rem 0 auto}
+  .pack-note{margin-block:.65rem}
+  .buy{align-self:flex-start}
+  .back{margin-top:.8rem}
+  @media(max-width:900px){.workbench{grid-template-columns:1fr}#estimate{border-radius:0 0 1.3rem 1.3rem}}
+  @media(max-width:570px){
+    header nav{gap:0 .8rem;margin:.25rem 0 .55rem}
+    header p{font-size:.94rem}
+    header a{font-size:.87rem}
+    header :global(.room-icon){display:none}
+    form{padding-top:.65rem}
+    .inputs{gap:.86rem .8rem;margin:.85rem 0}
+    .inputs label:nth-child(n+3) small{min-height:4em}
+    label{display:flex;flex-direction:column;font-size:.92rem}
+    label:nth-child(1),label:nth-child(2){grid-column:1/-1}
+    .entry{margin:.25rem 0}
+    small{min-height:0;font-size:.8rem}
+    .run,.buy{width:100%;padding-inline:.5rem}
+    .row h2{font-size:1.16rem}
+    .row+ p{font-size:.83rem}
+    .row button{font-size:.8rem}
+    article{padding:1rem}
+    article nav{gap:0 1rem}
+  }
+  @media(max-width:370px){
+    header nav{gap:0 .5rem}
+    header a{font-size:.79rem}
+    .inputs label:nth-child(n+3) {display:grid;grid-template-rows:2.5em auto 1fr}
+  }
+</style>

@@ -1,4 +1,5 @@
-import { BUDGET_QUIZ_OPTIONS, ECOSYSTEM_QUIZ_OPTIONS, GOAL_QUIZ_OPTIONS, fitGaps, isCompleteQuizState, selectRecommendationResult,
+import { readBudgetCode } from './buyer-budget.ts';
+import { ECOSYSTEM_QUIZ_OPTIONS, GOAL_QUIZ_OPTIONS, fitGaps, isCompleteQuizState, selectRecommendationResult,
   type QuizState, type QuizProduct, type QuizInstallation } from './quiz-recommend.ts';
 import { dockFit } from './dock-fit.ts';
 export { dockFit } from './dock-fit.ts';
@@ -14,7 +15,7 @@ export function priceCheckOnly(product:QuizProduct,state:QuizState,now=new Date(
 }
 
 export function quizLimit(state:QuizState){
-  return BUDGET_QUIZ_OPTIONS.find(item=>item.id===state.budget)?.maxPrice;
+  return readBudgetCode(state.budget);
 }
 
 export function priceCheckLink(product:QuizProduct,state:QuizState,now=new Date()){

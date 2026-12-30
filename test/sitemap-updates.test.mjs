@@ -3,6 +3,8 @@ import test from 'node:test';
 import {serializeSitemapEntry} from '../scripts/config/sitemap-updates.mjs';
 
 const routes = [
+  '/best/best-smart-security-basics/',
+  '/calculator/',
   '/', '/best/best-alexa-smart-home-devices/', '/best/best-smart-home-starter-kit/',
   '/compare/smart-plug-vs-smart-bulb/', '/plans/automate-blinds/', '/plans/front-door/',
   '/plans/smart-lamp/', '/compare/eufy-security-indoor-cam-c120-vs-tapo-c120-security-camera/',
@@ -16,6 +18,12 @@ test('reviewed changes keep their own UTC date on rebuilds without changing the 
     assert.deepEqual(actual,{...item,lastmod:'2026-12-29'});
     assert.equal(new Date(actual.lastmod).toISOString().slice(0,10),actual.lastmod);
     assert.deepEqual(serializeSitemapEntry(actual),actual);
+  }
+});
+
+test('the guide directory and the hub guide carry the date of their new setup paths', () => {
+  for (const path of ['/best/', '/best/best-smart-hubs-for-matter-zigbee/']) {
+    assert.equal(serializeSitemapEntry({url:'https://flowhome.dev'+path}).lastmod,'2026-12-30');
   }
 });
 

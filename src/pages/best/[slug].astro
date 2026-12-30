@@ -1,4 +1,4 @@
-﻿---
+---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EditorialCitation from '../../components/EditorialCitation.astro';
@@ -14,6 +14,7 @@ import {rentalFit,rentalGuideSlug} from '../../lib/rental-fit';
 import { hubGuideSlug, hubChoice } from '../../lib/hub-picker';
 import {isGarageKit,garagePath} from '../../lib/garage-fit';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import GuideModels from '../../components/GuideModels.astro';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../../lib/seo';
 import { serializeJsonLd } from '../../lib/json-ld.js';
 import { getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM } from '../../lib/editorial';
@@ -26,6 +27,7 @@ export async function getStaticPaths() {
 const { list } = Astro.props;
 const isAlexaGuide = list.data.slug === 'best-alexa-smart-home-devices';
 const isStarterGuide = list.data.slug === 'best-smart-home-starter-kit';
+const isSecurityGuide = list.data.slug === 'best-smart-security-basics';
 const headline=isAlexaGuide?alexaGuide:isStarterGuide?{
   title:'Smart Home Starter Kit Guide: What to Buy First',
   description:'Compare lamp controls, check how to power a front door camera or find a use for an Echo you already own. See what each setup needs before you buy.',
@@ -55,12 +57,20 @@ const sourceRecords = [...recordedSourceUrls.map((url) => ({ label: url, url }))
 const editorial = getEditorialMetadata({ sources: [...new Map(sourceRecords.map((source) => [source.url, source])).values()] });
 const evidenceLabel = getEvidenceLevel(false, false, selected.length > 0).replaceAll('-', ' ');
 const publicationDate = list.data.pubDate instanceof Date && !Number.isNaN(list.data.pubDate.getTime()) ? list.data.pubDate : undefined;
+const quickAnswers:Record<string,[string,string,string]>={
+  'best-google-home-starter-devices':['Want a screen? Start with a Nest Hub. If you already have a controller, check the device you want to add first.','Check the Nest Hub','/product/google-nest-hub-2nd-gen/'],
+  'best-robot-vacuums-for-smart-homes':['Consider the Q5+ for laser mapping or the Roomba j7+ for obstacle detection. Measure the space for the dock first.','Compare both vacuums','/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/'],
+  'best-smart-lighting-for-room-control':['Keep your bulb for simple on and off control with a compatible plug. For dimming or color, check the bulb socket.','Choose a plug or bulb','/plans/smart-lamp/']
+};
+const routeAnswer=quickAnswers[list.data.slug];
 const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 <BaseLayout title={`${headline.title} | FlowHome`} description={headline.description} canonicalURL={canonicalURL} image={list.data.pinterestImage} type="article">
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   {selected.length > 0 && <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />}
-  <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
+  <GuideModels products={selected}>
+    <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
+  </GuideModels>
   {isHubGuide && <HubPicker title={list.data.title} products={selected.map(product => product.data)} />}
   {isRentalGuide && <RentalGuide products={selected.map(product=>product.data)}/>}
   {isStarterGuide && <StarterPaths/>}
@@ -69,17 +79,28 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
     {isStarterGuide ? <h2 class="text-2xl font-black text-slate-950">Devices to consider individually</h2> :
      isRentalGuide ? <h2 class="text-2xl font-black text-slate-950">Power and app setup</h2> :
       isHubGuide ? <h2 class="text-2xl font-black text-slate-950">Compare the hubs</h2> : <>
-    <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Best of FlowHome</p>
-    <h1 class="mt-2 text-4xl font-black text-slate-950">{list.data.title}</h1>
-    <p class="mt-4 max-w-3xl text-lg text-slate-600">{list.data.description}</p>
+    {!isSecurityGuide && <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Best of FlowHome</p>}
+    <h1 class={isSecurityGuide ? 'text-2xl sm:text-4xl font-black text-slate-950' : 'mt-2 text-4xl font-black text-slate-950'}>{list.data.title}</h1>
+    {routeAnswer && <div class="mt-3 max-w-3xl text-base text-slate-800" data-guide-verdict>
+      <p>{routeAnswer[0]}</p>
+      <a class="inline-flex items-center font-bold text-teal-800 min-h-11 underline underline-offset-4" href={routeAnswer[2]}>{routeAnswer[1]} →</a>
+      <a class="inline-flex items-center ml-3 min-h-11 text-sm underline" href="#guide-methodology">How we chose</a>
+    </div>}
+    {isSecurityGuide ? <div class="mt-3 max-w-3xl">
+      <p class="leading-6 text-slate-700">Two cameras share the C120 name. The eufy is for indoor use. The Tapo can go outside with its power adapter indoors.</p>
+      <nav aria-label="Choose a security camera" class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+        {list.data.comparisonSlug && <a href={`/compare/${list.data.comparisonSlug}/`} class="editorial-button text-balance text-center leading-5">{list.data.comparisonLabel}</a>}
+        <a class="editorial-link inline-flex min-h-11 items-center" href="/plans/front-door/">Check front door fit →</a>
+      </nav>
+    </div> : !routeAnswer && <p class="mt-4 max-w-3xl text-lg text-slate-600">{list.data.description}</p>}
     </>}
     {list.data.intro && <p class="mt-4 max-w-3xl text-base leading-7 text-slate-700">{list.data.intro}</p>}
     {list.data.slug==='best-smart-lighting-for-room-control' && <nav aria-label="Plan lighting" class="mt-4 flex flex-wrap gap-x-6 text-teal-800">
-      <a class="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href="/plans/smart-lamp/">Choose a plug or bulb →</a>
-      <a class="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href="/calculator/">Estimate electricity savings →</a>
+
+      <a class="inline-flex min-h-11 items-center font-bold underline underline-offset-4" href="/calculator/#electricity">Estimate electricity savings →</a>
     </nav>}
     {list.data.category==='security-camera' && <nav class="mt-3 flex flex-wrap gap-x-6" aria-label="Check your entry points">
-      <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="/plans/front-door/">Check your front door setup →</a>
+      {!isSecurityGuide && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="/plans/front-door/">Check your front door setup →</a>}
       {products.some(p=>p.data.catalogActive&&isGarageKit(p.data)) &&
         <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href={garagePath}>Will the Meross MSG100 fit my garage door? →</a>}
     </nav>}
@@ -91,7 +112,7 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
     </div>}
     {!isAlexaGuide && (list.data.buyingConsiderations?.length || list.data.comparisonSlug) && <nav aria-label="Plan your purchase" class="mt-4 flex flex-wrap gap-x-6 gap-y-2" data-guide-decision-shortcuts>
       {(list.data.buyingConsiderations?.length ?? 0) > 0 && <a href="#buying-considerations" class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Check buying considerations</a>}
-      {list.data.comparisonSlug && <a href={`/compare/${list.data.comparisonSlug}/`} class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">{list.data.comparisonLabel ?? 'Compare these products'}</a>}
+      {!isSecurityGuide && list.data.comparisonSlug && <a href={`/compare/${list.data.comparisonSlug}/`} class="inline-flex min-h-11 items-center rounded-sm font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">{list.data.comparisonLabel ?? 'Compare these products'}</a>}
     </nav>}
   </section>}
   {isAlexaGuide && <AlexaDecision products={selected.map((product) => product.data)} />}

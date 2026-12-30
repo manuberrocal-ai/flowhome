@@ -28,6 +28,12 @@ reviewSlugs:
   - switchbot-hub-2-review
   - aeotec-smartthings-hub-review
 sources:
+  - label: "Aeotec Smart Home Hub 2 model numbers and radios"
+    url: "https://aeotec.freshdesk.com/support/solutions/articles/6000287531-smart-home-hub-2-technical-specification"
+    accessedAt: "2026-12-30"
+  - label: "Aeotec Z-Wave requirement for Water Sensor 8"
+    url: "https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings"
+    accessedAt: "2026-12-30"
   - label: "SwitchBot Blind Tilt and Alexa setup with Hub Mini or Hub 2"
     url: "https://support.switch-bot.com/hc/en-us/articles/46064975954455-SwitchBot-Blind-Tilt-Alexa-Setup-Guide"
     accessedAt: "2026-12-28"

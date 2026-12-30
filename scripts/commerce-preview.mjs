@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reviewedCatalog } from './lib/reviewed-catalog.mjs';
 import { publicCatalog } from './lib/commerce-cycle-core.mjs';
 import { loadCommerceConfig } from './lib/commerce-config.mjs';
 import { previewSwitchBot } from './lib/switchbot-preview.mjs';
@@ -10,7 +11,7 @@ import { marketCards,projectCJ,readMonitor } from './lib/cj-projection.mjs';
 import { switchBotDelivery } from './lib/switchbot-sync.mjs';
 import { catalogPath, createSwitchBotHandler } from './switchbot-origin.mjs';
 
-export function createPreview({ project, now = () => new Date(), staticRoot, switchBotPreview=false }) {
+export function createPreview({ project, now = () => new Date(), staticRoot, reviewedProject, switchBotPreview=false }) {
   const root = resolve(staticRoot ?? resolve(project, 'dist'));
   const switchBotHandler=createSwitchBotHandler({project,now});
   return createServer(async (req, res) => {
@@ -22,6 +23,12 @@ export function createPreview({ project, now = () => new Date(), staticRoot, swi
     if (url.pathname === '/__local/catalog') {
       res.setHeader('Content-Type', 'application/json');
       try {
+        if (reviewedProject) {
+          if(req.headers['sec-fetch-site']==='cross-site') return res.writeHead(403).end();
+          const view=await reviewedCatalog({project:reviewedProject,now:now()});
+          res.end(JSON.stringify(view));
+          return;
+        }
         const config = await loadCommerceConfig(project);
         let state = {}; try { state = JSON.parse(await readFile(resolve(project, 'reports/commerce/state.json'), 'utf8')); } catch { /* No current observations. */ }
         const time=now();
@@ -75,5 +82,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const project = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const switchBotPreview=process.argv.includes('--switchbot-preview');
   const staticRoot=process.argv[3]==='--switchbot-preview'?undefined:process.argv[3];
-  createPreview({ project, staticRoot, switchBotPreview }).listen(port, '127.0.0.1', () => console.log(`Local preview http://127.0.0.1:${port}/; no public listener`));
+  createPreview({ project, staticRoot, switchBotPreview, reviewedProject:process.env.FLOWHOME_REVIEWED_PROJECT }).listen(port, '127.0.0.1', () => console.log(`Local preview http://127.0.0.1:${port}/; no public listener`));
 }

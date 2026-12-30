@@ -1,16 +1,30 @@
-﻿---
+---
 import { getCollection } from 'astro:content';
 import SearchPaths from '../components/SearchPaths.astro';
+import RecordingOptions from '../components/RecordingOptions.astro';
+import { cameraFit } from '../lib/camera-intent';
 import WindowPaths from './products/_WindowPaths.astro';
 import LiveCatalog from '../components/LiveCatalog.astro';
 import {documentedRole, packageNote} from '../lib/buying-fit';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getProductImage } from '../lib/product-art';
 import { getCommerceData } from '../lib/commerce-data';
+import {c120Pair, c120Path} from '../lib/c120';
+import {cameras, cameraId} from '../lib/camera-kit';
+import {approvedDestination} from '../lib/amazon-options';
 
-const products = (await getCollection('products')).filter(p=>p.data.catalogActive).map((product) => {
+const catalog = await getCollection('products');
+import {cardComparisons} from '../lib/card-compare';
+const alternatives=cardComparisons(catalog.map(p=>p.data));
+const pair = c120Pair(catalog.map(p=>p.data));
+const batteryOption = catalog.some(({data:p})=>p.catalogActive && cameraId(p)==='camera' && p.affiliateUrl===approvedDestination(cameras.camera));
+const products = catalog.filter(p=>p.data.catalogActive).map((product) => {
   const commerce = getCommerceData(product.data);
   return {
+    c120: pair?.find(entry=>entry.product===product.data)?.id,
+    cameraFit: cameraFit(product.data),
+    wifi: product.data.wifi,
+    peers: alternatives.get(product.data.slug)?.choices.map(c=>c.slug)??[],
     name: product.data.name,
     slug: product.data.slug,
     brand: product.data.brand,
@@ -35,19 +49,51 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
 });
 ---
 <BaseLayout title="Search Smart Home Products | FlowHome" description="Search FlowHome smart home products, categories, and brands." canonicalURL="https://flowhome.dev/search/" noindex>
-  <section class="premium-page-hero">
-    <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Search</p>
-    <h1 class="mt-2 text-4xl font-black text-slate-950">Search FlowHome</h1>
-    <p class="mt-4 max-w-3xl text-lg text-slate-600">Search by task, assistant, model or category. Check the exact function before choosing.</p>
-    <label for="site-search" class="mt-6 block font-bold text-slate-950">Search products</label>
-    <input id="site-search" maxlength="120" type="search" placeholder="Try robot vacuum, camera, thermostat..." class="mt-2 w-full rounded-2xl border border-slate-300 px-5 py-4 text-lg placeholder:text-slate-600 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+  <section class="product-finder" role="search" aria-labelledby="finder-title">
+    <h1 id="finder-title">Search FlowHome</h1>
+    <label for="site-search" class="sr-only">Search products by brand, task, assistant or model</label>
+    <div class="finder-field">
+      <svg width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="site-search" maxlength="120" type="search" enterkeyhint="search" aria-controls={pair ? 'c120-fit search-results' : 'search-results'} placeholder="Brand, task or model" />
+    </div>
   </section>
   <noscript><p class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-slate-700">Interactive search requires JavaScript. You can still <a href="/products/" class="underline">browse the complete product catalog</a>.</p></noscript>
-  <p id="search-status" role="status" aria-atomic="true" class="mt-8 text-sm font-semibold text-slate-600"></p>
+  <p id="search-status" role="status" aria-atomic="true" class="mt-4 text-sm font-semibold text-slate-600"></p>
+  <a data-search-compare hidden href="/compare/" class="search-compare">Compare matching devices →</a>
+  <section hidden id="search-price-check" class="mt-3 rounded-xl bg-teal-50 p-4 text-teal-950">
+    <h2 class="font-bold">Price still to verify</h2>
+    <p class="mt-1 text-sm"></p>
+    <ul class="mt-1"></ul>
+    <button type="button" id="clear-search-budget" class="min-h-11 font-bold underline">Remove price from search</button>
+  </section>
+  <RecordingOptions />
+  <a id="search-porch" href="/products/#need-porch" hidden>
+    <span>Indoor outlet or battery?</span> Choose porch cameras by power →
+  </a>
+  {pair && <>
+    <noscript><a class="inline-block py-3 font-semibold underline" href={c120Path}>Compare Tapo and eufy C120 cameras</a></noscript>
+    <section id="c120-fit" data-c120-search hidden aria-labelledby="c120-question">
+      <div>
+        <h2 id="c120-question"></h2>
+        <p id="c120-advice"></p>
+      </div>
+      <div class="c120-actions">
+        <a data-fit="inside" href={c120Path+'#camera-choice'} data-fh-track="compare_open" data-cta-position="search_c120_inside">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7"/></svg>
+          <span>Indoors</span>
+        </a>
+        <a data-fit="outside" href={c120Path+'#porch'} data-fh-track="compare_open" data-cta-position="search_c120_outside">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          <span>Outside</span>
+        </a>
+        {batteryOption && <a data-fit="battery" href={'/product/'+cameras.camera.slug+'/'} data-fh-track="compare_open" data-cta-position="search_c120_battery">Check Blink Outdoor 4 →</a>}
+      </div>
+    </section>
+  </>}
   <WindowPaths />
   <div id="search-empty" hidden class="mt-4 rounded-2xl border border-slate-200 bg-white p-6">
     <h2 class="text-xl font-bold text-slate-950">No matching products</h2>
-    <p class="mt-2 text-slate-600">Try a shorter model name or choose a search below.</p>
+    <p class="mt-2 text-slate-600">We couldn’t verify a match for all your terms. Try the model name or change one requirement.</p>
     <div id="search-suggestions" class="mt-3 flex flex-wrap gap-2"></div>
     <button id="search-clear" type="button" class="mt-4 rounded-xl bg-brand-dark px-5 py-3 font-bold text-white">Clear search</button>
     <a href="/products/" class="ml-3 inline-block py-3 font-semibold text-brand underline underline-offset-4">Browse the catalog</a>
@@ -57,13 +103,22 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
   <SearchPaths />
   <script>
     import { trackEvent } from '../lib/analytics';
-    import { matchesCatalogQuery, isWindowSearch, updateWindowPaths, windowSearchSystem } from '../lib/catalog-filter.js';
+    import {activateComparison, makeShortlist} from '../lib/compare-scope';
+    import {checkModel} from '../lib/shopping-guard';
+    import {c120Search} from '../lib/c120-search';
+    import { cameraQuery, matchesCatalogQuery, isWindowSearch, updateWindowPaths, windowSearchSystem } from '../lib/catalog-filter.js';
+    import { requestedPair } from '../lib/catalog-filter.js';
+    import { budgetIntent } from '../lib/buyer-budget';
+    import { showRecordingOptions } from '../lib/camera-intent';
     import { offerFor,showPriceChecks } from '../lib/local-offers';
     import { showSuggestions } from '../lib/catalog-feedback.js';
     import { getProductThumbnailSet } from '../lib/product-thumbnails';
     import { getProductImageAlt, getProductImageSourceLabel } from '../lib/product-art';
     import { getCommerceData, type CommerceProduct } from '../lib/commerce-data';
     type SearchProduct = CommerceProduct & {
+      c120?: 'tapo'|'eufy';
+      cameraFit?: string;
+      peers:string[];
       name: string;
       slug: string;
       brand: string;
@@ -84,6 +139,42 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
     const empty = requiredElement<HTMLElement>('#search-empty');
     const clear = requiredElement<HTMLButtonElement>('#search-clear');
     const products: SearchProduct[] = JSON.parse(results.dataset.searchProducts || '[]');
+    const priceCheck=requiredElement<HTMLElement>('#search-price-check');
+    requiredElement('#clear-search-budget').addEventListener('click',()=>{
+      input.value=budgetIntent(input.value).query;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+      input.focus();
+    });
+    const fit = document.querySelector<HTMLElement>('[data-c120-search]');
+    function cameraChoices(q: string) {
+      if (!fit) return;
+      const choice = c120Search(q);
+      fit.hidden = !choice;
+      if (!choice) return;
+      const {view} = choice;
+      const advice = {
+        choose: ['Where will you put the C120?', 'The eufy C120 is indoor only. Tapo also works outside if you keep its power adapter indoors.'],
+        inside: ['Both C120 cameras work indoors', 'Tapo and eufy both need an outlet and 2.4 GHz Wi-Fi. Check which one fits your microSD card.'],
+        outside: choice.tapo
+          ? ['Tapo C120 works outside', 'Keep the power adapter indoors. Check that the cable reaches your porch and you have 2.4 GHz Wi-Fi.']
+          : ['The eufy C120 is indoor only', 'The Tapo C120 can go on a porch. Keep its power adapter indoors.'],
+        battery: ['Neither C120 runs on batteries', fit.querySelector('[data-fit=battery]')
+          ? 'Both need an outlet. For a battery option, check whether the Blink kit includes a Sync Module.'
+          : 'Both need an outlet. Try searching for a battery camera.'],
+      };
+      const [title,detail] = advice[view];
+      requiredElement('#c120-question').textContent = title;
+      requiredElement('#c120-advice').textContent = detail;
+      for (const link of fit.querySelectorAll<HTMLAnchorElement>('a[data-fit]')) {
+        const target = link.dataset.fit;
+        link.hidden = target !== view && !(view==='choose' && target!=='battery');
+        const label = link.querySelector('span');
+        if (label) label.textContent = target==='inside'
+          ? (view==='choose' ? 'Indoors' : 'Compare indoor use')
+          : (view==='choose' ? 'Outside' : 'Check Tapo for outdoors');
+      }
+      return choice;
+    }
     const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' };
     function escapeHtml(value: unknown) {
       return String(value).replace(/[&<>'"]/g, (character) => htmlEscapes[character] ?? '');
@@ -95,22 +186,66 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
     function render(query = '') {
       // A cached local feed can render before this module registers its listener.
       const active = [...document.querySelectorAll<HTMLElement>('[data-search-extra]')];
-      const q = query.trim().toLowerCase();
+      const intent=budgetIntent(query);
+      const q = intent.query.toLowerCase();
       updateWindowPaths(requiredElement('[data-window-paths]'),isWindowSearch(q),windowSearchSystem(q));
-      const filtered = products.filter((item) => matchesCatalogQuery(item, q));
+      const choice = cameraChoices(intent.limit?'':q);
+      const pending:SearchProduct[]=[];
+      const filtered = products.filter(item => {
+        if(!matchesCatalogQuery(item,q))return false;
+        if(!intent.limit)return true;
+        const price=offerFor(item)?.price??getCommerceData(item).displayPrice;
+        if(price===undefined || !Number.isFinite(price)||price<=0){pending.push(item);return false;}
+        return price<=Number(intent.limit);
+      });
+      priceCheck.hidden=!intent.limit;
+      if(intent.limit){
+        priceCheck.querySelector('h2')!.textContent=pending.length?'Price still to verify':'Your price limit';
+        priceCheck.querySelector('p')!.textContent='Up to $'+intent.limit+' per item. '+(pending.length?
+          pending.length+(pending.length===1?' model needs':' models need')+' a current price check before we can count '+(pending.length===1?'it':'them')+' as a match.' :
+          'Only current, verified prices count.');
+        const list=priceCheck.querySelector('ul')!;
+        list.replaceChildren();
+        if(pending.length<=4)for(const item of pending){
+          const li=document.createElement('li'),a=document.createElement('a');
+          a.href='/product/'+encodeURIComponent(item.slug)+'/';
+          a.className='inline-flex min-h-11 items-center font-bold underline';
+          a.textContent='Check '+item.name+' →';
+          li.append(a);list.append(li);
+        }
+      }
+      const camera = cameraQuery(q);
+      if(q||intent.limit){
+        const peers=(id:string)=>filtered.find(p=>p.slug===id)?.peers??[];
+        const requested=requestedPair(filtered,q,peers);
+        const matching=makeShortlist(filtered.map(p=>p.slug),peers,requested?.[0],requested?.[1]);
+        activateComparison(matching,matching?'':'#search-status');
+        requiredElement('[data-search-compare]').textContent=requested?'Compare these models →':'Compare matching devices →';
+      }else{
+        requiredElement<HTMLElement>('[data-search-compare]').hidden=true;
+      }
+      showRecordingOptions(requiredElement<HTMLElement>('[data-recording-options]'),filtered.map(p=>p.cameraFit),!!camera?.local);
+      requiredElement<HTMLElement>('#search-porch').hidden = !camera?.outdoor || !!choice || filtered.length<3;
       if (/^(alexa|alxea|alexea|alxa)$/i.test(q.trim())) filtered.sort((a,b)=>Number(b.slug.startsWith('echo-'))-Number(a.slug.startsWith('echo-')) || a.name.localeCompare(b.name,'en'));
-      for(const item of active) item.hidden = !matchesCatalogQuery(item.dataset,q);
+      for(const item of active) {
+        const price=Number(item.dataset.price);
+        const fresh=Date.parse(item.dataset.until||'')>Date.now();
+        item.hidden=!matchesCatalogQuery(item.dataset,q) || !!intent.limit && !(fresh&&price>0&&price<=Number(intent.limit));
+      }
       const total = filtered.length + active.filter(e=>!e.hidden).length;
+      results.toggleAttribute('data-single', total === 1 && filtered.length === 1);
       const live = document.querySelector<HTMLElement>('[data-live-catalog]');
       if(live) live.hidden = total === filtered.length;
       clearTimeout(quiet);
-      if(q && !total) quiet=window.setTimeout(()=>trackEvent('search_empty',{page_type:'search'}),650);
-      status.textContent = q
-        ? `${total} ${total === 1 ? 'product' : 'products'} found.`
-        : `Showing all ${total} products.`;
-      empty.hidden = total !== 0;
-      if (!total) showSuggestions(document.querySelector('#search-suggestions'),
-        [...products,...active.map(el=>el.dataset)],q,(term:string)=>{
+      if(q && !total && !pending.length) quiet=window.setTimeout(()=>trackEvent('search_empty',{page_type:'search'}),650);
+      const alternative = !total && !!choice && !!fit?.querySelector('a:not([hidden])');
+      const count = q||intent.limit ? total+' '+(total===1?'product':'products')+' found.' : 'Showing all '+total+' products.';
+      status.textContent = camera?.local && total ? `${total} ${total===1?'camera':'cameras'} with a local recording option.`
+        : alternative ? 'No exact match. See an alternative below.' : count + (choice ? ' C120 setup guide below.' : '');
+      if(!total&&pending.length)status.textContent='No prices confirmed within your limit yet.';
+      empty.hidden = total !== 0 || alternative || pending.length>0;
+      if (!total && !empty.hidden) showSuggestions(document.querySelector('#search-suggestions'),
+        intent.limit?[]:[...products,...active.map(el=>el.dataset)],q,(term:string)=>{
           input.value=term;
           input.dispatchEvent(new Event('input',{bubbles:true}));
           input.focus();
@@ -118,19 +253,21 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
       results.innerHTML = filtered.map((item) => {
         const category = item.category.replaceAll('-', ' ');
         const commerce = getCommerceData(item);
+        const fit=checkModel(item.slug);
         const offer = offerFor(item);
         const cost = offer?.currency === 'USD' ? '<p class="mt-2 font-bold text-teal-800">$' + escapeHtml(offer.price.toFixed(2)) +
           ' at ' + escapeHtml(offer.store) + '</p><p class="text-xs text-slate-700">' +
           (offer.pack ? escapeHtml(offer.pack) + ' · ' : '') + 'Checked ' +
           escapeHtml(new Date(offer.observedAt).toLocaleString('en-US')) + '</p>' : '';
         return '<article data-image-fallback-scope class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">' +
-          '<a href="/product/' + encodeURIComponent(item.slug) + '/" class="block">' +
+          '<a href="/product/' + encodeURIComponent(item.slug) + '/" class="result-link block">' +
           '<img src="' + escapeHtml(item.image) + '" srcset="' + escapeHtml(getProductThumbnailSet(item)) + '" sizes="104px" alt="' + escapeHtml(getProductImageAlt(item)) + '" class="mx-auto h-32 w-full object-contain rounded-xl bg-slate-100 p-3" width="320" height="128" loading="lazy" decoding="async" data-fallback-src="/images/product-placeholder.svg" />' +
           '<p class="mt-2 text-xs text-slate-600" data-image-source-caption>' + escapeHtml(getProductImageSourceLabel(item)) + '</p>' +
           '<h2 class="mt-4 text-lg font-extrabold text-slate-950">' + escapeHtml(item.name) + '</h2>' +
-          '<p class="mt-1 text-sm text-slate-500">' + escapeHtml(item.brand) + ' · ' + escapeHtml(category) + '</p><p class="mt-2 text-sm">' + escapeHtml(item.pack) + '</p>' +
+          '<p class="result-category mt-1 text-sm text-slate-600">' + escapeHtml(item.brand) + ' · ' + escapeHtml(category) + '</p><p class="result-pack mt-2 text-sm">' + escapeHtml(item.pack) + '</p>' +
           (cost || (commerce.displayPrice === undefined ? '' : '<p class="mt-2 font-bold">' + escapeHtml(item.priceLabel) + ': $' + escapeHtml(commerce.displayPrice) + '</p>')) +
-          '<p class="mt-2 inline-flex min-h-11 items-center font-bold text-blue-700">Check fit &amp; buying options →</p>' +
+          (fit.message ? '<p class="result-warning mt-2 text-sm font-semibold text-amber-900">'+escapeHtml(fit.message)+'</p>' : '') +
+          '<p class="result-action mt-2 inline-flex min-h-11 items-center font-bold text-blue-700">Check fit &amp; buying options →</p>' +
           (commerce.isRatingFresh ? '<p class="mt-1 text-xs text-slate-500">Amazon customer rating ' + escapeHtml(commerce.displayRating) + ' / 5 · checked ' + escapeHtml(commerce.ratingLastCheckedLabel) + '</p>' : '') +
           '</a>'+(item.brand==='SwitchBot'?'<div data-price-check="'+escapeHtml(item.slug)+'"></div>':'')+'</article>';
       }).join('');
@@ -151,14 +288,98 @@ const products = (await getCollection('products')).filter(p=>p.data.catalogActiv
       rememberSearch();
       if (event.target instanceof HTMLInputElement) render(event.target.value);
     });
+    // Let the user inspect the match before following a product link.
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' || event.isComposing || event.repeat || !input.value.trim()) return;
+      if (!results.hasAttribute('data-single')) return;
+      const match = results.querySelector<HTMLAnchorElement>('article:only-child .result-link');
+      if (!match) return;
+      event.preventDefault();
+      match.focus({preventScroll:true});
+      match.scrollIntoView({behavior:'instant', block:'center'});
+    });
     restoreSearch();
+    for(const event of ['flowhome:limits','flowhome:offers'])document.addEventListener(event,()=>render(input.value));
     window.addEventListener('popstate',restoreSearch);
     window.addEventListener('pageshow',event=>{if(event.persisted) restoreSearch();});
     clear.addEventListener('click', () => {
+      activateComparison();
       input.value = '';
-      rememberSearch();
-      render();
+      input.dispatchEvent(new Event('input',{bubbles:true}));
       input.focus();
     });
   </script>
 </BaseLayout>
+<style>
+  @media(min-width:768px){
+    #search-results:has(> :global(article:nth-child(2):last-child)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #search-results:has(> :global(article:only-child)) {grid-template-columns:minmax(0,40rem)}
+    #search-results :global(.result-link){height:100%;display:flex;flex-direction:column}
+    #search-results :global(.result-action){margin-top:auto;padding-top:10px}
+  }
+  .search-compare:not([hidden]){display:inline-flex;align-items:center;min-height:44px;color:#006359;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  #search-porch:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; margin:.7rem 0; gap:.25rem .7rem; min-height:44px; padding:.75rem 1rem; background:#e7f2ee; border-radius:.9rem; color:#005b53; font-weight:650; }
+  #search-porch span { color:#0b2133; font-weight:720; }
+  #search-porch:hover { text-decoration:underline; }
+  #c120-fit:not([hidden]) {
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;
+    background:linear-gradient(110deg,#e2f7f3,#edf5fa);color:#113857;
+    border:1px solid #a8d2d1;border-radius:15px;padding:16px 20px;margin-top:10px;
+    box-shadow:0 5px 14px #0b2e4810
+  }
+  #c120-fit h2 {font-weight:800;font-size:1.1rem;line-height:1.25;letter-spacing:-.02em}
+  #c120-fit p {font-size:.9375rem;line-height:1.4;margin-top:4px;max-width:62ch}
+  .c120-actions {display:flex;gap:8px;flex-wrap:wrap}
+  .c120-actions a:not([hidden]) {
+    display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;flex:auto;
+    font-size:.9375rem;line-height:1.25;font-weight:700;background:#00675f;color:white;
+    border-radius:10px;padding:9px 16px;text-align:center;scroll-margin-block:88px
+  }
+  .c120-actions a[data-fit=inside] {background:#103d61}
+  .c120-actions a:focus-visible {outline:3px solid #103d61;outline-offset:3px}
+  .c120-actions a:hover {text-decoration:underline;text-underline-offset:3px}
+  .c120-actions svg {height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  @media (max-width:639px) {
+    #c120-fit:not([hidden]) {padding:13px;gap:10px}
+    .c120-actions {width:100%}
+    .c120-actions a:not([hidden]) {padding-inline:8px}
+  }
+  .product-finder {
+    display:flex;align-items:center;flex-wrap:wrap;gap:16px 32px;
+    padding:24px 28px;background:linear-gradient(115deg,#103d61,#09273f);color:#fff;
+    border-radius:18px;box-shadow:0 7px 20px #0b2e481a;
+  }
+  .product-finder h1 {font-size:1.75rem;font-weight:800;line-height:1.2;letter-spacing:-.03em}
+  .finder-field {display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 340px;padding:0 14px;background:white;border-radius:12px;color:#006a64}
+  .finder-field input {width:100%;min-width:0;min-height:48px;font-size:1.0625rem;color:#102f47;background:white;outline:none}
+  .finder-field input::placeholder {color:#496175}
+  .finder-field:focus-within {outline:3px solid #65eadb;outline-offset:3px}
+  #search-results :global(.result-link:focus-visible) {outline:3px solid #006f68;border-radius:8px;outline-offset:5px}
+  @media (min-width:640px) {
+    #search-results[data-single] :global(article) {grid-column:1/-1;padding:clamp(20px,2.5vw,32px);box-shadow:0 8px 21px #0b2e480c}
+    #search-results[data-single] :global(.result-link) {display:grid;grid-template-columns:minmax(165px,25%) minmax(0,1fr);align-items:center;gap:10px clamp(20px,3vw,44px)}
+    #search-results[data-single] :global(.result-link > *) {grid-column:2;margin:0;overflow-wrap:anywhere}
+    #search-results[data-single] :global(.result-link img) {grid-area:1/1/4/2;height:100%;min-height:132px;max-height:200px}
+    #search-results[data-single] :global(.result-link [data-image-source-caption]) {grid-area:4/1/5/2}
+    #search-results[data-single] :global(.result-link h2) {font-size:clamp(1.25rem,2vw,1.75rem);line-height:1.2}
+    #search-results[data-single] :global(.result-pack) {font-size:1rem;line-height:1.5}
+    #search-results[data-single] :global(.result-action) {justify-self:start;background:#006a63;border-radius:10px;color:white;padding:10px 20px}
+  }
+  @media (hover:hover) {
+    #search-results :global(.result-link:hover .result-action) {text-decoration:underline;text-underline-offset:3px}
+  }
+  @media (max-width:639px) {
+    .product-finder {gap:10px;margin-top:-12px;padding:14px;border-radius:14px}
+    .product-finder h1 {font-size:1.25rem}
+    .finder-field {flex-basis:100%;gap:8px;padding:0 10px}
+    #search-status {margin-top:10px}
+    #search-results {margin-top:8px;gap:12px}
+    #search-results :global(article) {padding:13px}
+    #search-results :global(.result-link) {display:grid;grid-template-columns:58px minmax(0,1fr);gap:6px 12px;align-items:center;scroll-margin-top:76px}
+    #search-results :global(.result-link > *) {grid-column:1/-1;margin:0;overflow-wrap:anywhere}
+    #search-results :global(.result-link img) {grid-area:1/1/2/2;height:58px;padding:3px}
+    #search-results :global(.result-link h2) {grid-area:1/2/2/3;font-size:1rem;line-height:1.25}
+    #search-results :global(.result-action) {background:#006a63;border-radius:10px;justify-content:center;color:white;padding:6px;font-size:.9rem;line-height:1.3;text-align:center}
+    #search-results :global(.result-link [data-image-source-caption]) {order:2;font-size:.75rem;line-height:1.35}
+  }
+</style>

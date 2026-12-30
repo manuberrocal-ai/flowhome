@@ -84,7 +84,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
         </ul>
         <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="#garage-check">Review my motor result ↑</a>
       </section>}
-      <div data-garage-sidebar={forGarage||undefined} class="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div data-purchase-sidebar={product.slug} data-garage-sidebar={forGarage||undefined} class="sticky top-24 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         {!compactPurchasePanel && <div class="bg-gradient-to-br from-white via-orange-50 to-blue-50 p-5" data-image-fallback-scope>
           <div class="flex h-64 items-center justify-center rounded-2xl bg-white/75 p-4 shadow-inner shadow-slate-100">
             <img

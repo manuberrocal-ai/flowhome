@@ -26,6 +26,25 @@
 .v9-profile #wand-feedback {margin-bottom:8px}
 .v9-profile #wand-feedback[data-match=listed] {color:#005f4a}
 .v9-profile #wand-feedback:is([data-match=unlisted],[data-match=invalid]) {color:#822f09}
+/* An explicit size mismatch survives closing the checker. Do not steer a
+   shopper toward this motor, including when a store refreshes its offer. */
+body[data-wand-hold] main :is(
+  a[rel~=sponsored][data-product-slug="switchbot-blind-tilt"],
+  [data-purchase-sidebar="switchbot-blind-tilt"],.sticky-cta,.v8-offer-jump,
+  .v9-profile #store-choices,.v9-profile .model-options,.v9-profile [data-package],
+  .v9-profile [data-cta-position="product_profile"] + p,.v9-profile [data-compare-return]
+) {display:none!important}
+.v9-profile .wand-check[open] + [data-wand-hold-notice] {display:none}
+.v9-profile [data-wand-hold-notice] {
+  margin:0 0 12px;padding:12px 14px 6px;border-left:3px solid #b1541b;
+  border-radius:0 10px 10px 0;background:#fff3df;color:#652c0b;line-height:1.45
+}
+.v9-profile [data-wand-hold-notice] :is(a,button) {
+  display:inline-flex;align-items:center;min-height:44px;margin-right:12px;
+  color:#005b55;font-size:.9rem;font-weight:720;text-decoration:underline;text-underline-offset:3px;cursor:pointer
+}
+.v9-profile [data-wand-edit]:focus-visible {outline:3px solid #00736c;outline-offset:2px}
+.v9-profile [data-wand-field] input {scroll-margin-top:100px}
 .v9-profile #store-choices:has(.verified-offer[data-price]) {margin-bottom:12px}
 .v9-profile #store-choices .verified-offer {border-radius:16px;background:#e4f6f2;border:1px solid #b2ded7;padding:16px}
 .v9-profile #store-choices:has(.verified-offer[data-price]) + .profile-shortcut .editorial-button {background:#fff;color:#0a3856;border:1px solid #7195a8;box-shadow:none;font-size:.95rem;line-height:1.38;text-align:center;min-height:46px}
@@ -54,10 +73,28 @@
   .v9-profile > section.prose {padding:18px}
   .v9-profile #store-choices .verified-offer {padding:13px}
 }
-@media(max-width:425px){
-  .v9-profile .fit-snapshot {grid-template-columns:minmax(0,1fr) 72px;align-items:start}
-  .v9-profile .fit-snapshot div{display:contents}
-  .v9-profile .fit-snapshot a{grid-column:1/-1;grid-row:2;min-height:44px}
-  .v9-profile .fit-snapshot img{grid-column:2;grid-row:1;align-self:center}
-  .v9-profile header {padding:16px}
+@media(max-width:540px){
+  .v7-profile.v9-profile > .affiliate-disclosure {
+    padding:7px 12px;margin-bottom:10px;font-size:.84375rem;line-height:1.4;
+    background:#fff6df;border-color:#efcd7d;color:#71390b
+  }
+  .v9-profile header {padding:clamp(12px,4vw,18px)}
+  /* Pair the model name with the photo. Give setup requirements the full line. */
+  .v9-profile .profile-intro {
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(66px,21vw,102px);
+    align-items:center;column-gap:10px;overflow-wrap:anywhere
+  }
+  .v9-profile .profile-intro > p {
+    align-self:end;font-size:.75rem;letter-spacing:.06em;line-height:1.35;color:#09605f
+  }
+  .v9-profile .profile-intro #product-profile-name {
+    align-self:start;grid-column:1;margin-top:4px;font-size:clamp(1.375rem,6.6vw,1.8rem);
+    line-height:1.1;letter-spacing:-.035em;text-wrap:pretty
+  }
+  .v9-profile .profile-intro .fit-snapshot {display:contents}
+  .v9-profile .fit-snapshot img {grid-column:2;grid-row:1/3;height:auto;border-radius:10px}
+  .v9-profile .fit-snapshot div {grid-column:1/-1;margin-top:9px}
+  .v9-profile .fit-snapshot p {line-height:1.42;color:#24485f}
+  .v9-profile .profile-shortcut .pack-note {margin:3px 0 6px;line-height:1.4}
+  .v9-profile .profile-shortcut .editorial-button {min-height:48px;margin-bottom:4px}
 }

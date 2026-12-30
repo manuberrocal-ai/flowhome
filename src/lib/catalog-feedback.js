@@ -1,4 +1,4 @@
-import { catalogFacets, priceCoverage, recoveryQueries } from './catalog-filter.js';
+import { catalogFacets, priceCoverage, recoveryQueries, normalizeCatalogText } from './catalog-filter.js';
 
 export function priceFeedback(rows, filters) {
   const { eligible, priced, above } = priceCoverage(rows, filters);
@@ -44,7 +44,14 @@ export function showPricePaths(list, pending, feedback) {
 export function showSuggestions(container, products, query, choose) {
   if (!container) return;
   container.replaceChildren();
-  for (const term of recoveryQueries(products, query)) {
+  const suggestions = recoveryQueries(products, query);
+  if (/\bwireless\b/.test(normalizeCatalogText(query)) && suggestions.some(term=>term.endsWith('camera'))) {
+    const prompt=document.createElement('p');
+    prompt.className='w-full text-sm font-semibold text-teal-900';
+    prompt.textContent='Wi-Fi cameras can still need power. How will you power yours?';
+    container.append(prompt);
+  }
+  for (const term of suggestions) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = 'Search for “' + term + '”';

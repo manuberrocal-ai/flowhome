@@ -33,6 +33,9 @@ test('comparison decision links reuse explicit guide relationships, not category
   const related = (slugs) => guides.filter((guide) => guide.comparisonSlug === slugs.join('-vs-'));
   const hubs = ['aqara-hub-m2', 'switchbot-hub-2', 'aeotec-smartthings-hub'];
   assert.deepEqual(related(hubs).map((guide) => guide.slug), ['best-smart-hubs-for-matter-zigbee']);
+  const cameras = related(['eufy-security-indoor-cam-c120', 'tapo-c120-security-camera']);
+  assert.deepEqual(cameras.map((guide) => guide.slug), ['best-smart-security-basics']);
+  assert.match(cameras[0].comparisonLabel, /eufy.*Tapo C120/i);
   assert.deepEqual(related(['unknown-model']), []);
   assert.deepEqual(related(['aqara-hub-m2']), []);
   for (const guide of guides.filter((entry) => entry.comparisonSlug)) {

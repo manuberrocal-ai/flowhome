@@ -4,6 +4,10 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
+import { rememberTask } from '../src/lib/compare-scope.ts';
+import { saveCatalog } from '../src/lib/catalog-return.ts';
+import { budgetIntent } from '../src/lib/buyer-budget.ts';
+import { quizCameraContext, requestedPair } from '../src/lib/catalog-filter.js';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { parse } from 'yaml';
 import { getInstallationEvidence, getInstallationSummary } from '../src/lib/product-installation.ts';
@@ -69,7 +73,7 @@ const catalog = readFileSync(new URL('../src/pages/products/index.astro', import
 // Execute the actual update body, with only its DOM inputs replaced by fixtures.
 const updateBody = catalog.match(/const update = \(\) => \{([\s\S]*?)\n {6}\};/)[1];
 const update = new Function('document', 'location', 'allowedCategories', 'search', 'category', 'installation', 'count', 'empty', 'reset', 'chips', 'guide', 'robotResearch', 'matchesCatalogQuery', 'window','task','system','limit','extras','quiet','more','shown','stock','stockControl','catalogDecision','updateChoiceCounts','showSuggestions','showPending','isWindowSearch','updateWindowPaths','windowSearchSystem',
-  'priceFeedback','showPricePaths','priceFilter','priceNote','priceSummary','paths',
+  'priceFeedback','showPricePaths','priceFilter','priceNote','priceSummary','paths','rememberTask','saveCatalog','budgetIntent','quizCameraContext','requestedPair','pairs',
   ts.transpileModule(updateBody, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText);
 function fixture(narrow = false) {
   const items = products.map(product => ({ hidden: false, querySelector:()=>null, querySelectorAll:()=>[], dataset: { ...product, installation: getInstallationEvidence(product)?.assessment ?? '' } }));
@@ -79,13 +83,28 @@ function fixture(narrow = false) {
   const quiz = {}, task={value:'',options:[]}, system={value:'',options:[]}, limit={value:'',options:[]};
   const wand = {dataset:{windowKind:'wand'}};
   const panel = {querySelector:()=>({}),querySelectorAll:()=>[wand]};
-  const document = { querySelector: selector=>selector==='[data-catalog-quiz]' ? quiz : selector==='[data-window-paths]' ? panel : null, querySelectorAll: selector => selector === '[data-catalog-item]' ? items : [], createElement: () => ({}) };
+  const removeBudget={hidden:true};
+  const document = { getElementById:id=>id==='remove-typed-budget'?removeBudget:null, querySelector: selector=>selector==='[data-catalog-quiz]' ? quiz : selector==='[data-window-paths]' ? panel : null, querySelectorAll: selector => selector === '[data-catalog-item]' ? items : [], createElement: () => ({}) };
   const stock={checked:false}, stockControl={querySelector:()=>({})};
   const priceFilter={}, priceNote={}, priceSummary={}, paths={dataset:{}, replaceChildren(){}, append(){}};
   return { panel,wand,stock,stockControl,quiz,task,system,limit,items, count, search, category, installation, empty, reset, robotResearch, priceFilter, priceNote, priceSummary,
     run: () => update(document, { search: '' }, allowedCategories, search, category, installation, count, empty, reset, [], null, robotResearch, matchesCatalogQuery, {setTimeout(){},matchMedia:()=>({matches:narrow})}, task,system,limit,[task,system,limit], 0, {},6,stock,stockControl,catalogDecision,updateChoiceCounts,showSuggestions,showPending,isWindowSearch,updateWindowPaths,windowSearchSystem,
-      priceFeedback,showPricePaths,priceFilter,priceNote,priceSummary,paths) };
+      priceFeedback,showPricePaths,priceFilter,priceNote,priceSummary,paths,rememberTask,saveCatalog,budgetIntent,quizCameraContext,requestedPair,new Map()),removeBudget };
 }
+
+test('typed camera placement, power and USD budget reach the quiz without putting raw text in its URL',()=>{
+  const state=fixture();
+  state.search.value='outdoor camera with no battery under $100';
+  state.system.value='alexa';
+  state.run();
+  const url=new URL(state.quiz.href,'https://flowhome.dev');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{goal:'security',space:'camera',power:'outlet',placement:'outdoor',ecosystem:'alexa',budget:'under99.99'});
+  assert.equal(state.removeBudget.hidden,false);
+  state.search.value='wired doorbell camera';
+  state.run();
+  assert.equal(state.quiz.href,'/quiz/?goal=security&space=doorbell&ecosystem=alexa');
+  assert.equal(state.removeBudget.hidden,true);
+});
 
 test('price cap and coverage react to new and expired evidence without relaxing the buyer’s limit',()=>{
   const state=fixture();

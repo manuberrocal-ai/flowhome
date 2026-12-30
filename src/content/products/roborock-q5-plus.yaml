@@ -47,6 +47,7 @@ identityEvidence:
           url: "https://www.amazon.com/dp/B09NM56KJM"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Measure the space for the auto-empty dock before choosing the original Q5+."
   model: "Roborock Q5+ Robot Vacuum"
   market: US
   useCase: "Consider the original Q5+ for mapped vacuuming and Auto-Empty Dock Pure emptying when you can reserve the documented dock space. Check the exact package and app actions; LiDAR mapping is a planning feature, not a cleaning-performance result."

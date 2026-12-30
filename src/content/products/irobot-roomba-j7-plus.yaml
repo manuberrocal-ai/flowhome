@@ -40,6 +40,7 @@ identityEvidence:
           url: "https://www.amazon.com/dp/B094NYHTMF"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "For mapped cleaning and automatic emptying, check the app and leave room for the Clean Base."
   model: "iRobot Roomba j7+"
   market: US
   useCase: "Consider the original j7+ for mapped vacuuming and Clean Base emptying when the dock and app workflow fit your home. Its documented PrecisionVision and Imprint Smart Mapping features are comparison criteria, not measured performance results."

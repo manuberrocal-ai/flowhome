@@ -30,9 +30,9 @@ export const comparisonConfigs = [
   {
     slugs: ['eufy-security-indoor-cam-c120', 'tapo-c120-security-camera'],
     title: 'Tapo C120 vs eufy Indoor Cam C120',
-    description: 'Which C120 fits your home? Compare indoor and outdoor placement, power outlets and microSD limits for the Tapo and eufy cameras.',
-    angle: 'Similar C120 names do not identify the same manufacturer, installation limits, or recording workflow.',
-    guidance: 'Check each camera model, installation documentation, storage requirements and desired assistant function separately. Do not transfer indoor or outdoor suitability, HomeKit limits, or service terms between these products.',
+    description: 'Tapo C120 takes up to 512 GB. The fixed eufy Indoor Cam C120 takes up to 128 GB. Check your microSD card, outlet and camera location before buying.',
+    angle: 'For an indoor room, a 128 GB card falls within both capacity limits. If you already own a 256 GB or 512 GB card, only Tapo has room for it. For a porch, the eufy Indoor Cam is out even under a roof.',
+    guidance: 'Check the camera label before you order. Look for Tapo C120 or the fixed eufy T8400 family. The eufy T8410 is a different, pan-and-tilt camera.',
   },
   {
     slugs: ['echo-dot-5th-gen', 'echo-show-8-3rd-gen'],

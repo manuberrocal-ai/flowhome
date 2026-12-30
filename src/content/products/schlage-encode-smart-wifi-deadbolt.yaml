@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "BE489WB CEN 622"
 decisionSummary:
+  quickCheck: "For keypad entry, check your door dimensions and 2.4 GHz Wi-Fi before replacing the deadbolt."
   model: "BE489WB CEN 622"
   market: US
   useCase: "Replacing a compatible door's deadbolt with keypad entry and app-managed access through the Encode BE489 family. Plan for four AA alkaline batteries, 2.4 GHz Wi-Fi and a door prepared to the manufacturer's dimensions; check fit before choosing the finish or seller package."

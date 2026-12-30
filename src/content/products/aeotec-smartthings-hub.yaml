@@ -51,6 +51,7 @@ sources:
     url: "https://www.amazon.com/dp/B08TWDNQ5Q"
     accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Check that the US V3 hub supports each device you want to control in SmartThings."
   model: "GP-AEOHUBV3US"
   market: US
   useCase: "Consider the US V3 hub when you want SmartThings to coordinate a checked list of devices. Its documented controller role differs from importing one accessory family through a bridge; confirm regional hardware and the exact integrations before migrating."

@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -97,7 +97,11 @@ test('Reduced motion disables non-essential hero transitions', () => {
 });
 
 test('editorial scene loads eagerly while subsequent product artwork is lazy', () => {
-  assert.match(indexPage, /<img src="\/images\/editorial\/[^>]*loading="eager"[^>]*fetchpriority="high"/);
+  const cover = read('src/components/FeatureStories.astro');
+  assert.match(indexPage, /<FeatureStories\s*\/>/);
+  assert.match(cover, /<Image src=\{story\.image\}[\s\S]*?loading=\{i===0\?'eager':'lazy'\}[^>]*fetchpriority=\{i===0\?'high':'low'\}/);
+  assert.match(indexPage, /<img src="\/images\/editorial\/[^>]*loading="lazy"/);
+  assert.doesNotMatch(indexPage, /<img src="\/images\/editorial\/[^>]*fetchpriority="high"/);
   assert.match(indexPage, /loading="lazy"/);
 });
 

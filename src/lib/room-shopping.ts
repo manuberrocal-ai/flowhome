@@ -15,7 +15,8 @@ const defaultMode={living:'cleaning',bedroom:'blinds',entry:'lock'} as const;
 
 export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
   quote:(row:HTMLElement)=>Offer|undefined,
-  choose:(key:string,value:string|boolean|PlanItem[])=>void) {
+  choose:(key:string,value:string|boolean|PlanItem[])=>void,
+  withinPreferences:(row:HTMLElement)=>boolean=()=>true) {
   function get<T extends HTMLElement=HTMLElement>(selector:string) {return root.querySelector<T>(selector)!;}
   const byId=new Map(rows.map(r=>[r.dataset.studioItem as PlanItem,r]));
   const row=(key:PlanItem)=>byId.get(key)!;
@@ -87,8 +88,41 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     }
     get('[data-direct-limit]').textContent=state.ceiling?'Check the price against your $'+state.ceiling+' limit. ':'';
   }
+  const fit=get('[data-lock-fit]');
+  const sides=Array.from(fit.querySelectorAll<HTMLButtonElement>('[data-lock-view]'));
+  let inside=false;
+  function lockView(){
+    const lock=state.mode==='lock';
+    fit.hidden=!lock;
+    if(!lock)return;
+    const item=mainChoice(state);
+    const retrofit=item!=='deadbolt';
+    fit.dataset.side=inside?'inside':'outside';
+    fit.toggleAttribute('data-retrofit',retrofit);
+    fit.toggleAttribute('data-august',item==='retrofit');
+    sides.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.lockView===(inside?'inside':'outside'))));
+    get('[data-side-title]').textContent=inside?(retrofit?'Fit the inside adapter':'Replace the inside unit'):
+      (retrofit?'Keep the outside key':'Fit the new keypad');
+    get('[data-side-note]').textContent=inside?(retrofit?
+      (item==='botLock'?'Check the turn knob and leave room for the motor.':'Check the tailpiece adapter and clearance for the round housing.'):
+      'Measure door thickness and backset. Confirm that the bolt moves freely.'):
+      (retrofit?'The exterior cylinder stays in place. Check the inside before ordering.':'The existing deadbolt comes out. Check the exact Yale version and key options.');
+  }
+  for(const button of sides)button.addEventListener('click',()=>{inside=button.dataset.lockView==='inside';lockView();});
+  const alternative=get<HTMLButtonElement>('[data-review-august]');
+  alternative.addEventListener('click',()=>{
+    const other=picker.querySelector<HTMLButtonElement>('[data-pick="retrofit"]');
+    if(state.mode!=='lock'||mainChoice(state)!=='botLock'||!other)return;
+    other.click();
+    picker.querySelector<HTMLButtonElement>('[data-pick="retrofit"]')?.focus();
+  });
+  const destination=(id:PlanItem)=>!!price(id)||!!storeLinkFor(row(id).dataset.productCardSlug!)||!!row(id).dataset.asin;
   function preview(){
     const current=mainChoice(state);
+    lockView();
+    const specs=!!current && !usesWindow(state) && !destination(current);
+    get('[data-specs-only]').hidden=!specs;
+    alternative.hidden=!specs || current!=='botLock' || !withinPreferences(row('retrofit'));
     const showHub=state.mode==='lock'&&current==='botLock'&&state.system!=='apple';
     get('[data-lock-access]').hidden=!showHub;
     if(showHub){
@@ -97,7 +131,10 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
       const allowed=canAdd('mini');
       const pair=lock?.currency==='USD'&&mini?.currency==='USD'?
         'Lock Pro + Hub Mini · '+formatSum([lock.price,mini.price])+' before tax. ':'Check both prices at the store. ';
-      get('[data-access-cost]').textContent=pair+'Skip the hub if you already have a compatible one in range.';
+      get('[data-access-cost]').textContent=(!destination('mini')?
+        'No verified Hub Mini offer. Check the required hub version with SwitchBot. ':pair)+
+        'Skip the hub if you already have a compatible one in range.';
+      hub.hidden=!selected&&!destination('mini');
       hub.disabled=!selected&&!allowed.ok;
       hub.setAttribute('aria-pressed',String(selected));
       hub.textContent=(selected?'Remove Hub Mini':allowed.ok?'Add Hub Mini':allowed.label)+
@@ -109,7 +146,7 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     const storePanel=get('[data-camera-store]');
     summary.hidden=storePanel.hidden=!kit?.fits;
     const cameraQuote=kit?.fits?price(kit.id):undefined;
-    const quick=!!kit?.fits && !state.extras.length && get<HTMLInputElement>('[data-ceiling]').validity.valid &&
+    const quick=!!kit?.fits && !soldOut(kit.id) && !state.extras.length && get<HTMLInputElement>('[data-ceiling]').validity.valid &&
       (!state.ceiling || !cameraQuote || cameraQuote.price<=state.ceiling);
     storePanel.toggleAttribute('data-quick',quick);
     if(kit?.fits){
@@ -147,7 +184,8 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
       const offer=price(id);
       b.setAttribute('aria-pressed',String(id===current));
       b.querySelector('span')!.textContent=kit && !cameraFits({pick:id,system:state.system})?'System unverified':
-        offer?formatSum([offer.price]):soldOut(id)?'Check stock':'Price at store';
+        !withinPreferences(row(id))?'Review fit':
+        soldOut(id)?'Out of stock':offer?formatSum([offer.price]):destination(id)?'Check store price':'Specs only';
     }
     const item=planFor(state).items[0];
     directPurchase(item);
@@ -170,7 +208,8 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     detail.href=model.dataset.asin?profile.href:merchant?.url||profile.dataset.specUrl||profile.href;
     const seller=!model.dataset.asin && !!merchant;
     detail.rel=seller?'nofollow sponsored noopener noreferrer':'noopener noreferrer nofollow';
-    detail.textContent=seller?(offer?'View at ':'Check price at ')+store+' ↗':'Check fit ↗';
+    detail.target=model.dataset.asin?'_self':'_blank';
+    detail.textContent=specs?'View specs ↗':seller?(offer?'View at ':'Check price at ')+store+' ↗':'Check fit →';
     if(seller) {
       detail.dataset.fhTrack='retailer_click';
       detail.dataset.shop=store==='SwitchBot'?'switchbot':'retailer';
@@ -214,6 +253,7 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
   }
   function canAdd(id:PlanItem){
     if(!extrasFor(state).some(e=>e.id===id))return {ok:false,label:'Unavailable'};
+    if(!withinPreferences(row(id)))return {ok:false,label:'Outside preferences'};
     if(state.mode==='voice'&&state.extras.length)return {ok:false,label:'Pick one light option'};
     if(!price(id)&&(!(row(id).dataset.asin||storeLinkFor(row(id).dataset.productCardSlug!))||soldOut(id)))return {ok:false,label:'Check stock'};
     if(!get<HTMLInputElement>('[data-ceiling]').validity.valid)return {ok:false,label:'Check budget'};
@@ -225,7 +265,7 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     return {ok:true,label:'Add'};
   }
   function extras(){
-    const choices=extrasFor(state).filter(({id})=>state.extras.includes(id)||
+    const choices=extrasFor(state).filter(({id})=>state.extras.includes(id)||withinPreferences(row(id)) &&
       (!!price(id)||!!(row(id).dataset.asin||storeLinkFor(row(id).dataset.productCardSlug!))&&!soldOut(id)));
     const list=prioritize(choices,price);
     // An unaffordable suggestion must not displace a usable one.

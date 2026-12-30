@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://m.media-amazon.com/images/G/01/kindle/journeys/MmE1OWJhOGQt/Smart_Thermostat_Online_Hello_Guide.pdf"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Want Alexa control? Check your HVAC system, wiring and C-wire or adapter requirements first."
   model: "Amazon Smart Thermostat"
   market: US
   useCase: "Consider it for Alexa-based temperature control after confirming the actual HVAC system, wiring, and C-wire or compatible adapter requirements. Include any installation work in the purchase plan."

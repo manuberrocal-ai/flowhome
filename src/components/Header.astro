@@ -1,4 +1,5 @@
-﻿---
+---
+import QuickFind from './QuickFind.astro';
 import { publicConfig } from '../lib/public-config';
 import { getCollection } from 'astro:content';
 import { getDealStatus } from '../lib/deal-state';
@@ -62,6 +63,8 @@ const navItems = [
       { label: 'Speakers', href: '/category/smart-speaker/' },
       { label: 'Displays', href: '/category/smart-display/' },
       { label: 'Hubs', href: '/category/smart-hub/' },
+      { label: 'Motion sensors', href: '/category/motion-sensor/' },
+      { label: 'Garage doors', href: '/category/garage-door-opener/' },
     ],
   },
   {
@@ -127,6 +130,7 @@ const navItems = [
     </nav>
 
     <div class="flex shrink-0 items-center gap-2">
+      <a href="/search/" aria-label="Search FlowHome" class="grid h-11 w-11 shrink-0 place-items-center text-slate-900 sm:hidden"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>
       {publicConfig.authEnabled ? (<a href="/account/" class="account-avatar-link relative hidden h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-200 hover:shadow-md sm:inline-flex" aria-label="Open account" data-header-avatar-link>
         <svg class="data-header-avatar-default h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="8" r="3.25" stroke="currentColor" stroke-width="2" />
@@ -137,7 +141,7 @@ const navItems = [
       </a>) : (<a href="/search/" aria-label="Search FlowHome" class="hidden h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-900 shadow-sm sm:inline-flex"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a>)}
       <a href="/cart/" class="header-saved-list inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 hover:bg-slate-100" aria-current={currentPage('/cart/')}>
         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
-        <span>Saved list</span><span data-header-list-count class="font-black tabular-nums" hidden>0</span>
+        <span class="max-sm:sr-only">Saved list</span><span data-header-list-count class="font-black tabular-nums" hidden>0</span>
       </a>
       <button class="mobile-menu-btn grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <svg class="menu-icon h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
@@ -179,10 +183,18 @@ const navItems = [
     </nav>
   </div>
 </header>
+<QuickFind />
 
 <script>
   import { getCartStore, getUniqueItemCount } from '../lib/cart-store.js';
   import { roomRecords } from '../lib/room-index';
+  import { updateComparisonLinks } from '../lib/compare-scope';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.site-header a[href="/compare/"], .site-header [data-offer-nav]')) {
+    link.dataset.scopeCompare='true';
+  }
+  updateComparisonLinks();
+  window.addEventListener('pageshow',()=>updateComparisonLinks());
+  document.addEventListener('flowhome:retail-rendered',()=>updateComparisonLinks());
 
   // A separate subscription keeps the header current without stealing the dock's single count hook.
   document.querySelectorAll<HTMLAnchorElement>('[data-nav-until]').forEach(link => {
@@ -190,6 +202,7 @@ const navItems = [
       if (!link.dataset.liveDeal && Date.now() >= Number(link.dataset.navUntil)) {
         link.href = '/compare/';
         link.textContent = 'Compare';
+        updateComparisonLinks();
         clearInterval(timer);
       }
     };
@@ -333,7 +346,9 @@ const navItems = [
   .header-saved-list { white-space: nowrap; }
   @media (max-width: 404px) {
     .header-saved-list { gap: .3rem; padding-inline: .5rem; font-size: .75rem; }
-    .header-saved-list svg { display: none; }
+    .header-saved-list { min-width:44px; }
+    .header-saved-list svg { display:block; }
+    @media(max-width:370px){ .header-saved-list { padding-inline:.2rem; } }
   }
   @media (max-width: 359px) {
     .site-header > div:first-child { gap: .5rem; padding-inline: .75rem; }
@@ -392,6 +407,11 @@ const navItems = [
   .mobile-nav-group.is-open .mobile-chevron { transform:rotate(180deg); }
   .mobile-submenu { display:none; transition:none; background:white; padding:6px; border-radius:12px; }
   .mobile-nav-group.is-open .mobile-submenu { display:grid; }
+  @media(min-width:365px){
+    .mobile-nav-group.is-open #mobile-submenu-products {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #mobile-submenu-products a:first-child{grid-column:1/-1}
+    #mobile-submenu-products a{min-height:45px;line-height:1.22;font-size:.86rem;padding:8px;gap:6px;overflow-wrap:anywhere}
+  }
   .mobile-submenu-link:first-child { background:#def3ee; font-weight:800; }
   .mobile-panel nav > div:last-child > p { color:#d6e6ed; }
   .mobile-panel :focus-visible { outline-color:#83e1d2; }

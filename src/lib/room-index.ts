@@ -3,15 +3,22 @@ export const modes = ['blinds','lighting','movie','cleaning','camera','voice','b
 export const rooms = ['living','bedroom','entry','office'] as const;
 export const roomsKey=(space:string)=>'flowhome:rooms:v1:'+space;
 
-// Count at most one recognized plan per room, using the same records that
-// the saved list will hydrate. Treat each browser namespace independently.
+// Legacy rows had no task identifier and allowed one record per room. Keep
+// the first such record exactly as before. On save all rows are normalized
+// together and explicitly marked as task plans, in the original namespace.
 export function roomRecords(space:string):unknown[]{
   try {
     const rows=JSON.parse(localStorage.getItem(roomsKey(space))||'[]');
     if(!Array.isArray(rows))return [];
     return rooms.flatMap(room=>{
-      const found=rows.find(x=>x?.room===room && modes.includes(x.mode));
-      return found?[found]:[];
+      const tasks=new Map<string,unknown>();
+      for(const row of rows) {
+        if(row?.room!==room || !modes.includes(row.mode) || tasks.has(row.mode))continue;
+        if(row.planVersion==null && !tasks.size)return [row];
+        if(row.planVersion===2)tasks.set(row.mode,row);
+        if(tasks.size===modes.length)break;
+      }
+      return [...tasks.values()];
     });
   }catch{return [];}
 }

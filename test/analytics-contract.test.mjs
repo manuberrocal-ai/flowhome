@@ -420,3 +420,43 @@ test('a single retailer action identifies its store and placement without sendin
     assert.doesNotMatch(JSON.stringify(result),/anrdoezrs|fh8-|12345678901234/);
   }
 });
+
+test('compare paths only use a closed set of models and tasks',()=>{
+  const pair={page_type:'products',cta_position:'pair_profile',product_slug:'tapo-c120-security-camera',second_slug:'blink-outdoor-4',need_key:'porch'};
+  assert.deepEqual(analytics.sanitizeEvent('compare_open',pair),pair);
+  for(const change of [{need_key:'my camera'},{product_slug:'private'},{second_slug:'unlisted'},{second_slug:pair.product_slug},{query:'outdoor camera'}]){
+    assert.equal(analytics.sanitizeEvent('compare_open',{...pair,...change}),null);
+  }
+});
+
+test('a held, disabled or canceled retailer control cannot count as a store visit', async () => {
+  const browser=installBrowser({search:''});
+  const isolated=await import('data:text/javascript;base64,'+Buffer.from(executable).toString('base64')+'#eligibility');
+  const jobs=[];
+  globalThis.window.setTimeout=fn=>jobs.push(fn);
+  isolated.setupAnalytics();
+  isolated.setupAnalytics();
+  const click=browser.listeners.find(e=>e.name==='click').listener;
+  const link={
+    dataset:{productSlug:'blink-outdoor-4',ctaPosition:'product_card'},
+    hasAttribute:attr=>attr==='data-fh-amazon-cta',
+    matches:()=>false, closest:()=>null,
+  };
+  const target={closest:()=>link};
+  click({target,defaultPrevented:true});
+  for (const state of ['data-fit-held','aria-disabled','hidden','inert']) {
+    link.closest=selector=>selector.includes(state)?link:null;
+    click({target});
+  }
+  link.closest=()=>null;
+  link.matches=selector=>selector.includes('a[href]');
+  click({target});
+  assert.equal(jobs.length,0);
+  link.matches=()=>false;
+  click({target});
+  assert.equal(jobs.length,1);
+  jobs.shift()();
+  assert.equal(browser.dataLayer.at(-1).event,'affiliate_click');
+  assert.equal(browser.dataLayer.at(-1).product_slug,'blink-outdoor-4');
+  assert.equal(browser.listeners.filter(e=>e.name==='click').length,1);
+});

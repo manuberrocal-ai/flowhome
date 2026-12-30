@@ -8,7 +8,7 @@ const { featured = false, passive, deals } = Astro.props;
   <div data-live-items class="live-items"></div>
 </section>}
 <script>
-  import {publishOffers,publishLinks,validStoreLink,checkPricePanel,type StoreLink,type Offer} from '../lib/local-offers';
+  import {publishOffers,publishLinks,publishUnavailable,validStoreLink,checkPricePanel,type StoreLink,type Offer} from '../lib/local-offers';
   import {roomDestination} from '../lib/room-routes';
   import {isSwitchBotDestination, neutralOfferPage} from '../lib/cj-switchbot-link';
   import {addSwitchBotHeader, addSwitchBotSymbol, channelOffer, channelLinks, trackingHosts} from '../lib/switchbot-channel';
@@ -111,6 +111,7 @@ const { featured = false, passive, deals } = Astro.props;
       currentLinks=filtered;
       publishLinks(currentLinks);
       checksOnPage = nextChecks;
+      publishUnavailable(verifiedStock?nextChecks:[]);
       publishOffers(products);
       const promoted = products.some(p=>p.promotion===true);
       for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-offer-nav]')) {

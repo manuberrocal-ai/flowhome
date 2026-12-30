@@ -29,7 +29,7 @@ export const options = {
 } as const;
 export type Setup = { -readonly [K in keyof typeof options]: typeof options[K][number] } &
   { tilt:number; brightness:number; angle:number; cinema:boolean; windows:number; ceiling:number; measured:boolean;
-    level:number; pick:PlanItem|null; extras:PlanItem[]; checked:boolean };
+    level:number; pick:PlanItem|null; extras:PlanItem[]; checked:boolean; cardOwned:boolean };
 
 export const sceneRoom:Record<Mode,'living'|'bedroom'|'entry'> = {
   blinds:'bedroom',movie:'bedroom',bedside:'bedroom',air:'bedroom',
@@ -47,6 +47,16 @@ export function switchTask(state:Setup,next:Mode,drafts:Map<Mode,Setup>):Setup {
 }
 
 export const roomNames = {living:'Living room', bedroom:'Bedroom', entry:'Entryway', office:'Office'};
+export const taskNames:Record<Mode,string> = {
+  blinds:'Window shades',movie:'Movie night',bedside:'Bedside lights',air:'Air purifier',
+  voice:'Voice control',lighting:'Lighting',cleaning:'Cleaning',lock:'Door lock',doorbell:'Doorbell',camera:'Camera',
+};
+export const usesTapoCard=(s:Setup)=>s.mode==='camera' && s.pick==='tapo' && s.storage==='local' && cameraFits(s);
+// A recording requirement is not a SKU. Count its missing price without
+// inventing a product, quantity, link or store in a cart.
+export function taskPrices(s:Setup,prices:(number|undefined)[]) {
+  return usesTapoCard(s) && !s.cardOwned ? [...prices,undefined] : prices;
+}
 export const usesWindow = (s: Setup) => s.mode==='blinds' || s.mode==='movie';
 export const needsMeasure = (s: Setup) => usesWindow(s) && ['wand','roller','curtain'].includes(s.fit);
 // A nearby Bluetooth connection cannot stand in for a voice assistant hub.
@@ -66,7 +76,7 @@ export const measureText = {
 export function readSetup(value:unknown):Setup {
   const result:Setup = {mode:'blinds',fit:'unknown',control:'near',lamp:'dim',tone:'amber',
     storage:'local',tilt:32,brightness:72,angle:50,cinema:false,windows:1,ceiling:0,room:'living',system:'any',measured:false,
-    level:45,pick:null,extras:[],checked:false};
+    level:45,pick:null,extras:[],checked:false,cardOwned:false};
   if (!value || typeof value!=='object') return result;
   const raw = value as Record<string,unknown>;
   for (const [key,allowed] of Object.entries(options)) {
@@ -86,6 +96,7 @@ export function readSetup(value:unknown):Setup {
   result.pick=choicesFor(result).find(c=>c.id===raw.pick)?.id??null;
   result.checked=!!checkFor(result) && raw.checked===true && (raw.pick==null || raw.pick===result.pick);
   result.extras=allowedExtras(result,raw.extras);
+  result.cardOwned=raw.cardOwned===true && usesTapoCard(result);
   return result;
 }
 

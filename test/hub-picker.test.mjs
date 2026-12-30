@@ -2,13 +2,45 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse } from 'yaml';
-import { hubChoice, hubChoices, hubGuidePath, hubGuideSlug } from '../src/lib/hub-picker.ts';
+import { hubChoice, hubChoices, hubComparison, hubGuidePath, hubGuideSlug, p1SetupPath } from '../src/lib/hub-picker.ts';
+import { packageNote } from '../src/lib/buying-fit.ts';
 
 const content = new URL('../src/content/', import.meta.url);
 const read = name => readFileSync(new URL(name, content), 'utf8');
 const products = readdirSync(new URL('products/', content)).filter(name => name.endsWith('.yaml'))
   .map(name => parse(read('products/' + name)));
 const guide = parse(read('best-of/' + hubGuideSlug + '.yaml'));
+
+test('device shortcuts follow each verified hub card and reject duplicates, omissions and regional substitutions',()=>{
+  const rows=products.filter(hubChoice);
+  for(const order of [rows,[...rows].reverse()]){
+    assert.deepEqual(hubComparison(order).map(c=>c.slug),order.map(p=>p.slug));
+    assert.equal(new Set(hubComparison(order).map(c=>c.accessory)).size,3);
+  }
+  assert.equal(hubComparison(rows.slice(1)),undefined);
+  assert.equal(hubComparison([rows[0],rows[0],rows[2]]),undefined);
+  assert.equal(hubComparison([...rows,rows[0]]),undefined);
+  const v3=rows.find(p=>p.brand==='Aeotec');
+  assert.match(packageNote(v3),/GP-AEOHUBV3US.*Aeotec Hub 2 lacks Z-Wave/);
+  for(const change of [{model:'GP-AEOHUBV4US'},{model:'GP-AEOHUBV3EU'},{catalogActive:false},{asin:'OTHER'}]){
+    const altered={...v3,...change};
+    assert.equal(hubComparison(rows.map(p=>p===v3?altered:p)),undefined);
+    assert.doesNotMatch(packageNote(altered),/lacks Z-Wave/);
+  }
+  for(const p of products.filter(p=>p!==v3))assert.doesNotMatch(packageNote(p),/lacks Z-Wave/);
+});
+
+test('the separate P1 setup link requires one matching active sensor and never changes hub rankings', () => {
+  const sensor = products.find(p => p.slug === 'aqara-motion-sensor-p1');
+  assert.equal(p1SetupPath(products), '/product/aqara-motion-sensor-p1/#installation-checks');
+  assert.equal(hubChoice(sensor), undefined);
+  assert.equal(p1SetupPath([]), undefined);
+  assert.equal(p1SetupPath([...products, sensor]), undefined);
+  for (const field of ['slug', 'asin', 'brand', 'model', 'category', 'catalogActive']) {
+    assert.equal(p1SetupPath([{...sensor, [field]: undefined}]), undefined, field);
+    assert.equal(p1SetupPath([{...sensor, [field]: field === 'catalogActive' ? false : 'other'}]), undefined, field);
+  }
+});
 
 test('the hub picker matches three active models and their own review and manufacturer references', () => {
   assert.equal(hubGuidePath, '/best/' + guide.slug + '/');

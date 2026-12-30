@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "HS220"
 decisionSummary:
+  quickCheck: "Check for a neutral wire, 2.4 GHz Wi-Fi and bulbs that support leading-edge TRIAC dimming."
   model: "HS220"
   market: US
   useCase: "Adjusting a room's light level from an in-wall control and the Kasa app, when the bulbs support HS220's documented leading-edge (TRIAC phase-cut) dimming. Plan for a neutral wire and 2.4 GHz Wi-Fi, and check the load before buying."

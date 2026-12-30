@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import ShoppingLimits from './ShoppingLimits.astro';
+import { documentedRole } from '../lib/buying-fit';
+import { getInstallationEvidence } from '../lib/product-installation';
+
+const path=Astro.url.pathname.replace(/\/$/,'');
+const ownBar=path.startsWith('/product/') || path==='/cart' || path==='/quiz';
+const evidence=(await getCollection('products')).filter(({data})=>data.catalogActive)
+  .map(({data:p})=>[p.slug,documentedRole(p)?.systems,getInstallationEvidence(p)?.assessment,p.brand,p.model]);
+---
+<span data-shopping-evidence={JSON.stringify(evidence)} hidden></span>
+{!ownBar && <ShoppingLimits scope="browse" />}
+<script>
+  import { bindShoppingActions } from '../lib/shopping-actions';
+  bindShoppingActions();
+</script>
+<style is:global>
+  main [data-limits="browse"]{max-width:76rem; margin-inline:auto; scroll-margin-top:90px}
+  main [data-limits="browse"]:not([hidden]){margin-block:8px 14px}
+  @media(max-width:1279px){main:has(>.feature-stories) [data-limits="browse"]{margin-inline:16px}}
+  body a[data-fit-held]{display:none!important}
+  body .shopping-fit-note{
+    display:block; grid-column:1/-1; padding:8px 12px; margin:6px 0; width:100%; min-width:0;
+    border-radius:9px; border-inline-start:3px solid #9c5511; background:#fff4df;
+    text-align:left; white-space:normal; font:600 13px/1.5 "Inter Variable",system-ui,sans-serif;
+    color:#703806; overflow-wrap:anywhere
+  }
+  .shopping-fit-note strong{display:block}
+  .shopping-fit-note [data-review-limits],#my-home .shopping-fit-note [data-review-limits]{
+    display:inline-flex; align-items:center; padding:0 3px; min-height:44px; background:transparent; color:#005652;
+    font-weight:750; cursor:pointer; text-decoration:underline; text-underline-offset:3px
+  }
+  body .shopping-fit-note [data-review-limits]:focus-visible{outline:3px solid #065b8d;outline-offset:1px}
+  .shopping-price-note{grid-column:1/-1;display:block;font-size:13px;line-height:1.5;color:inherit;font-weight:600}
+  a:is([hidden],.hidden)+[data-limit-message],.sticky-cta [data-limit-message],.v8-offer-jump [data-limit-message]{display:none!important}
+  .sticky-cta:has([data-fit-held]),.v8-offer-jump:has([data-fit-held]){display:none!important}
+</style>
