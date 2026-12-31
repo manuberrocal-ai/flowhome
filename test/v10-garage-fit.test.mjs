@@ -36,6 +36,22 @@ test('unresolved motor or accessory suspends the sales prompt, with no automatic
   assert.equal(motorAdvice('direct').url,garage.homeKit);
   assert.match(motorAdvice('direct').text,/logo/);
 });
+test('a buyer who verified an accessory can compare the kit without claiming direct fit',()=>{
+  for(const flag of [false,null,1,'true','yes',{},undefined]){
+    assert.equal(motorAdvice('accessory',flag).hold,true);
+  }
+  const advice=motorAdvice('accessory',true);
+  assert.equal(advice.hold,false);
+  assert.equal(advice.url,garage.accessory);
+  assert.match(advice.title,/still needs the accessory/);
+  assert.match(advice.text,/ships separately.*extra cost/);
+  assert.doesNotMatch(advice.text,/free|guaranteed|direct fit/i);
+  assert.equal(motorAdvice('unclear',true).hold,true);
+  assert.deepEqual(motorAdvice('direct',true),motorAdvice('direct'));
+  for(const raw of ['','accessory?confirmed','accessory-confirmed','confirmed','__proto__']){
+    assert.equal(motorAdvice(raw,true),undefined);
+  }
+});
 test('garage intent never substitutes a doorbell or grants unsupported assistant or budget matches',()=>{
   const pool=products.filter(p=>matchesQuizSpace(p,'security','garage'));
   assert.deepEqual(pool,[model]);

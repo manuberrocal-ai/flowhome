@@ -2,14 +2,14 @@ export const comparisonConfigs = [
   {
     slugs: ['amazon-smart-thermostat', 'ecobee-smart-thermostat-premium'],
     title: 'Amazon Smart Thermostat vs ecobee Smart Thermostat Premium',
-    description: 'Compare thermostat control needs, room-sensor plans, HVAC installation, and evidence limits.',
+    description: 'Want Alexa control or a sensor in another room? Compare the Amazon Smart Thermostat and ecobee Premium, then check your HVAC wiring before you buy.',
     angle: 'Start with HVAC compatibility and the temperature-control task, then check the exact app and assistant functions.',
     guidance: 'Check wiring and complete installation requirements before selecting either thermostat. Compare the documented Alexa setup and ecobee room-sensor approach in the linked reviews; no comfort, savings, interface or price advantage is established here.',
   },
   {
     slugs: ['roborock-q5-plus', 'irobot-roomba-j7-plus'],
     title: 'Roborock Q5+ vs iRobot Roomba j7+',
-    description: 'Compare original Q5+ and j7+ navigation documentation, vacuum-only roles, dock planning, and model checks.',
+    description: 'Roborock Q5+ or Roomba j7+? Compare navigation and dock space, and check which model is in the box. Neither of these original models mops.',
     angle: 'These original models use different documented navigation approaches; feature names are not measured cleaning results.',
     guidance: 'Q5+ documentation names PreciSense Precision LiDAR; j7+ documentation names PrecisionVision and Imprint Smart Mapping. Both are vacuum-only. Check exact model, dock clearance and app routines; no obstacle-handling or cleaning winner is established by these labels.',
   },
@@ -44,7 +44,7 @@ export const comparisonConfigs = [
   {
     slugs: ['aqara-hub-m2', 'switchbot-hub-2', 'aeotec-smartthings-hub'],
     title: 'Aqara Hub M2 vs SwitchBot Hub 2 vs Aeotec SmartThings Hub',
-    description: 'Compare hub bridge and controller roles, accessory scope, power, and regional model requirements.',
+    description: 'Which hub works with your devices? Compare Aqara Zigbee accessories, SwitchBot controls and US Z-Wave support in SmartThings before you choose.',
     angle: 'Start with the devices you need to control: Aqara Hub M2 documents bridging for supported Aqara Zigbee accessories; SwitchBot Hub 2 documents bridging for supported SwitchBot and infrared devices; Aeotec documents a SmartThings controller. These are different roles, shown side by side rather than ranked. Matter labels do not make them interchangeable.',
     guidance: 'List exact accessories, desired actions and the receiving app first. If a required device or action is not documented, pause the purchase rather than treating a protocol logo as approval. Check controller, firmware, power and regional-model requirements in the linked profiles and hub guide. Protocol flags do not certify an accessory pairing.',
   },

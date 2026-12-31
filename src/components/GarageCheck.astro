@@ -25,6 +25,10 @@ import { garage } from '../lib/garage-fit';
       <a target="_blank" rel="noopener noreferrer"></a>
     </div>
   </div>
+  <label class="accessory-confirm" hidden>
+    <input type="checkbox" autocomplete="off" data-accessory-check />
+    <span>Meross confirmed the accessory for my opener and US order. I checked how to get it and what it costs.</span>
+  </label>
 </div>
 <script>
   import {motorAdvice} from '../lib/garage-fit';
@@ -34,9 +38,17 @@ import { garage } from '../lib/garage-fit';
     const answer=check.querySelector<HTMLElement>('.motor-answer')!;
     const link=answer.querySelector('a')!;
     const clear=details.querySelector('button')!;
-    const options=details.querySelectorAll<HTMLInputElement>('input');
+    const options=details.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    const confirmation=check.querySelector<HTMLInputElement>('[data-accessory-check]')!;
+    const prompt=check.querySelector<HTMLLabelElement>('.accessory-confirm')!;
+    // Only an explicit acknowledgement in this visit can lift an accessory hold.
+    // Changing or clearing the motor result invalidates the previous answer.
+    confirmation.checked=false;
     function refresh(){
-      const advice=motorAdvice(Array.from(options).find(x=>x.checked)?.value??'');
+      const selected=Array.from(options).find(x=>x.checked)?.value??'';
+      prompt.hidden=selected!=='accessory';
+      if(prompt.hidden)confirmation.checked=false;
+      const advice=motorAdvice(selected,confirmation.checked);
       document.body.toggleAttribute('data-motor-hold',!!advice?.hold);
       answer.hidden=clear.hidden=!advice;
       if(advice){
@@ -47,6 +59,7 @@ import { garage } from '../lib/garage-fit';
       }else link.removeAttribute('href');
     }
     details.hidden=false;
+    confirmation.addEventListener('change',refresh);
     details.addEventListener('change',refresh);
     clear.addEventListener('click',()=>{
       for(const item of options)item.checked=false;
@@ -70,6 +83,10 @@ import { garage } from '../lib/garage-fit';
   .motor-options {display:flex;gap:6px;flex-wrap:wrap}
   .motor-options label {display:flex;align-items:center;gap:6px;background:white;border:1px solid #a9bbc7;border-radius:10px;padding:9px;min-height:46px;cursor:pointer;font-size:.86rem}
   .motor-options label:has(:checked) {background:#093853;color:white;border-color:#093853}
+  .accessory-confirm:not([hidden]) {display:flex;align-items:flex-start;gap:10px;width:100%;margin-bottom:8px;padding:12px;color:#163954;background:#fff;border:1px solid #a9bbc7;border-radius:10px;cursor:pointer;line-height:1.4}
+  .accessory-confirm input {flex:none;height:20px;width:20px}
+  .accessory-confirm:has(:checked) {background:#e2f5f2;border-color:#00635d}
+  .accessory-confirm:has(:focus-visible) {outline:3px solid #1467ae;outline-offset:3px}
   input {width:16px;height:16px;accent-color:#00635d}
   .motor-fit :is(a,summary,button):focus-visible,.motor-options label:has(:focus-visible) {outline:3px solid #1467ae;outline-offset:3px}
   .motor-answer {background:#e2f5f2;padding:14px 16px 4px;border-radius:12px;margin:0 0 10px;line-height:1.45}

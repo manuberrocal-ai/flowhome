@@ -7,3 +7,16 @@ export function cameraView(hash: string, search: string) {
   const [view] = values;
   return view === 'porch' || view === 'nest-view' ? view : null;
 }
+
+// An exterior placement doesn't tell us whether an outlet is available.
+// Only a recent porch choice from this tab can supply that missing detail.
+export function comparisonSetup(hash: string, search: string, task?: {need: string; power: string}) {
+  const view = cameraView(hash, search);
+  const plain = !hash && !new URLSearchParams(search).has('view');
+  if (view !== 'porch' && !plain) return;
+  if (task?.need === 'porch') {
+    if (task.power === 'battery') return 'battery';
+    if (task.power === 'outlet') return 'outside';
+  }
+  return view === 'porch' ? 'outside' : undefined;
+}

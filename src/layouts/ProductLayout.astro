@@ -21,6 +21,11 @@ const { product, compactPurchasePanel = false } = Astro.props;
 const forGarage=isGarageKit(product);
 const forWyze=lampFit(product)==='bulb';
 const cameraPage=c120Model(product);
+const usHub = product.slug === 'aeotec-smartthings-hub' ? {
+  title: 'Aeotec SmartThings Hub GP-AEOHUBV3US | FlowHome',
+  description: 'Pairing a US Z-Wave device with SmartThings? Look for GP-AEOHUBV3US on the box. Check the region and see how it differs from Aeotec Smart Home Hub 2.',
+} : null;
+const productMeta = cameraPage ?? (forWyze ? wyzeGuide : forGarage ? garage : usHub);
 const productImage = getProductImage(product);
 const fallbackImage = getProductFallbackImage(product);
 const productImageAlt = getProductImageAlt(product);
@@ -49,8 +54,8 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
 ---
 
 <BaseLayout
-  title={cameraPage?.title ?? (forWyze ? wyzeGuide.title : forGarage ? garage.title : `${product.name} - Specs & Setup | FlowHome`)}
-  description={cameraPage?.description ?? (forWyze ? wyzeGuide.description : forGarage ? garage.description : `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`)}
+  title={productMeta?.title ?? `${product.name} - Specs & Setup | FlowHome`}
+  description={productMeta?.description ?? `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`}
   image={productImage}
   shareCard={cameraPage === c120Models.tapo ? cameraCards.nest : undefined}
   type="product"

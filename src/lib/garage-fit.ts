@@ -16,7 +16,7 @@ export function isGarageKit(p:{slug?:unknown;asin?:unknown;model?:unknown;catego
 }
 
 export const garagePath='/product/'+garage.slug+'/#garage-check';
-export function motorAdvice(value:string){
+export function motorAdvice(value:string, accessoryConfirmed=false){
   // Only the manufacturer can determine fit. Never infer it from a brand,
   // an assistant, a listing title, or a URL supplied by a visitor.
   switch(value){
@@ -24,7 +24,12 @@ export function motorAdvice(value:string){
       title:'Check the kit before ordering',
       text:'Match the US version, power supply and wired sensor. For Apple Home, confirm the HomeKit logo on the box.',
       action:'How to identify HomeKit',url:garage.homeKit};
-    case 'accessory':return {hold:true,
+    case 'accessory':
+      if(accessoryConfirmed===true)return {hold:false,
+        title:'Your opener still needs the accessory',
+        text:'Match the US kit to your opener. Check what ships separately and add any extra cost to the kit price.',
+        action:'Review accessory details',url:garage.accessory};
+      return {hold:true,
       title:'Confirm the accessory first',
       text:'Ask Meross which accessory your exact opener needs and whether your US order qualifies. Check its cost before comparing kits.',
       action:'See accessory eligibility',url:garage.accessory};

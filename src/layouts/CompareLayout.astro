@@ -44,13 +44,18 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
 <BaseLayout title={`${title} | FlowHome`} description={description} canonicalURL={canonicalURL}
   shareCard={pair ? cameraCards.porch : undefined}>
   <script>
-    import {cameraView} from '../lib/camera-view';
-    // An explicit porch link sets the initial view only. The native controls
-    // remain usable without scripts and retain the reader's subsequent choice.
-    if (document.getElementById('camera-choice') && cameraView(location.hash, location.search) === 'porch') {
-      const group = document.querySelector('#camera-choice fieldset');
-      const outside = group?.querySelector<HTMLInputElement>('#camera-outside');
-      if (outside && group?.querySelector('input:checked:default') && !group.matches(':focus-within')) outside.checked = true;
+    import {comparisonSetup} from '../lib/camera-view';
+    import {readTask} from '../lib/compare-scope';
+    const group = document.querySelector('#camera-choice fieldset');
+    // Seed only an untouched selector. Trying another setup here never edits the catalog.
+    if (group?.querySelector('input:checked:default') && !group.matches(':focus-within')) {
+      const setup = comparisonSetup(location.hash, location.search, readTask());
+      const battery = group.querySelector<HTMLInputElement>('#camera-battery');
+      const outside = group.querySelector<HTMLInputElement>('#camera-outside');
+      if (setup === 'battery' && battery) {
+        battery.checked = true;
+        document.querySelector('#camera-choice [data-power-reminder]')?.removeAttribute('hidden');
+      } else if (setup === 'outside' && outside) outside.checked = true;
     }
     // Only dismiss the native #porch fallback after the radio selection has been applied.
     const porch = document.querySelector<HTMLElement>('#camera-choice .porch-entry');
