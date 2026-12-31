@@ -56,3 +56,24 @@ export const comparisonConfigs = [
     guidance: 'Check the Hue 562918 kit, Govee H617C strip and Wyze Bulb Color profiles separately. H617C is Bluetooth-controlled and not cuttable; do not transfer assistant support from another RGBIC model. Confirm package contents and current requirements before choosing.',
   },
 ];
+
+type ReviewItem = { slug: string; name: string; catalogActive?: boolean };
+
+// Use the editorial order that getStaticPaths uses, even when the reviewed item comes last.
+export function reviewComparison(slug: string, products: ReviewItem[]) {
+  const matches = comparisonConfigs.filter(entry => entry.slugs.includes(slug));
+  if (matches.length !== 1) return;
+  const { slugs } = matches[0];
+  if (slugs.length < 2 || new Set(slugs).size !== slugs.length) return;
+  const alternatives: string[] = [];
+  for (const id of slugs) {
+    const rows = products.filter(product => product.slug === id);
+    if (rows.length !== 1 || rows[0].catalogActive !== true || !rows[0].name?.trim()) return;
+    if (id !== slug) alternatives.push(rows[0].name.trim());
+  }
+  return {
+    href: '/compare/' + slugs.join('-vs-') + '/',
+    label: 'Compare with ' + alternatives.join(' and '),
+    secondSlug: slugs.length === 2 ? slugs.find(id => id !== slug) : undefined,
+  };
+}

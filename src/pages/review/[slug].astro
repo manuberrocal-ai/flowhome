@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import ReviewLayout from '../../layouts/ReviewLayout.astro';
 import RelatedProducts from '../../components/RelatedProducts.astro';
 import { getInstallationEvidence, getInstallationSummary } from '../../lib/product-installation';
+import { hubChoice } from '../../lib/hub-picker';
 
 export async function getStaticPaths() {
   const reviews = await getCollection('reviews');
@@ -19,10 +20,30 @@ const setup = product && getInstallationSummary(getInstallationEvidence(product.
 <ReviewLayout review={reviewData} product={product?.data}>
   {product?.data.catalogActive && <aside class="not-prose mb-6 rounded-xl bg-teal-50 p-4 text-slate-800">
     <strong>Before you order the {product.data.name}</strong>
+    {hubChoice(product.data)?.id === 'hub-smartthings' && (
+      <section class="mt-3 text-base" aria-labelledby="aeotec-model-check">
+        <h2 class="scroll-mt-24 font-bold text-slate-950" id="aeotec-model-check" tabindex="-1">Which model is on the box?</h2>
+        <p class="mb-3 text-sm">Choose the label you see to check US Z-Wave support.</p>
+        <div class="grid gap-2">
+          <details name="aeotec-label" class="rounded-lg bg-white px-3">
+            <summary class="min-h-12 cursor-pointer py-3 font-bold text-teal-900">GP-AEOHUBV3US</summary>
+            <p class="pb-3">This version has the US Z-Wave radio. Check that SmartThings supports your exact sensor and the alerts you need. <a class="font-bold text-teal-900 underline" href="/product/aeotec-smartthings-hub/#identity-evidence">Match the US model to the listing</a>.</p>
+          </details>
+          <details name="aeotec-label" class="rounded-lg bg-white px-3">
+            <summary class="min-h-12 cursor-pointer py-3 font-bold text-teal-900">GP-AEOHUBV4US</summary>
+            <p class="pb-3">This is Smart Home Hub 2. It lacks a Z-Wave radio. If you need to pair a US Z-Wave sensor directly, skip this version.</p>
+          </details>
+          <details name="aeotec-label" class="rounded-lg bg-white px-3">
+            <summary class="min-h-12 cursor-pointer py-3 font-bold text-teal-900">Another code or no label</summary>
+            <p class="pb-3">Ask the seller for a photo of the model number on the selected box. European and Australian models use different Z-Wave frequencies. Check the label before ordering.</p>
+          </details>
+        </div>
+      </section>
+    )}
     {setup && <p class="mt-2 text-base">{setup}</p>}
     <nav class="flex flex-wrap gap-x-5 text-base font-bold text-teal-900" aria-label="Check the reviewed model">
       <a class="inline-flex min-h-11 items-center underline" href={'/product/'+product.data.slug+'/#installation-checks'}>Check installation</a>
-      <a class="inline-flex min-h-11 items-center underline" data-fh-track="compare_open" data-cta-position="review_compare" href={'/compare/#pick-'+product.data.slug}>Compare models</a>
+      <a class="inline-flex min-h-11 items-center underline" data-fh-track="compare_open" data-cta-position="review_compare" data-product-slug={product.data.slug} href={'/compare/#pick-'+product.data.slug}>Choose models to compare</a>
     </nav>
   </aside>}
   <Content />

@@ -2,7 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parse } from 'yaml';
-import { comparisonConfigs } from '../src/lib/comparison-content.ts';
+import { comparisonConfigs, reviewComparison } from '../src/lib/comparison-content.ts';
+
+test('reviews link to the published order and name only the other active choices', () => {
+  for (const {slugs} of comparisonConfigs) {
+    const rows = slugs.map(slug => parse(fs.readFileSync(new URL('../src/content/products/' + slug + '.yaml', import.meta.url), 'utf8')));
+    for (const slug of slugs) {
+      const others = rows.filter(p => p.slug !== slug);
+      const link = reviewComparison(slug, [...rows].reverse());
+      assert.equal(link.href, '/compare/' + slugs.join('-vs-') + '/');
+      assert.equal(link.label, 'Compare with ' + others.map(p => p.name).join(' and '));
+      assert.equal(link.secondSlug, others.length === 1 ? others[0].slug : undefined);
+    }
+  }
+});
+
+test('an incomplete, inactive or ambiguous catalog never gets an editorial shortcut', () => {
+  const rows = comparisonConfigs[0].slugs.map(slug => ({slug, name: slug, catalogActive: true}));
+  const [first, second] = rows;
+  assert.equal(reviewComparison('unknown', rows), undefined);
+  for (const changed of [
+    [first], [second], [first, second, second], [{...first, catalogActive: false}, second],
+    [first, {...second, catalogActive: false}], [first, {...second, name: ' '}],
+  ]) assert.equal(reviewComparison(first.slug, changed), undefined);
+});
 
 test('comparison index and routes consume one shared editorial definition', () => {
   for (const file of ['index.astro', '[...slugs].astro']) {
