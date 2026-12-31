@@ -4,7 +4,7 @@ import test from 'node:test';
 import {parse} from 'yaml';
 import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay, cameraCards, c120Cards} from '../src/lib/c120.ts';
 import {comparisonConfigs} from '../src/lib/comparison-content.ts';
-import {cameraView} from '../src/lib/camera-view.ts';
+import {cameraView,comparisonSetup} from '../src/lib/camera-view.ts';
 
 const read = path => readFileSync(new URL('../src/'+path, import.meta.url), 'utf8');
 const load = slug => parse(read('content/products/'+slug+'.yaml'));
@@ -61,6 +61,22 @@ test('explicit camera navigation tolerates a lost anchor and never guesses from 
   assert.equal(cameraView('#porch','?view=nest-view'),'porch');
   for(const query of ['','?view=','?view=outside','?view=porch&view=nest-view','?view=porch&view=porch'])
     assert.equal(cameraView('',query),null);
+});
+
+test('an outdoor link respects the porch power choice, not tracking parameters',()=>{
+  const battery={need:'porch', power:'battery'};
+  for (const [hash,query] of [['#porch',''],['','?view=porch'],['#porch','?view=nest-view']]) {
+    assert.equal(comparisonSetup(hash,query,battery),'battery');
+    assert.equal(comparisonSetup(hash,query,{need:'entry',power:'battery'}),'outside');
+    assert.equal(comparisonSetup(hash,query,{need:'porch',power:'unsure'}),'outside');
+    assert.equal(comparisonSetup(hash,query),'outside');
+  }
+  assert.equal(comparisonSetup('','?utm_content=porch_qr'),undefined);
+  assert.equal(comparisonSetup('','?utm_content=porch_qr',battery),'battery');
+  assert.equal(comparisonSetup('','',{need:'porch',power:'outlet'}),'outside');
+  assert.equal(comparisonSetup('','',{need:'porch',power:'unsure'}),undefined);
+  for(const [hash,query] of [['#camera-choice',''],['#nest-view',''],['','?view=porch&view=bad'],['','?view=indoor']])
+    assert.equal(comparisonSetup(hash,query,battery),undefined);
 });
 
 test('only a verified Tapo gets a direct, disclosed purchase option next to the Nest limit',()=>{

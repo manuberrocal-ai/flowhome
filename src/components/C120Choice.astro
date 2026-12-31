@@ -51,9 +51,10 @@ const uses = [
       <p>Choose a smaller card above. Tapo takes up to 512 GB. The indoor eufy T8400 takes up to 128 GB.</p>
     </section>
     <section class="battery">
+      <span hidden data-power-reminder>You chose battery power</span>
       <h2>Neither C120 runs on batteries.</h2>
-      <p>For a spot without an outlet, compare Blink Outdoor 4. It needs a compatible Sync Module. Check the kit and recording options first.</p>
-      <a class="editorial-button" href="/product/blink-outdoor-4/" data-fh-track="compare_open" data-cta-position="c120_battery">Check Blink Outdoor 4 requirements →</a>
+      <p>Blink Outdoor 4 uses batteries and needs a compatible Sync Module. Check the kit and recording options.</p>
+      <a class="editorial-button" href="/product/blink-outdoor-4/" data-fh-track="compare_open" data-cta-position="c120_battery">Check Blink Outdoor 4 →</a>
       <a class="details-link studio" href="/#studio-model-outdoor">Plan a battery setup →</a>
     </section>
     <div class="choices">
@@ -133,6 +134,9 @@ const uses = [
   .evidence {margin:1rem 0 .5rem;line-height:1.5;color:#3b5367;font-size:.92rem}
   .battery,.outside,.both,.larger,.oversize {display:none}
   .battery {margin-top:1rem;padding:1rem}
+  .battery [data-power-reminder]:not([hidden]) {
+    display:block;color:#11655e;font-size:.88rem;font-weight:700;margin-bottom:.4rem
+  }
   .battery p {max-width:53ch;margin-block:.8rem}
   .battery a {margin-right:1rem}
   .battery .studio {display:none}
@@ -162,6 +166,10 @@ const uses = [
     @keyframes reveal {from {opacity:.5;transform:translateY(4px)}}
   }
   @media(max-width:620px) {
+    .battery {margin-top:.65rem;padding:.85rem}
+    .battery p {margin-block:.55rem;line-height:1.42}
+    .battery a {width:100%;justify-content:center;text-align:center;margin-right:0}
+    .battery .studio {min-height:44px}
     :global(main:has(#camera-choice)) {padding-top:0}
     .picker {scroll-margin-top:14rem}
     :global(main:has(#camera-choice) nav[aria-label="Breadcrumb"]) {margin-bottom:.25rem}
@@ -203,6 +211,9 @@ const uses = [
     h2 {margin:.22rem 0;font-size:1rem}
     .limit {padding:.36rem 0}
     .answer.outside {margin-bottom:0}
+    .battery {padding:.65rem}
+    .battery p {font-size:.94rem}
+    .battery .editorial-button {font-size:.91rem;padding-inline:.5rem}
   }
   @media(max-width:620px) {
     /* Keep the outdoor power warning above the purchase link, without repeating it in the card. */
