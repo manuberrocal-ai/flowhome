@@ -13,6 +13,7 @@ import RelatedProducts from '../components/RelatedProducts.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RoomShortcut from '../components/RoomShortcut.astro';
 import {hubChoice, hubGuidePath} from '../lib/hub-picker';
+import {reviewComparison} from '../lib/comparison-content';
 import { selectDirectAlternatives } from '../lib/product-taxonomy';
 import { getCommerceData } from '../lib/commerce-data';
 import { getEditorialMetadata, EDITORIAL_TEAM } from '../lib/editorial';
@@ -36,6 +37,7 @@ const reviewSchema = product ? editorialProductSchema(review, product) : undefin
 const commerce = product ? getCommerceData(product) : undefined;
 const allProducts = product ? await getCollection('products') : [];
 const compareCameras = product && c120Model(product) && c120Pair(allProducts.map(p=>p.data));
+const comparison = product && reviewComparison(product.slug, allProducts.map(p => p.data));
 const nestCamera = product && isNestDisplay(product) && allProducts.some(p=>c120Model(p.data)===c120Models.tapo);
 const alternatives = product ? selectDirectAlternatives(product, allProducts, 4) : [];
 const allGuides = product ? await getCollection('best-of') : [];
@@ -80,11 +82,19 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
           </div>
           <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
           <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="review_first">{isSearchOnly(product)?'Search Amazon':'Check price on Amazon'} ↗</a>
-          <a class="underline text-sm font-bold block mt-3" href={'/product/'+product.slug+'/#buying-context'}>When to skip this model →</a>
+          {hub?.id === 'hub-smartthings'
+            ? <a class="underline text-sm font-bold block mt-3" href="#aeotec-model-check">Check the model on the box →</a>
+            : <a class="underline text-sm font-bold block mt-3" href={'/product/'+product.slug+'/#buying-context'}>When to skip this model →</a>}
         </div>}
+        {hub?.id === 'hub-smartthings' && <a class="hidden min-h-11 items-center font-bold text-teal-900 underline lg:inline-flex" href="#aeotec-model-check">Check the model on the box →</a>}
+        {comparison && comparison.href !== c120Path && (
+          <a class="mt-2 flex min-h-11 w-fit items-center rounded-xl bg-teal-50 px-3 py-2 text-sm font-bold text-teal-900 underline underline-offset-4 hover:bg-teal-100 focus-visible:outline-2"
+            href={comparison.href} data-fh-track="compare_open" data-cta-position="review_direct"
+            data-product-slug={product.slug} data-second-slug={comparison.secondSlug}>{comparison.label} →</a>
+        )}
         {hub && <a class="mt-2 inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={hubGuidePath+'#'+hub.id}>{hub.task} →</a>}
         {product?.catalogActive && <RoomShortcut slug={product.slug} name={product.name} />}
-        {compareCameras && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={c120Path} data-fh-track="compare_open" data-cta-position="c120_review">Tapo or eufy? Compare both C120 cameras →</a>}
+        {compareCameras && comparison?.href === c120Path && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={c120Path} data-fh-track="compare_open" data-cta-position="c120_review" data-product-slug={product.slug} data-second-slug={comparison.secondSlug}>Tapo or eufy? Compare both C120 cameras →</a>}
         {nestCamera && <a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href="/product/tapo-c120-security-camera/#nest-view">Tapo C120 on a Nest Hub · the 10-minute limit →</a>}
         <div class="mt-6 flex flex-wrap items-center gap-3 text-sm font-bold text-slate-600">
           {editorial.author && <a href={editorial.author.profileUrl} class="rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-blue-700">By {editorial.author.name}</a>}

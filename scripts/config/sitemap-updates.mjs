@@ -2,6 +2,8 @@
 // when its main content, structured data or buying links change. Remove it if
 // the last substantial change cannot be established. Other pages stay undated.
 const updates = new Map([
+  // Added the on-page US model check, independent of the original review date.
+  ['/review/aeotec-smartthings-hub-review/', '2026-12-31'],
   // Pre-purchase checks in the guide directory and P1 setup from the hub guide.
   ['/best/', '2026-12-30'],
   ['/best/best-smart-hubs-for-matter-zigbee/', '2026-12-30'],
