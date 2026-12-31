@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {parse} from 'yaml';
-import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay, cameraCards} from '../src/lib/c120.ts';
+import {c120Model, c120Pair, c120Path, c120Sources, isNestDisplay, cameraCards, c120Cards} from '../src/lib/c120.ts';
 import {comparisonConfigs} from '../src/lib/comparison-content.ts';
 import {cameraView} from '../src/lib/camera-view.ts';
 
@@ -11,6 +11,45 @@ const load = slug => parse(read('content/products/'+slug+'.yaml'));
 const tapo = load('tapo-c120-security-camera');
 const eufy = load('eufy-security-indoor-cam-c120');
 const display = load('google-nest-hub-2nd-gen');
+
+test('recording card choices are restricted to the documented capacity of the two fixed cameras',()=>{
+  assert.deepEqual(c120Cards.map(c=>[c.gb,c.fits]),[
+    [32,'both'],[64,'both'],[128,'both'],[256,'tapo'],[512,'tapo'],[1000,'neither']
+  ]);
+  for(const card of c120Cards) {
+    const models=c120Pair([tapo,eufy]).filter(({info})=>info.storageLimit>=card.gb);
+    assert.deepEqual(models.map(m=>m.id),{both:['tapo','eufy'],tapo:['tapo'],neither:[]}[card.fits]);
+  }
+  assert.equal(c120Cards.at(-1).label,'1 TB or more');
+});
+
+test('card choice works without scripts, filters both sets of purchase actions and explains the evidence',()=>{
+  const choice=read('components/C120Choice.astro');
+  const layout=read('layouts/CompareLayout.astro');
+  assert.match(choice,/<label for="camera-card">/);
+  assert.match(choice,/id="camera-card" aria-controls="camera-match"/);
+  assert.match(choice,/data-fits=\{card.fits\}/);
+  assert.match(choice,/checks capacity only/);
+  assert.match(choice,/\[data-fits="neither"\]:checked\) ~ :global\(#comparison-table a\[data-fh-amazon-cta\]\)/);
+  assert.match(choice,/\[data-fits="tapo"\]:checked\) ~ :global\(#comparison-table a\[data-fh-amazon-cta\]\[data-product-slug="eufy-security-indoor-cam-c120"\]\)/);
+  for (const source of ['tapoCard','eufyCard','eufyContinuous']) {
+    assert.ok(choice.includes('href={sources.'+source+'}'));
+    assert.match(c120Sources[source],/^https:\/\/(?:www\.tp-link\.com\/us\/|service\.eufy\.com\/article-description\/)/);
+  }
+  assert.match(layout,/href="#camera-choice"/);
+  assert.match(layout,/href="\/plans\/front-door\/"/);
+});
+
+test('the published porch fragment has a native outdoor view and a route back when the module fails',()=>{
+  const choice=read('components/C120Choice.astro');
+  const layout=read('layouts/CompareLayout.astro');
+  assert.match(choice,/id="porch" class="porch-entry"/);
+  assert.match(choice,/class="change-location" href="#camera-choice"/);
+  assert.ok(choice.includes(':has(#porch:target:not([hidden])):has(#camera-inside:checked) :is(fieldset,.inside,.eufy,.larger)'));
+  assert.ok(choice.includes(':has(#porch:target:not([hidden])) ~ :global(#comparison-table a[data-fh-amazon-cta][data-product-slug="eufy-security-indoor-cam-c120"])'));
+  assert.ok(layout.includes('if (porch) porch.hidden = true'));
+  assert.ok(layout.indexOf('outside.checked = true')>0&&layout.indexOf('outside.checked = true')<layout.indexOf('porch.hidden = true'));
+});
 
 test('explicit camera navigation tolerates a lost anchor and never guesses from analytics',()=>{
   for (const value of ['porch','nest-view']) {

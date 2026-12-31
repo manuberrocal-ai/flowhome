@@ -6,10 +6,11 @@ import { forCompatibilitySurface } from './blocks/block9/runtime.ts';
 import { getCommerceData, type CommerceProduct } from './commerce-data.ts';
 import { getInstallationEvidence, matchesInstallationPreference, INSTALLATION_LABELS } from './product-installation.ts';
 import { getFeatureEvidenceLabel, hasFeatureEvidence, type FeatureEvidenceState } from './product-feature-evidence.ts';
+import {readBudgetCode} from './buyer-budget.ts';
 export type QuizGoal = 'security' | 'comfort' | 'cleaning' | 'energy' | 'entertainment';
 export type QuizPriority = QuizGoal;
 export type QuizEcosystem = 'alexa' | 'google' | 'apple' | 'smartthings' | 'open';
-export type QuizBudget = 'under50' | 'under150' | 'open';
+export type QuizBudget = `under${number}` | 'open';
 export type QuizInstallation = 'plug-and-play' | 'light-setup' | 'advanced';
 export type QuizExtraPriority = 'privacy' | 'local-control' | 'ease-of-use' | 'best-value' | 'open';
 export type QuizStepKey = QuizGoal | QuizEcosystem | QuizBudget | QuizInstallation | QuizExtraPriority;
@@ -97,6 +98,8 @@ export interface QuizState {
 
 export interface QuizProduct extends CommerceProduct, FeatureEvidenceState {
   slug: string;
+  cameraFit?:string;
+  cameraPeers?:string[];
   model?: string;
   retailerOffer?: import('./local-offers.ts').Offer;
   installation?: unknown;
@@ -147,7 +150,7 @@ export function parseQuizState(input: URLSearchParams | string): QuizState {
   const state = createInitialQuizState();
   for (const key of Object.keys(state) as Array<keyof QuizState>) {
     const value = params.get(key);
-    if (value && stateValues[key].has(value as never)) state[key] = value as never;
+    if (value && (stateValues[key].has(value as never) || key==='budget' && readBudgetCode(value))) state[key] = value as never;
   }
   return state;
 }
@@ -156,7 +159,7 @@ export function serializeQuizState(state: QuizState): string {
   const params = new URLSearchParams();
   for (const key of Object.keys(state) as Array<keyof QuizState>) {
     const value = state[key];
-    if (value && stateValues[key].has(value as never)) params.set(key, value);
+    if (value && (stateValues[key].has(value as never) || key==='budget' && readBudgetCode(value))) params.set(key, value);
   }
   return params.toString();
 }
@@ -215,9 +218,9 @@ function budgetPrice(p: QuizProduct, now: Date) {
   return getCommerceData(p,now).displayPrice;
 }
 function matchesBudget(product: QuizProduct, budget: QuizBudget, now: Date): boolean {
-  const option = BUDGET_QUIZ_OPTIONS.find((item) => item.id === budget);
+  const ceiling = readBudgetCode(budget);
   const price = budgetPrice(product,now);
-  return !option?.maxPrice || (price !== undefined && price <= option.maxPrice);
+  return budget==='open' || (ceiling!==undefined && price !== undefined && price <= ceiling);
 }
 
 function matchesGoalAndActive(product: QuizProduct, goal: QuizGoal): boolean {

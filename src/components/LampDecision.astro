@@ -33,6 +33,9 @@ const options = choices.map(item=>({...item, product:products.find(p=>lampFit(p)
 <section id="lamp-pick" tabindex="-1" aria-labelledby="lamp-title">
   <div class="intro">
     <h1 id="lamp-title">Smart plug or <em>smart bulb?</em></h1>
+    <nav aria-label="Lamp model details" class="lamp-shortcuts">
+      {options.map(({product:p})=>p && <a href={'/product/'+p.slug+'/'} data-fh-track="device_select" data-product-slug={p.slug} data-cta-position="comparison_overview">{p.slug==='tp-link-kasa-smart-plug-mini'?'Kasa EP10':p.slug==='wyze-bulb-color'?'Wyze Color':'Hue kit'} →</a>)}
+    </nav>
     <p>What do you want your lamp to do?</p>
   </div>
   <div class="picker">
@@ -83,6 +86,10 @@ const options = choices.map(item=>({...item, product:products.find(p=>lampFit(p)
 </section>
 <style>
   #lamp-pick, article {scroll-margin-top:6rem}
+  .lamp-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .lamp-shortcuts a{display:flex;align-items:center;justify-content:center;background:#def3ee;font-size:clamp(.78rem,3.2vw,.93rem);font-weight:740;color:#0b5254;min-height:44px;padding:5px 10px;border-radius:10px}
+  .intro .lamp-shortcuts a{margin:0;min-height:44px}
+  .lamp-shortcuts a:hover{background:#b6ebe1}
   .intro {margin:.85rem 0 1.3rem}
   h1 {font-size:clamp(2.3rem,4.8vw,4.25rem);line-height:1.06;letter-spacing:-.045em;font-weight:800}
   h1 em {color:#00665c;font-family:Georgia,serif;display:inline-block}

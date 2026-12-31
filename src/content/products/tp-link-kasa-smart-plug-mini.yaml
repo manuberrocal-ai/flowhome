@@ -47,6 +47,7 @@ identityEvidence:
           url: "https://www.amazon.com/dp/B091FXQQMQ"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "For a lamp, check that it’s safe to switch at the plug and turns back on when power returns."
   model: "EP10 (EP10P2 two-pack)"
   market: US
   useCase: "Consider the documented EP10P2 two-pack for on/off control of a manufacturer-approved load that behaves appropriately when power is restored. Confirm the actual two-pack, outlet fit and appliance-specific restrictions before planning a routine."

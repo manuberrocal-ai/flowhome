@@ -1,0 +1,174 @@
+/* V17. One image next to the decision. Keep the secondary purchase panel
+   alongside the detailed research instead of competing with the first link. */
+.v17-profile {
+  --ink:#0b2133; --teal:#00675e; --mint:#99f1df; --line:#d2dfdd;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+main:has(.v17-profile) .breadcrumbs a {color:#00675e; font-weight:650}
+.v17-profile.v9-profile > .affiliate-disclosure {
+  margin:0 0 14px; padding:7px 12px; font-size:.83rem;
+  color:#2b4b53; background:#eaf3f2; border:0; border-radius:7px; text-align:center
+}
+.v17-profile.v9-profile > .model-cover,.v17-profile > .model-research {
+  border:1px solid var(--line); background:#fff; border-radius:22px;
+  box-shadow:0 12px 30px -24px #0b213340;
+}
+.v17-profile .model-cover {margin-bottom:24px}
+.v17-profile header.model-head {
+  border-radius:inherit; background:white;
+  padding:clamp(20px,3vw,44px); display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  column-gap:clamp(22px,3vw,48px); align-content:center; align-items:center;
+}
+.v17-profile .model-head .profile-intro {display:contents}
+.v17-profile .model-head > :not(.profile-intro),
+.v17-profile .profile-intro > :not(.model-stage) {grid-column:2; min-width:0}
+.v17-profile .model-head .profile-intro > p {
+  color:var(--teal); font-size:.77rem; letter-spacing:.12em; line-height:1.35; align-self:end;
+}
+.v17-profile .model-head #product-profile-name {
+  font-size:clamp(2rem,3.5vw,3.35rem); line-height:1.04; margin:10px 0 0;
+  letter-spacing:-.045em; color:var(--ink); text-wrap:balance;
+}
+.v17-profile .model-head .model-stage {
+  grid-column:1; grid-row:1/25; margin:0; position:relative; display:grid;
+  place-items:center; align-self:stretch; isolation:isolate; border-radius:16px;
+  padding:clamp(8px,1vw,16px) 10px 34px;
+  background:radial-gradient(ellipse at 55% 18%,#f9fbf9 10%,#e7f3f1 62%,#d9ece9);
+}
+.v17-profile .model-stage img {
+  display:block; width:min(100%,440px); height:auto; aspect-ratio:1; object-fit:contain;
+  mix-blend-mode:multiply;
+  mask-image:linear-gradient(90deg,transparent,black 5%,black 95%,transparent),linear-gradient(transparent,black 5%,black 95%,transparent);
+  mask-composite:intersect;
+}
+.v17-profile .model-stage figcaption {
+  color:#385353; position:absolute; bottom:12px; left:8px; right:8px; text-align:center;
+  font-size:.75rem; line-height:1.3;
+}
+.v17-profile .model-head .fit-snapshot {
+  display:block; margin:.8rem 0 .3rem;
+}
+.v17-profile .model-head .fit-snapshot p {
+  color:#324b5a; font-size:clamp(1rem,1.24vw,1.125rem); line-height:1.48; max-width:50ch;
+}
+.v17-profile .profile-shortcut {
+  display:flex; gap:8px 14px; align-items:center; padding-top:12px; border-top:1px solid var(--line);
+}
+.v17-profile .profile-shortcut .pack-note {color:#334f60; margin:0 0 4px}
+.v17-profile .profile-shortcut .editorial-button:not([hidden]) {
+  min-height:52px; padding:12px 20px; font-weight:790; font-size:1rem;
+  color:white; background:var(--teal); border-radius:100px; justify-content:center; flex:1 1 200px;
+}
+.v17-profile .profile-shortcut .editorial-button:hover {background:var(--ink)}
+.v17-profile .model-save {
+  flex:0 1 auto; min-height:52px; padding:10px 17px; border:1px solid #98b4b5;
+  color:var(--ink); border-radius:100px; font-size:.9rem; cursor:pointer;
+}
+.v17-profile .model-save:is(:hover,[aria-pressed=true]) {background:var(--mint); border-color:var(--mint)}
+.v17-profile .model-head .profile-shortcut .choose-compare,
+.v17-profile .model-head .fit-snapshot a {
+  font-size:.9rem; font-weight:730; color:var(--teal); text-decoration-thickness:1px; text-underline-offset:4px;
+}
+.v17-profile .model-research {padding:clamp(18px,2.3vw,32px)}
+.v17-profile .model-fit {color:var(--ink)}
+.v17-profile .model-fit #buying-context {color:#324b5a; line-height:1.55; font-size:1rem}
+.v17-profile .model-fit #buying-context-title,.v17-profile > .prose #product-specifications {
+  font-size:clamp(1.45rem,2vw,1.95rem); line-height:1.14; letter-spacing:-.035em; color:var(--ink); margin-top:0;
+}
+.v17-profile .model-fit .reconsider {border-color:#bb7c39; background:#fcf6ea; padding:14px 18px}
+.v17-profile .model-fit .reconsider h3 {color:#5c3c1a}
+.v17-profile .model-fit .reconsider p {margin-top:3px}
+.v17-profile :is(.model-fit,.prose,[data-product-editorial-navigation]) :is(a.text-blue-700,summary.text-blue-700) {color:var(--teal)}
+.v17-profile .model-proof {
+  display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:20px;
+  background:var(--ink); color:#ecf7f5; padding:22px; border-radius:15px;
+  margin:10px 0 20px; font-size:.9rem; line-height:1.45;
+}
+.v17-profile .model-proof h3 {display:flex; align-items:center; gap:.45rem; font-weight:750; font-size:1.02rem}
+.v17-profile .model-proof svg {flex-shrink:0; color:var(--mint)}
+.v17-profile .model-proof p {margin-top:7px; color:#dce9ec}
+.v17-profile .model-proof ul {display:grid; gap:10px; align-content:center}
+.v17-profile .model-proof li {display:grid; gap:4px}
+.v17-profile .model-proof a {color:var(--mint); font-weight:670; text-decoration:underline; text-underline-offset:3px}
+.v17-profile .model-proof small {font-size:.78rem; color:#c7dce0}
+.v17-profile [data-product-setup-preview] {border-left:3px solid #84cabc; font-size:.98rem; margin:22px 0; color:#243846}
+.v17-profile :is(summary,button,a):focus-visible {outline:3px solid #14766d; outline-offset:4px}
+.v17-profile .model-proof a:focus-visible {outline-color:var(--mint)}
+@media(min-width:1024px) {
+  /* The layout owns the sticky panel, so scope this grid to product pages only. */
+  main .grid:has(>div>.v17-profile) {grid-template-columns:minmax(0,1fr) minmax(272px,29%); row-gap:0; column-gap:24px}
+  main .grid > div:has(>.v17-profile),.v17-profile {display:contents}
+  main .grid > div:has(>.v17-profile) + aside {grid-column:2; grid-row:3/12; min-width:0}
+  .v17-profile > * {grid-column:1; min-width:0; margin-bottom:24px}
+  .v17-profile > :is(.affiliate-disclosure,.model-cover) {grid-column:1/-1}
+}
+@media(min-width:768px) {
+  .v17-profile .model-head {grid-template-rows:1fr repeat(22,auto) 1fr}
+  /* Keep the leading spacer clear of the auto-placed installation and shopping controls. */
+  .v17-profile .model-head::before {content:""; grid-area:1/2}
+  .v17-profile .model-head .profile-intro > p {grid-row:2}
+  .v17-profile .model-head #product-profile-name {grid-row:3}
+  .v17-profile .model-head .fit-snapshot {grid-row:4}
+  .v17-profile .profile-shortcut .editorial-button:not([hidden]) {flex-basis:calc(100% - 174px)}
+  .v17-profile .model-head .profile-shortcut .choose-compare {font-size:.88rem}
+}
+@media(max-width:1023px) {
+  .v17-profile header.model-head {grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+}
+@media(max-width:767px) {
+  main:has(.v17-profile) .breadcrumbs {margin-bottom:7px}
+  .v17-profile.v9-profile > .affiliate-disclosure {padding:6px 9px; margin-bottom:10px; font-size:.78rem}
+  .v17-profile header.model-head {display:block; padding:14px 16px}
+  .v17-profile .model-head .profile-intro > p {font-size:.69rem; letter-spacing:.085em}
+  .v17-profile .model-head #product-profile-name {font-size:clamp(1.48rem,6.8vw,2rem); margin-top:5px; line-height:1.1}
+  .v17-profile .model-head .model-stage {
+    display:flex; flex-direction:column; margin:8px 0; padding:0 8px 6px; border-radius:12px;
+  }
+  .v17-profile .model-stage img {width:clamp(142px,42vw,210px)}
+  .v17-profile .model-stage figcaption {position:static; font-size:.69rem}
+  .v17-profile .model-head .fit-snapshot {margin:0}
+  .v17-profile .model-head .fit-snapshot p {font-size:.94rem; line-height:1.42}
+  .v17-profile .model-head .fit-snapshot div {margin-top:0}
+  .v17-profile .profile-shortcut {gap:4px 8px; padding-top:6px}
+  .v17-profile .profile-shortcut .pack-note {font-size:.82rem}
+  .v17-profile .profile-shortcut .editorial-button:not([hidden]) {flex:1 0 100%; font-size:1rem; min-height:48px}
+  .v17-profile .profile-shortcut .model-save {min-height:44px; padding:6px 12px; font-size:.83rem}
+  .v17-profile .model-head .profile-shortcut .choose-compare {font-size:.83rem}
+  .v17-profile .model-proof {grid-template-columns:1fr; padding:17px; gap:12px}
+  .v17-profile .model-proof ul {border-top:1px solid #436073; padding-top:12px}
+  .v17-profile .model-fit #buying-context {font-size:.94rem}
+  .v17-profile .model-research {padding:16px}
+}
+/* Short screens pair the art with the model title, keeping the buying checks in view. */
+@media (max-width:767px) and (max-height:760px) {
+  .v17-profile header.model-head {padding:12px}
+  .v17-profile .model-head .profile-intro {
+    display:grid; grid-template-columns:minmax(0,1fr) clamp(96px,31vw,128px);
+    grid-template-rows:auto auto auto auto; column-gap:9px; align-items:center;
+  }
+  .v17-profile .model-head .profile-intro > p {grid-area:1/1;align-self:end;letter-spacing:.05em}
+  .v17-profile .model-head #product-profile-name {grid-area:2/1;align-self:start;font-size:clamp(1.3rem,5.6vw,1.55rem);text-wrap:initial}
+  .v17-profile .model-head .model-stage {display:contents}
+  .v17-profile .model-stage img {grid-area:1/2/3/3;width:100%;background:#e7f3f1;border-radius:14px}
+  .v17-profile .model-stage figcaption {grid-area:3/1/4/3;text-align:left;margin:.4rem 0}
+  .v17-profile .model-head .profile-intro > .fit-snapshot {grid-area:4/1/5/3}
+}
+@media (max-width:767px) and (max-height:620px) {
+  main:has(.v17-profile) .breadcrumbs {margin-bottom:2px}
+  .v17-profile.v9-profile > .affiliate-disclosure {padding-block:4px; margin-bottom:5px}
+  .v17-profile header.model-head {padding-top:9px}
+  .v17-profile .wand-check {margin-block:6px}
+  .v17-profile .wand-check summary {padding-block:10px}
+}
+
+.v17-profile .model-head #store-choices .verified-offer.store-check-only {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; margin-block:.5rem;
+}
+.v17-profile .model-head #store-choices .verified-offer.store-check-only .offer-date {
+  flex:1 1 190px; margin:0;
+}
+.v17-profile .model-head #store-choices .verified-offer.store-check-only .editorial-button {
+  flex:1 1 218px; min-width:0; font-size:.93rem; min-height:46px; display:flex; align-items:center;
+  justify-content:center; line-height:1.25; white-space:normal; padding:10px 7px;
+}

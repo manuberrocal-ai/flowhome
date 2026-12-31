@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://august.com/products/august-wifi-smart-lock"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Keep your keys and exterior hardware. Check that the inside of your deadbolt fits this lock."
   model: "August Wi-Fi Smart Lock"
   market: US
   useCase: "Consider this interior retrofit when retaining the exterior deadbolt hardware and original keys matters. Confirm the existing deadbolt, mounting clearance and any required property permission before choosing a package."

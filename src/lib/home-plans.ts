@@ -28,6 +28,16 @@ export const accessories={
   meter:variant('switchbot-meter-pro',47703594828009,'SwitchBot Meter Pro'),
   remoteButton:variant('switchbot-remote',43179792564457,'SwitchBot Remote'),
 } as const;
+type PlanKey=Pick<Setup,'room'|'mode'>;
+export const sameTask=(a:PlanKey,b:PlanKey)=>a.room===b.room && a.mode===b.mode;
+export const taskPath=(plan:PlanKey)=>'/#room-plan-'+plan.room+'-'+plan.mode;
+export function planFromHash(plans:Setup[],hash:string) {
+  const match=plans.find(plan=>taskPath(plan)==='/'+hash);
+  if(match)return match;
+  // An old bookmark can reopen an unambiguous room, never an arbitrary task.
+  const legacy=plans.filter(plan=>hash==='#room-plan-'+plan.room);
+  return legacy.length===1?legacy[0]:undefined;
+}
 export function savedPlans(space:string):Setup[] {
   return roomRecords(space).map(readSetup);
 }
@@ -35,9 +45,12 @@ export function storeRoom(space:string,state:Setup,remove=false) {
   try {
     const plans=savedPlans(space);
     if(remove && !plans.some(plan=>JSON.stringify(plan)===JSON.stringify(readSetup(state)))) return false;
-    const rows=plans.filter(s=>s.room!==state.room);
-    if(!remove) rows.push(readSetup(state));
-    if(rows.length) localStorage.setItem(roomsKey(space),JSON.stringify(rows));
+    const next=readSetup(state);
+    const index=plans.findIndex(s=>sameTask(s,next));
+    if(remove) plans.splice(index,1);
+    else if(index<0) plans.push(next);
+    else plans[index]=next;
+    if(plans.length) localStorage.setItem(roomsKey(space),JSON.stringify(plans.map(s=>({...s,planVersion:2}))));
     else localStorage.removeItem(roomsKey(space));
     return true;
   } catch { return false; }
@@ -48,7 +61,7 @@ export function units(item:string,state:Setup) {
 }
 
 export function restoreRoom(space:string,plan:Setup) {
-  if(savedPlans(space).some(current=>current.room===plan.room)) return false;
+  if(savedPlans(space).some(current=>sameTask(current,plan))) return false;
   return storeRoom(space,plan);
 }
 
@@ -84,8 +97,26 @@ export function shoppingPlan(raw:Setup,models:PlanModel[]) {
   return {lines,prices,cartHref};
 }
 
-export function undoRoomChange(space:string,change:{before:Setup;after:Setup}) {
-  const current=savedPlans(space).find(plan=>plan.room===change.after.room);
-  if(change.before.room!==change.after.room || JSON.stringify(current)!==JSON.stringify(readSetup(change.after))) return false;
+export function undoRoomChange(space:string,change:{before?:Setup;after:Setup}) {
+  const current=savedPlans(space).find(plan=>sameTask(plan,change.after));
+  if(JSON.stringify(current)!==JSON.stringify(readSetup(change.after))) return false;
+  if(!change.before)return storeRoom(space,change.after,true);
+  if(!sameTask(change.before,change.after))return false;
   return storeRoom(space,change.before);
+}
+
+// Only combine complete Amazon plans. Identical models across tasks may
+// refer to shared hardware. Leave these for explicit, per-task review.
+export function roomQuantities(plans:Setup[],models:PlanModel[]){
+  if(plans.length<2 || plans.some(plan=>plan.room!==plans[0].room))return [];
+  const quantities:{asin:string;slug:string;count:number}[]=[];
+  for(const plan of plans){
+    const {lines}=shoppingPlan(plan,models);
+    if(!lines.length)return [];
+    for(const {amazon,shop,destination,count} of lines){
+      if(!amazon || shop!=='Amazon' || destination!==amazon.affiliateUrl)return [];
+      quantities.push({asin:amazon.asin,slug:amazon.slug,count});
+    }
+  }
+  return completeAmazonSelection(quantities)?quantities:[];
 }

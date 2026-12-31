@@ -6,26 +6,65 @@ const room = rooms.find(scene => scene.items.some(item => item.slug===slug));
 const device = room?.items.find(item => item.slug===slug);
 const preview=slug==='switchbot-hub-2'?'hub':slug==='switchbot-blind-tilt'?'motor':null;
 ---
-{room && device && <a class="room-link" href={'/#explore-'+device.key}>
-  <span class="preview"><img src={'/images/editorial/'+room.id+'-640.webp'} alt="" width="96" height="64" loading="lazy" decoding="async" /></span>
-  <span><small><RoomIcon name={room.id} />{room.name}</small>Explore placement</span>
-  <span class="arrow" aria-hidden="true">→</span>
-</a>}
+{room && device && <details class="in-place profile-fold" id="see-placement" data-scene-example>
+  <summary>
+    <img src={'/images/editorial/'+room.id+'-640.webp'} alt="" width="94" height="65" loading="lazy" decoding="async"/>
+    <span><small><RoomIcon name={room.id} />{room.name}</small>See it in the room</span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+  </summary>
+  <figure style={'--spot-x:'+device.tx+'%;--spot-y:'+device.ty+'%'}>
+    <div class="scene-canvas">
+      <img alt={room.alt} width="1200" height="800" loading="lazy" decoding="async" src={'/images/editorial/'+room.id+'-1200.webp'} />
+      <span class="target" aria-hidden="true"></span>
+      <small>Illustrated placement</small>
+    </div>
+    <figcaption>
+      <fieldset hidden>
+        <legend class="sr-only">Placement view</legend>
+        <label><input name="placement" type="radio" value="room" checked/><span>Full room</span></label>
+        <label><input name="placement" type="radio" value="detail"/><span>Close-up</span></label>
+      </fieldset>
+      <strong>{device.title}</strong><p>{device.tip}</p>
+      <a href={'/#explore-'+device.key}>Explore this room →</a>
+    </figcaption>
+  </figure>
+</details>}
 {preview && <a class="model-link" href={'/#studio-'+preview}>
   <RoomIcon name="cube"/>Rotate in 3D and check the setup <span aria-hidden="true">→</span>
 </a>}
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('[data-scene-example]').forEach(example=>{
+    const controls=example.querySelector('fieldset')!;
+    controls.hidden=false;
+    const render=()=>{example.dataset.view=controls.querySelector<HTMLInputElement>('input:checked')?.value || 'room';};
+    controls.addEventListener('change',render);
+    render();
+  });
+</script>
 <style>
-  .model-link { display:flex; justify-content:center; align-items:center; min-height:48px; margin-top:12px; padding:8px; gap:8px; border-radius:10px; background:#d7f3ef; color:#084b50; font-weight:750; font-size:.88rem; }
-  .room-link { display:flex; align-items:center; gap:14px; margin-top:16px; border-radius:12px; background:var(--fh-panel-blue); padding:8px 16px 8px 8px; color:white; font-weight:700; font-size:.94rem; line-height:1.35; }
-  .room-link small { display:flex; align-items:center; gap:6px; color:#a1f4e6; margin-bottom:4px; font-weight:650; }
-  .room-link small :global(svg) { width:18px; height:18px; }
-  .preview { width:min(35%,108px); border-radius:7px; overflow:hidden; }
-  .preview img { display:block; width:100%; height:auto; }
-  .arrow { margin-left:auto; font-size:1.1rem; }
-  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-    .preview img, .arrow { transition:transform 200ms var(--v4-ease); }
-    .room-link:hover img { transform:scale(1.05); }
-    .room-link:hover .arrow { transform:translateX(3px); }
-  }
-  @media (scripting:none) { .room-link,.model-link { display:none; } }
+  .model-link {display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:12px;padding:8px;gap:8px;border-radius:10px;background:#d7f3ef;color:#084b50;font-weight:750;font-size:.88rem}
+  details.in-place {border-radius:15px;background:#0a293e;color:white;overflow:hidden;margin:14px 0;padding:0;border:none;scroll-margin-top:86px}
+  .in-place summary {color:white;display:grid;grid-template-columns:24% 1fr auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;cursor:pointer;font-size:.98rem;line-height:1.23;font-weight:680}
+  .in-place summary::-webkit-details-marker {display:none}
+  .in-place summary:focus-visible {outline:3px solid #9af3df;outline-offset:-5px}
+  .in-place summary small {display:flex;align-items:center;gap:5px;margin-bottom:5px;color:#a0f6e2;font-size:.8rem}
+  .in-place summary small :global(svg){width:16px;height:16px}
+  .in-place summary img {border-radius:10px;width:100%;height:68px;object-fit:cover}
+  .in-place[open] summary>svg {transform:rotate(180deg)}
+  .scene-canvas {position:relative;overflow:hidden;isolation:isolate}
+  .scene-canvas img {display:block;width:100%;height:auto;transform-origin:var(--spot-x) var(--spot-y)}
+  .scene-canvas small {position:absolute;top:9px;left:10px;color:white;font-size:.73rem;background:#0a2739e6;border-radius:6px;padding:3px 8px}
+  .target {position:absolute;left:var(--spot-x);top:var(--spot-y);border:2px solid #fff;box-shadow:0 0 0 5px #0fddc65c,0 2px 12px #06283d8f;width:10%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+  [data-view=detail] .scene-canvas img {transform:scale(1.95)}
+  [data-view=detail] .target {opacity:0}
+  @media(prefers-reduced-motion:no-preference){.scene-canvas img {transition:transform .55s cubic-bezier(.18,.74,.26,1)} .target {transition:opacity .2s ease}}
+  figcaption {padding:16px;color:#e0efee;font-size:.93rem}
+  figcaption fieldset:not([hidden]) {margin:0 0 15px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  figcaption label {position:relative}
+  figcaption input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+  figcaption span {display:flex;align-items:center;justify-content:center;border:1px solid #779aa5;border-radius:40px;min-height:44px;font-weight:640}
+  figcaption input:checked+span {background:#99f1df;color:#0b293c;border-color:#99f1df}
+  figcaption input:focus-visible+span {outline:2px solid white;outline-offset:2px}
+  figcaption strong {font-size:1.08rem;color:#fff}
+  figcaption a {display:inline-flex;align-items:center;min-height:44px;font-weight:670;color:#99f1df}
 </style>

@@ -1,0 +1,108 @@
+---
+import {categoryPaths} from '../lib/category-paths';
+import RoomIcon from './RoomIcon.astro';
+interface Props {slug:string; title:string; description:string; products:{data:{name:string;slug:string}}[]}
+const {slug,title,description,products}=Astro.props;
+const count=products.length;
+const route=categoryPaths(slug);
+---
+<section class="chooser" aria-labelledby="category-name">
+  <div class="cover" data-scene={slug}>
+    {route && <img src={'/images/editorial/'+route.room+'-640.webp'}
+      srcset={'/images/editorial/'+route.room+'-640.webp 640w, /images/editorial/'+route.room+'-1200.webp 1200w'}
+      sizes="(min-width: 800px) 46vw, 94vw" width="640" height="427" decoding="async" alt="" />}
+    <h1 id="category-name">{title}</h1>
+    {count>1 && <button type="button" popovertarget="model-picker" class="pick">
+      Choose a model <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 6 6 6 6-6"/></svg>
+    </button>}
+    {count===1 && <a href={'/product/'+products[0].data.slug+'/'} data-fh-track="device_select" data-cta-position="category_single" data-product-slug={products[0].data.slug}>Check fit &amp; buying options →</a>}
+    {count>1 && <a class="fallback" href="#models">View all {count} models
+      <svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 3v14m-6-6 6 6 6-6"/></svg></a>}
+  </div>
+  {route ? <nav aria-labelledby="category-question">
+    <h2 id="category-question">{route.question}</h2>
+    {slug==='security-camera' && <div class="short-answer">Choose battery power if a cable can’t reach an indoor outlet. Check Wi-Fi at the mounting point.</div>}
+    {route.choices.map(([icon,label,detail,url])=>
+      <a href={url} class="route">
+        <RoomIcon name={icon} />
+        <span><strong>{label}</strong><span class="hint">{detail}</span></span>
+        <svg class="chevron" aria-hidden="true" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 6 6-6 6"/></svg>
+      </a>
+    )}
+  </nav> : <p>{description}</p>}
+</section>
+{count>1 && <section id="model-picker" popover="auto" class="picker" aria-labelledby="model-title">
+  <div class="picker-top">
+    <h2 id="model-title">{title}</h2>
+    <button type="button" aria-label="Close model list" popovertarget="model-picker" popovertargetaction="hide">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2"><path d="m5 5 12 12M5 17 17 5"/></svg>
+    </button>
+  </div>
+  <p>Choose a model to see setup checks and buying options.</p>
+  {products.map(({data})=><a href={'/product/'+data.slug+'/'}>
+    {data.name}
+    <svg aria-hidden="true" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 3 6 6-6 6"/></svg>
+  </a>)}
+</section>}
+<style>
+  .chooser .short-answer{font-size:.93rem;color:#e2f7f4;line-height:1.42;margin:0 0 10px;max-width:54ch}
+  .chooser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);border-radius:1.3rem;overflow:hidden;
+    background:linear-gradient(118deg,#0b4262,#092344);color:white;box-shadow:0 12px 27px -16px #09234499}
+  .cover{isolation:isolate;position:relative;display:flex;flex-direction:column;align-items:flex-start;
+    justify-content:flex-end;gap:.9rem;padding:clamp(1.25rem,3vw,2.2rem);min-width:0;background:#072847}
+  .cover img,.cover:after{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+  .cover:after{content:"";background:linear-gradient(0deg,#051c34f7,#06233bc9 46%,#06233b16 100%);z-index:-1}
+  .cover h1{margin:0;font-size:clamp(2rem,3.65vw,3.3rem);line-height:1.04;letter-spacing:-.04em;
+    text-wrap:balance;font-weight:800;color:white;text-shadow:0 2px 9px #061c35}
+  .cover[data-scene="security-camera"] img{object-position:50% 14%}
+  .cover a,.pick{display:inline-flex;align-items:center;gap:.55rem;color:#072e44;background:#8de6d7;min-height:44px;
+    padding:.55rem 1rem;border-radius:.65rem;font-size:.94rem;font-weight:750;text-decoration:none}
+  .pick{display:none;border:0;cursor:pointer}
+  .picker{display:none;position:fixed;inset:0;margin:auto;background:#fff;color:#092344;
+    width:min(26rem,calc(100vw - 2rem));height:fit-content;max-height:85dvh;overflow:auto;overscroll-behavior:contain;
+    padding:1rem 1.35rem;border:0;border-radius:1rem;box-shadow:0 12px 48px #03152a55}
+  @supports selector(:popover-open){
+    .cover .fallback{display:none}
+    .pick{display:inline-flex}
+    .picker:popover-open{display:block}
+  }
+  .picker::backdrop{background:#03152a99}
+  .picker-top,.picker a{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+  .picker-top h2{font-size:1.3rem;line-height:1.1;color:inherit;font-weight:800}
+  .picker-top button{width:44px;height:44px;display:grid;place-items:center;cursor:pointer;flex:none}
+  .picker p{font-size:.9rem;color:#43586c;line-height:1.4;margin:.28rem 0 .85rem}
+  .picker a{border-top:1px solid #cddde3;color:#075c63;text-decoration:none;font-weight:730;
+    padding:.82rem 0;line-height:1.35;min-height:48px}
+  .picker a svg{flex:none}
+  .picker a:hover{text-decoration:underline;text-underline-offset:.2rem}
+  .picker :focus-visible{outline:3px solid #036780;outline-offset:1px}
+  .chooser nav,.chooser p{padding:clamp(1rem,2.5vw,1.85rem);min-width:0}
+  .chooser nav{padding-bottom:clamp(.5rem,1.5vw,1.1rem)}
+  .chooser h2{font-size:clamp(1.14rem,1.7vw,1.38rem);line-height:1.25;margin:0 0 .55rem;font-weight:760;letter-spacing:-.018em;color:white}
+  .route{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.82rem .2rem;
+    color:#8de6d7;line-height:1.3;text-decoration:none;min-height:54px}
+  .route+.route{border-top:1px solid #8fd7e344}
+  .route strong{font-size:1.02rem;font-weight:720;color:#fff}
+  .route .hint{display:block;margin-top:.16rem;color:#d5e7f2;font-size:.9rem}
+  .chooser :is(a,button):focus-visible{outline:3px solid white;outline-offset:3px}
+  .chooser a:active{background-color:#c7f8ef}
+  .chooser .route:active{background-color:#214861}
+  @media(hover:hover){
+    .route:hover strong{color:#8de6d7;text-decoration:underline;text-underline-offset:.2rem}
+    .cover a:hover,.pick:hover{background:#b2f5e8}
+  }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .route .chevron{transition:transform .18s ease-out}
+    .route:hover .chevron{transform:translateX(4px)}
+  }
+  @media(max-width:799px){
+    .chooser{grid-template-columns:minmax(0,1fr);border-radius:1rem}
+    .cover{min-height:8.75rem;padding:1rem;gap:.65rem}
+    .cover:after{background:linear-gradient(90deg,#061c35f7,#082846b3 55%,#06233b26)}
+    .cover h1{font-size:clamp(1.7rem,6.6vw,2.1rem)}
+    .chooser nav{padding:1rem 1rem .4rem}
+    .route{gap:.6rem;padding:.71rem 0}
+    .route strong{font-size:.99rem}
+    .route .hint{font-size:.86rem}
+  }
+</style>

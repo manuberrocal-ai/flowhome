@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://support.switch-bot.com/hc/en-us/articles/17784047699479-How-to-Set-up-SwitchBot-Hub-2"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Check the exact Bluetooth device or infrared command you want to use with Hub 2."
   model: "Hub 2"
   market: US
   useCase: "Consider Hub 2 as a bridge for supported SwitchBot Bluetooth devices or supported infrared appliance actions. Check the exact device, action and receiving platform against the manufacturer's matrix, including any separate controller requirement."

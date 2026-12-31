@@ -1,6 +1,7 @@
-﻿---
+---
 import {isSearchOnly} from '../lib/amazon-options';
 import {packageNote} from '../lib/buying-fit';
+import { catalogBenefit, catalogFunctions } from '../lib/catalog-card';
 import { getCategoryLabel, getProductImageSourceLabel, getProductImage, getProductImageAlt, getProductFallbackImage } from '../lib/product-art';
 import { getCommerceData } from '../lib/commerce-data';
 import CommerceObservation from './CommerceObservation.astro';
@@ -9,7 +10,7 @@ import { getInstallationEvidence, getInstallationSummary, INSTALLATION_LABELS } 
 import { getIdentityClaim } from '../lib/product-identity';
 import { getProductCardCheck } from '../lib/product-card-check';
 
-interface Props { product: any; compact?: boolean; editorialReason?: string; commerceSlots?: boolean; }
+interface Props { product: any; compact?: boolean; editorialReason?: string; commerceSlots?: boolean; compareTarget?: {href:string}; }
 const { product, compact = false, editorialReason, commerceSlots = false } = Astro.props;
 const data = product.data ?? product;
 const slug = data.slug ?? product.slug;
@@ -21,6 +22,11 @@ const commerce = getCommerceData(data);
 const installation = getInstallationEvidence(data);
 const hasDistinctInstallationSummary = installation && !installation.requirements.includes(getInstallationSummary(installation) ?? '');
 const role = getIdentityClaim(data, 'role');
+const inCatalog = commerceSlots && !compact;
+const compareTarget = !compact ? Astro.props.compareTarget : undefined;
+const benefit = !compact && catalogBenefit(data);
+const brandInName = data.brand && String(data.name).toLowerCase().includes(String(data.brand).toLowerCase());
+const verifiedActions = inCatalog ? catalogFunctions(data) : [];
 const cardCheck = getProductCardCheck(data);
 const hasDeal = commerce.showPromotion;
 const isHotDeal = hasDeal && Number(commerce.displayDiscountPct) >= 35;
@@ -35,14 +41,14 @@ const stars = Array.from({ length: 5 }, (_, index) => {
   return { index, state };
 });
 ---
-<article data-image-fallback-scope data-product-card-slug={slug} class:list={["product-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white", compact && "product-card--compact", isHotDeal && "product-card--hot-deal"]}>
+<article data-image-fallback-scope data-product-card-slug={slug} data-model-kind={data.category} class:list={["product-card model-edition group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white", compact && "product-card--compact", isHotDeal && "product-card--hot-deal", inCatalog && "catalog-card"]}>
   <a href={`/product/${slug}/`} class="product-card-media-link relative block bg-white px-4 pb-3 pt-10">
-    <div class="absolute left-4 top-3 z-10 text-xs font-bold text-teal-800">{categoryLabel}</div>
+    <div class="model-kind absolute left-4 top-3 z-10 text-xs font-bold text-teal-800">{categoryLabel}</div>
     <div class="product-card-media flex h-40 items-center justify-center overflow-hidden bg-white">
       <img
         src={productImage}
         srcset={getProductThumbnailSet(data)}
-        sizes="200px"
+        sizes={inCatalog ? '(min-width: 961px) 320px, 200px' : '200px'}
         alt={productImageAlt}
         class="product-card-image h-full max-h-none w-full object-contain drop-shadow-sm transition duration-200 ease-out"
         loading="lazy"
@@ -57,18 +63,36 @@ const stars = Array.from({ length: 5 }, (_, index) => {
   </a>
   <div class="product-card-body flex flex-1 flex-col space-y-3 p-4 pt-3">
     <div>
-      <p class="product-card-brand text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">{data.brand}</p>
+      {!brandInName && <p class="product-card-brand text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">{data.brand}</p>}
       {editorialReason && <p class="mt-2 text-sm leading-5 text-slate-600">{editorialReason}</p>}
       <h2 class="product-card-title mt-1 text-lg font-bold leading-snug text-slate-950"><a href={`/product/${slug}/`} class="hover:text-teal-800">{data.name}</a></h2>
-      {!compact && role && <p class="mt-2 text-sm leading-5 text-slate-700" data-product-role>{role.value}</p>}
+      {benefit && <p class="catalog-benefit">{benefit}</p>}
+      {!compact && !benefit && role && <p class="mt-2 text-sm leading-5 text-slate-700" data-product-role>{role.value}</p>}
       {!compact && slug==='switchbot-blind-tilt' && <a class="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-teal-900 underline underline-offset-4" data-card-wand href="/#studio-window-wand">Check wand size &amp; hub needs →</a>}
       {!compact && commerce.isRatingFresh && <p class="product-card-rating mt-2 text-xs text-slate-600">Amazon customer rating: {commerce.displayRating} / 5 from {commerce.displayRatingCount?.toLocaleString()} ratings · checked {commerce.ratingLastCheckedLabel}</p>}
     </div>
 
     {!compact && installation && <div class="product-card-setup border-t border-slate-200 pt-2 text-sm leading-6 text-slate-700" data-product-setup-preview>
-      <p class="product-card-installation-label" data-installation-level={installation.assessment}>{INSTALLATION_LABELS[installation.assessment]}</p>
+      <p class="product-card-installation-label" data-installation-level={installation.assessment}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" aria-hidden="true">
+          <path d="M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M8 14l3 3 5-6"/><rect x="9" y="2" width="6" height="5" rx="1"/>
+        </svg>
+        {INSTALLATION_LABELS[installation.assessment]}
+      </p>
       {cardCheck && <p class="mt-2 text-sm leading-5" data-critical-setup>{cardCheck}</p>}
-      {commerceSlots ? <a class="inline-flex min-h-11 items-center font-bold underline text-teal-900" href={`/product/${slug}/#installation-checks`}>Full setup checks &amp; sources →</a> :
+      {commerceSlots ? <details class="catalog-evidence">
+        <summary>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M7 17l4-10 6 10H7Z"/><g fill="white"><circle cx="11" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/></g>
+          </svg>
+          <span>{verifiedActions.length ? 'Check ' + verifiedActions.flatMap(({ names }) => names).join(' · ') : 'Setup details & sources'}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+        </summary>
+        {verifiedActions.map(({ names, action }) => <p class="catalog-function"><strong>{names.join(' · ')}</strong>{action}</p>)}
+        {role && <p class="catalog-condition"><strong>{role.value}</strong>{role.conditions}</p>}
+        {!role && !verifiedActions.length && <p>{getInstallationSummary(installation)}</p>}
+        <a class="inline-flex min-h-11 items-center font-bold underline text-teal-900" href={`/product/${slug}/#installation-checks`}>Full setup checks &amp; sources →</a>
+      </details> :
       <details data-product-setup-details>
         <summary class="min-h-11 cursor-pointer rounded-sm py-2 font-bold text-slate-950 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Setup checks &amp; conditions</summary>
         {hasDistinctInstallationSummary && <Fragment>
@@ -129,8 +153,16 @@ const stars = Array.from({ length: 5 }, (_, index) => {
           title="View details"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.06 12.35a1 1 0 0 1 0-.7C3.65 7.55 7.38 5 12 5s8.35 2.55 9.94 6.65a1 1 0 0 1 0 .7C20.35 16.45 16.62 19 12 19s-8.35-2.55-9.94-6.65Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="product-card-side-action-label">View details</span>
+          {compareTarget ? <span class="product-card-side-action-label">Details</span> : <span class="product-card-side-action-label">View details</span>}
         </a>
+        {compareTarget && <a class="product-card-side-action model-compare-trigger"
+          data-card-compare={slug} data-fh-track="compare_open" data-cta-position={inCatalog?"catalog_compare":"category_compare"}
+          data-product-slug={slug} href={compareTarget.href.startsWith('/compare/?')?'#pair-'+slug:compareTarget.href} aria-label={'Compare '+data.name}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
+            <path d="M3 8h17l-4-4m5 12H4l4 4"/>
+          </svg>
+          <span class="product-card-side-action-label">Compare</span>
+        </a>}
         <button
           type="button"
           class="product-card-side-action product-card-side-action--list" data-product-action="list"

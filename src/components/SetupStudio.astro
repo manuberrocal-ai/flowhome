@@ -5,6 +5,7 @@ import { devices, sceneRoom, type Mode } from '../lib/setup-plan';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
 import { thumbnailPath } from '../lib/product-thumbnails';
 import RoomIcon from './RoomIcon.astro';
+import LockFit from './LockFit.astro';
 import StudioScene from './StudioScene.astro';
 import SwitchBotViewer from './SwitchBotViewer.astro';
 import '../styles/setup-studio.css';
@@ -14,6 +15,8 @@ import '../styles/purchase-path.css';
 import { accessories } from '../lib/home-plans';
 import { cameraId } from '../lib/camera-kit';
 import { documentedRole } from '../lib/buying-fit';
+import { getInstallationEvidence } from '../lib/product-installation';
+import ShoppingLimits from './ShoppingLimits.astro';
 const coverings = [
   ['wand','Twist wand','Horizontal slats','M4 6h40v5H4z M6 16h27m-27 6h27m-27 6h27m-27 6h27m-27 6h27 M39 11v9m-1 0h2v19h-2z'],
   ['roller','Roller shade','One fabric sheet','M4 6h40v6H4z M7 12v22h29V12 M7 30h29 M41 12v25m-2 0h4v4h-4z'],
@@ -41,6 +44,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
     <h2 id="studio-heading" tabindex="-1">Build your setup</h2>
     <a href="/cart/" data-studio-list><RoomIcon name="save" />Saved list <span>0</span></a>
   </div>
+  <ShoppingLimits scope="studio" />
   <div class="studio-frame">
     <div class="studio-areas" role="group" aria-label="Room to preview">
       {areas.map(([id,label,icon])=><button type="button" data-area={id} aria-pressed={id==='bedroom'?'true':'false'}>
@@ -65,7 +69,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
         </div>
         <div class="studio-context">
           <label>Save to<select data-room><option value="living">Living room</option><option value="bedroom">Bedroom</option><option value="entry">Entryway</option><option value="office">Office</option></select></label>
-          <label>System<select data-system><option value="any">Any system</option><option value="alexa">Alexa</option><option value="google">Google Home</option><option value="apple">Apple Home</option></select></label>
+          <label>System<select data-system><option value="any">Any system</option><option value="alexa">Alexa</option><option value="google">Google Home</option><option value="apple">Apple Home</option><option value="smartthings" hidden disabled>SmartThings</option></select></label>
         </div>
         <div data-window-settings>
           <label class="studio-field" data-fit-field>Window type
@@ -119,7 +123,18 @@ const rows = Object.entries(devices).map(([id,slug])=>{
           <span data-illustration="botVacuum"><RoomIcon name="living-room" /></span>
         </template>
         <div class="room-picks" role="group" aria-label="Choose a device" hidden></div>
+        <LockFit />
+        <div class="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-5 text-slate-900" data-specs-only hidden>
+          <strong>Specifications only</strong>
+          <p>We don’t have a verified store link for this model. Check the manufacturer’s requirements before you decide.</p>
+          <button type="button" data-review-august class="mt-1 min-h-11 font-bold text-teal-900 underline" hidden>Check August Wi-Fi instead →</button>
+        </div>
         <strong class="camera-kit" data-camera-kit hidden></strong>
+        <div class="storage-card" data-storage-card hidden>
+          <strong><RoomIcon name="card"/>1 × microSD card</strong>
+          <span>Required for local clips. Check the camera pack before buying a card.</span>
+          <label><input type="checkbox" data-card-owned/>I have a compatible microSD card</label>
+        </div>
         <div class="room-current" hidden>
           <span class="room-picked"><span data-room-art aria-hidden="true"></span><span data-room-current></span></span>
           <a data-room-spec target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
@@ -137,6 +152,12 @@ const rows = Object.entries(devices).map(([id,slug])=>{
           <a data-camera-guide target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
         </div>
         <p data-system-check hidden></p>
+        <p class="studio-prompt" data-limit-warning role="status" hidden></p>
+        <div class="task-recovery" data-task-recovery hidden>
+          <a data-task-alternative hidden></a>
+          <button type="button" data-task-system>Review system</button>
+        </div>
+        <button type="button" class="min-h-11 font-bold text-teal-900 underline" data-limit-remove hidden>Remove optional extras</button>
         <div class="lock-access" data-lock-access hidden>
           <strong>Need control away from home?</strong>
           <p data-access-cost></p>
@@ -166,6 +187,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
       <div class="studio-products">
           {rows.map(({id,model,art})=><div data-studio-item={id} data-product-card-slug={model.slug} data-asin={model.asin}
             data-allowed-systems={documentedRole(model)?.systems}
+            data-setup-effort={getInstallationEvidence(model)?.assessment}
             data-name={model.name} data-category={model.category} data-thumb={thumbnailPath(art,240)} hidden>
             <div class="studio-product">
               <a href={'/product/'+model.slug+'/'} class="studio-model">
@@ -195,16 +217,16 @@ const rows = Object.entries(devices).map(([id,slug])=>{
       </div>
       <div class="studio-summary" id="studio-budget">
         <div class="studio-totals">
-          <label class="studio-budget">Budget (USD)<input data-ceiling type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="Optional" aria-describedby="studio-budget-note" /></label>
+          <label class="studio-budget">Task limit (USD)<input data-ceiling type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="Optional" aria-describedby="studio-budget-note" /></label>
           <p id="studio-budget-note" data-plan-note role="status" hidden></p>
           <button type="button" data-trim hidden></button>
           <button type="button" data-untrim hidden>Undo budget change</button>
         </div>
         <div class="studio-keep">
           <button type="button" data-keep><RoomIcon name="save"/><span>Save room plan</span></button>
-          <small data-save-details>One plan per room in this browser.</small>
+          <small data-save-details>Each task has its own budget and devices.</small>
           <span role="status" data-kept></span>
-          <button type="button" data-undo hidden>Undo replacement</button>
+          <button type="button" data-undo hidden>Undo save</button>
           <a data-saved-plan href="/cart/#my-home" hidden>View room plans →</a>
         </div>
       </div>
@@ -216,7 +238,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
         <button type="button" data-air-interest aria-expanded="false" aria-controls="room-additions" hidden>Also need air filtration?</button>
         <p class="extras-note">We may earn a commission from these links. This can affect the order shown.</p>
         <div class="room-additions" id="room-additions"></div>
-        <p data-room-price-note class="extras-note" hidden>We can’t confirm the total yet. Leave the budget blank to add an item without a verified price.</p>
+        <p data-room-price-note class="extras-note" hidden>These extras have no confirmed price. Check the store first. Your task limit stays in place.</p>
         <p class="room-change" role="status"></p>
       </section>
       <div class="studio-order">
@@ -238,6 +260,19 @@ const rows = Object.entries(devices).map(([id,slug])=>{
       </div>)}
   </SwitchBotViewer>
 </section>
+<style>
+  .task-recovery:not([hidden]){display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:4px 0 12px}
+  .task-recovery :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;font-weight:740;color:#075962;background:#e2f5f2;border-radius:10px;font-size:.91rem}
+  .task-recovery a:not([hidden]){color:white;background:#00675f}
+  .task-recovery a[hidden]{display:none}
+  .task-recovery :is(button,a):focus-visible{outline:3px solid #075962;outline-offset:3px}
+  .storage-card:not([hidden]){display:grid;gap:4px;margin-block:10px;padding:12px 14px;background:#edf7fa;border:1px solid #bddbe2;border-radius:12px;color:#123954;font-size:.88rem;line-height:1.42}
+  .storage-card :is(strong,label){display:flex;align-items:center;gap:9px;color:#073b55}
+  .storage-card label{min-height:44px;font-weight:700;cursor:pointer}
+  .storage-card input{width:20px;height:20px;flex:none;accent-color:#00675f}
+  .storage-card input:focus-visible{outline:3px solid #00675f;outline-offset:3px}
+  .storage-card :global(svg){width:19px;height:19px;color:#00675f}
+</style>
 <script>
   import { initStudio } from '../lib/setup-studio';
   const studio=document.querySelector<HTMLElement>('#studio');

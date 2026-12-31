@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "Essential Outdoor HD Camera (2nd Generation)"
 decisionSummary:
+  quickCheck: "Choose a spot with good Wi-Fi where you can reach the camera to recharge it."
   model: "Essential Outdoor HD Camera (2nd Generation)"
   market: US
   useCase: "Adding a rechargeable outdoor camera where you can check Wi-Fi coverage and reach the unit for charging. The second-generation manual documents app viewing and an integrated battery; this profile concerns the HD version, not a 2K, XL or newer model."

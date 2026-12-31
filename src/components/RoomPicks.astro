@@ -1,0 +1,176 @@
+---
+import { getCollection } from 'astro:content';
+import rooms from '../../data/rooms.json';
+import RoomIcon from './RoomIcon.astro';
+import { documentedRole } from '../lib/buying-fit';
+import { getProductImage, getProductImageAlt } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails.js';
+import { pickModel, roomPicks, type PicksCatalog } from '../lib/room-picks';
+
+const catalog:PicksCatalog={};
+for(const {data:p} of await getCollection('products')){
+  const id=pickModel(p);
+  if(!id)continue;
+  const image=thumbnailPath(getProductImage(p),240);
+  if(image)catalog[id]={slug:p.slug,image,alt:getProductImageAlt(p),systems:documentedRole(p)?.systems??''};
+}
+const tasks=rooms.flatMap(room=>room.items);
+const guides=Object.fromEntries(tasks.map(item=>[item.key,item.guide]));
+const first=tasks[0];
+const initial=roomPicks(catalog,first.key,null,first.slug);
+---
+<section id="room-picks" data-room-picks={JSON.stringify({catalog,guides})} aria-labelledby="picks-title">
+  <div class="pick-heading">
+    <h2 id="picks-title" aria-live="polite" aria-atomic="true">{initial.heading}</h2>
+    <div class="pick-nav">
+      <a href={initial.compare?first.guide:undefined} hidden={!initial.compare} data-pick-compare data-fh-track="compare_open" data-cta-position="home_room_picks">
+        <RoomIcon name="compare" />Compare options
+      </a>
+      <a href="/products/">All devices <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <div class="pick-pair">
+    {[0,1].map(i=>{
+      const pick=initial.options[i];
+      return (
+        <a class="pick-link" href={pick?.href} hidden={!pick} data-pick-link data-cta-position={i?'room_alternative':'room_selected'}>
+          <span class="pick-art">
+            <img src={pick?.art?.image} alt={pick?.art?.alt??''} width="240" height="240" loading="lazy" decoding="async" hidden={!pick?.art} />
+            <span hidden={!!pick?.art}><RoomIcon name="devices" /></span>
+          </span>
+          <span class="pick-copy">
+            <span class="pick-label"><span data-reason>{pick?.label}</span><span hidden data-saved><RoomIcon name="save" />Saved</span></span>
+            <strong>{pick?.name}</strong>
+            <span class="pick-note">{pick?.note}</span>
+            <span class="pick-action"><span data-action>{pick?.action}</span><span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  import { getCartStore } from '../lib/cart-store.js';
+  import { savedPlans } from '../lib/home-plans';
+  import { devices, planFor, readPlanFragment, type Device } from '../lib/setup-plan';
+  import { roomPicks, type PicksCatalog } from '../lib/room-picks';
+
+  const section=document.querySelector<HTMLElement>('[data-room-picks]');
+  const hero=document.querySelector<HTMLElement>('[data-room-explorer]');
+  if(section && hero){
+    const {catalog,guides}:{catalog:PicksCatalog;guides:Record<string,string>}=JSON.parse(section.dataset.roomPicks!);
+    const studio=document.querySelector<HTMLElement>('#studio');
+    const panels=Array.from(hero.querySelectorAll<HTMLElement>('[data-room-panel]'));
+    const links=Array.from(section.querySelectorAll<HTMLAnchorElement>('[data-pick-link]'));
+    const heading=section.querySelector('h2')!;
+    const compare=section.querySelector<HTMLAnchorElement>('[data-pick-compare]')!;
+    const cart=getCartStore();
+    function markSaved(){
+      const saved=new Set<string>(cart.getItems().map((item:{slug:string})=>item.slug));
+      for(const plan of savedPlans(cart.getNamespace())){
+        for(const item of planFor(plan).items){
+          if(Object.hasOwn(devices,item))saved.add(devices[item as Device]);
+        }
+      }
+      for(const link of links)link.querySelector<HTMLElement>('[data-saved]')!.hidden=!saved.has(link.dataset.productSlug??'');
+    }
+    let previous='';
+    const render=()=>{
+      const task=hero.dataset.task??'';
+      const panel=panels.find(panel=>panel.dataset.roomPanel===task);
+      const plan=readPlanFragment(studio?.dataset.planFragment??'');
+      const slug=panel?.dataset.activeSlug;
+      const planOnly=!!panel?.hasAttribute('data-plan-only');
+      // Brightness, tilt and other preview sliders don't change the comparison.
+      const key=JSON.stringify([task,slug,planOnly,plan?.mode,plan?.system,plan?.storage,plan?.control,plan?.fit,plan?.lamp,plan?.pick]);
+      if(previous===key)return;
+      previous=key;
+      const picks=roomPicks(catalog,task,plan,slug,planOnly);
+      if(heading.textContent!==picks.heading)heading.textContent=picks.heading;
+      const path=picks.compare==='room'?guides[task]:picks.compare;
+      compare.hidden=!path;
+      if(path)compare.href=path;
+      else compare.removeAttribute('href');
+      links.forEach((link,i)=>{
+        const pick=picks.options[i];
+        link.hidden=!pick;
+        const img=link.querySelector('img')!;
+        const art=pick?.art;
+        img.hidden=!art;
+        img.nextElementSibling!.toggleAttribute('hidden',!!art);
+        if(art){
+          if(img.getAttribute('src')!==art.image)img.src=art.image;
+          img.alt=art.alt;
+          link.dataset.productSlug=art.slug;
+        }else{
+          img.removeAttribute('src');
+          img.alt='';
+          delete link.dataset.productSlug;
+        }
+        if(pick)link.href=pick.href;
+        else link.removeAttribute('href');
+        link.querySelector('[data-reason]')!.textContent=pick?.label??'';
+        link.querySelector('strong')!.textContent=pick?.name??'';
+        link.querySelector('.pick-note')!.textContent=pick?.note??'';
+        link.querySelector('[data-action]')!.textContent=pick?.action??'';
+      });
+      markSaved();
+    };
+    const observer=new MutationObserver(render);
+    observer.observe(hero,{attributes:true,subtree:true,attributeFilter:['data-task','data-active-slug','data-plan-only']});
+    if(studio)observer.observe(studio,{attributes:true,attributeFilter:['data-plan-fragment']});
+    cart.subscribe(markSaved);
+    document.addEventListener('flowhome:plans-updated',markSaved);
+    window.addEventListener('storage',markSaved);
+    window.addEventListener('pageshow',markSaved);
+    render();
+  }
+</script>
+
+<style>
+  #room-picks { color:#092b47; margin-top:clamp(1.6rem,4vw,3rem); scroll-margin-top:6rem; }
+  #room-picks [hidden] { display:none; }
+  .pick-heading,.pick-nav,.pick-nav a,.pick-label,.pick-action,[data-saved] { display:flex; align-items:center; }
+  .pick-heading { gap:.3rem 1.2rem; justify-content:space-between; flex-wrap:wrap; margin-bottom:.8rem; }
+  #picks-title { color:inherit; font-size:clamp(1.55rem,2.65vw,2.25rem); line-height:1.1; letter-spacing:-.045em; margin:0; text-wrap:balance; }
+  .pick-nav { gap:1.25rem; flex-wrap:wrap; }
+  .pick-nav a,.pick-action { gap:.4rem; font-weight:750; color:#00635c; text-decoration:none; font-size:.9rem; }
+  .pick-nav a { min-height:44px; }
+  .pick-nav a:hover,.pick-link:hover .pick-action { text-decoration:underline; text-underline-offset:.2em; }
+  .pick-pair { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); border-radius:20px; border:1px solid #c1d6d6; box-shadow:0 12px 26px -18px #0a335853,0 2px 4px #102e4509; }
+  .pick-link { display:grid; grid-template-columns:clamp(98px,12.5vw,170px) minmax(0,1fr); gap:clamp(.8rem,1.8vw,1.7rem); align-items:center; padding:clamp(1.1rem,2vw,1.8rem); background:#e1f4f1; text-decoration:none; color:inherit; border-radius:19px 0 0 19px; }
+  .pick-link + .pick-link { background:#fff; border-left:1px solid #c1d6d6; border-radius:0 19px 19px 0; }
+  .pick-link:has(+ [hidden]) { border-radius:19px; }
+  .pick-link:focus-visible { outline:3px solid #047771; outline-offset:3px; z-index:1; }
+  .pick-art { display:grid; place-items:center; color:#05756f; }
+  .pick-art img { display:block; width:100%; height:auto; mix-blend-mode:multiply; }
+  .pick-art span { background:#ceeae7; aspect-ratio:1; width:75%; display:grid; place-items:center; border-radius:50%; }
+  .pick-art :global(svg) { width:52%; height:auto; }
+  .pick-copy { display:grid; align-content:center; gap:.4rem; }
+  .pick-label { gap:.3rem .6rem; flex-wrap:wrap; font-size:.72rem; text-transform:uppercase; font-weight:800; letter-spacing:.09em; color:#00655d; }
+  [data-saved] { gap:.18rem; font-size:.77rem; text-transform:none; letter-spacing:0; }
+  [data-saved] :global(svg) { width:.9rem; height:.9rem; fill:currentColor; }
+  .pick-copy strong { font-size:clamp(1.12rem,1.6vw,1.4rem); line-height:1.15; letter-spacing:-.035em; font-weight:760; }
+  .pick-note { color:#324d61; font-size:.96rem; line-height:1.42; max-width:54ch; }
+  .pick-action { margin-top:.35rem; }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .pick-art,.pick-action span:last-child { transition:transform .22s ease-out; }
+    .pick-link:hover .pick-art { transform:scale(1.045); }
+    .pick-link:hover .pick-action span:last-child { transform:translateX(4px); }
+  }
+  @media (max-width:820px) {
+    .pick-pair { grid-auto-flow:row; }
+    .pick-link { grid-template-columns:clamp(65px,23vw,114px) minmax(0,1fr); padding:.95rem; border-radius:19px 19px 0 0; }
+    .pick-link + .pick-link { border:0; border-top:1px solid #c1d6d6; border-radius:0 0 19px 19px; }
+    .pick-copy { gap:.26rem; }
+    .pick-note,.pick-action { font-size:.875rem; }
+    .pick-label { font-size:.68rem; }
+    .pick-action { margin-top:.14rem; }
+    .pick-heading { margin-bottom:.35rem; }
+  }
+  @media (max-width:580px) {
+    .pick-nav { width:100%; justify-content:space-between; gap:.2rem; }
+    .pick-nav a { font-size:.85rem; gap:.22rem; }
+  }
+</style>

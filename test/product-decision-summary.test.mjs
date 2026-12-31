@@ -3,11 +3,32 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { parse } from 'yaml';
 import { getProductDecision } from '../src/lib/product-decision.ts';
+import { serializeSitemapEntry } from '../scripts/config/sitemap-updates.mjs';
 
 const now = new Date('2026-09-12T12:00:00Z');
 const directory = new URL('../src/content/products/', import.meta.url);
 const products = readdirSync(directory).filter(file => file.endsWith('.yaml')).map(file => parse(readFileSync(new URL(file, directory), 'utf8')));
 const profile = readFileSync(new URL('../src/pages/product/[slug].astro', import.meta.url), 'utf8');
+
+test('short buying checks use the reviewed US model and preserve the full decision and sources', () => {
+  const special = new Set(['switchbot-blind-tilt', 'wyze-bulb-color', 'tapo-c120-security-camera', 'eufy-security-indoor-cam-c120']);
+  const values = new Set();
+  for (const product of products.filter(p => p.catalogActive && !special.has(p.slug))) {
+    const decision = getProductDecision(product);
+    assert.ok(decision?.quickCheck && decision.sources.length && decision.quickCheck !== decision.useCase, product.slug);
+    assert.ok(!values.has(decision.quickCheck));
+    values.add(decision.quickCheck);
+    assert.doesNotMatch(decision.quickCheck, /\$|in stock|cheapest|guaranteed|tested by us|works with all/i);
+    const url = 'https://flowhome.dev/product/' + product.slug + '/';
+    assert.equal(serializeSitemapEntry({url}).lastmod, '2026-12-30');
+    assert.equal(getProductDecision({...product, model:'unmatched'}), null);
+    for (const quickCheck of [null, ' ', 'x'.repeat(121)]) {
+      assert.equal(getProductDecision({...product, decisionSummary:{...decision, quickCheck}}), null);
+    }
+  }
+  assert.equal(values.size, 24);
+  assert.ok(profile.includes('decision?.quickCheck'));
+});
 
 test('all fifteen researched models have exact identity and decision sources already in their reviews', () => {
   const reviewDirectory = new URL('../src/content/reviews/', import.meta.url);

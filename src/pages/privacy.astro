@@ -12,6 +12,22 @@ const analyticsCopy = analyticsPrivacyCopy(publicConfig.analyticsEnabled);
       <p data-analytics-privacy-status>{analyticsCopy.status} FlowHome works without optional analytics, and you can change or revoke your saved choice at any time.</p>
       <h2>Essential local storage</h2>
       <p>This browser stores your saved devices and privacy choice. The room configurator remembers preview settings on this device. Use Reset preview to clear them without removing saved products. {publicConfig.authEnabled ? 'Signing in also stores your session on this device.' : 'Sign-in and account sync are unavailable here.'}</p>
+      <p>To let you resume a search, this tab remembers catalog filters, short search terms and model choices for up to an hour. Use Clear recent activity on the home page to remove that search and comparison. Your saved room plans stay separate.</p>
+      <div>
+        <button type="button" id="remove-recent" class="min-h-11 font-bold underline underline-offset-4 text-teal-900">Clear recent activity in this tab</button>
+        <p role="status" id="removal-result"></p>
+      </div>
+      <script>
+        import {forgetCatalog} from '../lib/catalog-return';
+        import {activateComparison,rememberTask} from '../lib/compare-scope';
+        document.querySelector('#remove-recent')!.addEventListener('click',()=>{
+          forgetCatalog();
+          rememberTask();
+          activateComparison();
+          document.dispatchEvent(new Event('flowhome:journey-reset'));
+          document.querySelector('#removal-result')!.textContent='Recent catalog and comparison choices cleared. Your saved devices are unchanged.';
+        });
+      </script>
       <h2>Optional analytics</h2>
       <p>When optional analytics are enabled and you accept, Google Tag Manager (GTM) can load configured analytics providers, such as Google Analytics or Microsoft Clarity, to measure interactions including Amazon outbound clicks, comparisons, quiz choices, calculator use, and RSS follows. Saving a choice does not activate a disabled service. Optional analytics are not loaded and no measurement events are sent before acceptance.</p>
       <p>Rejecting or revoking consent stops further optional measurement from FlowHome; it does not delete information already sent to a provider. Previously stored provider cookies may remain. Your browser's site-data controls can remove them, but clearing all FlowHome site data also removes your saved list and privacy choice.</p>

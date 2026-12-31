@@ -2,6 +2,7 @@
 export interface ProductDecision {
   model: string;
   market: 'US';
+  quickCheck?: string;
   useCase: string;
   reconsiderIf: string;
   sources: Array<{ label: string; url: string; accessedAt: string }>;
@@ -14,6 +15,7 @@ export function getProductDecision(product: { model?: unknown; decisionSummary?:
   const input = product.decisionSummary;
   if (!input || typeof input !== 'object') return null;
   const decision = input as Partial<ProductDecision>;
+  if (decision.quickCheck !== undefined && (!text(decision.quickCheck) || decision.quickCheck.length > 120)) return null;
   if (decision.model !== product.model || decision.market !== 'US' || !text(decision.useCase) || !text(decision.reconsiderIf)) return null;
   if (!Array.isArray(decision.sources) || decision.sources.length === 0) return null;
   for (const source of decision.sources) {

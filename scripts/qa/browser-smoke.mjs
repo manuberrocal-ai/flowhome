@@ -22,6 +22,10 @@ const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
 const CASES = [
   ...viewportCases(process.env.BROWSER_QA_PROFILE || 'full'),
   ...catalogEvidenceCases(),
+  ...['meross-smart-garage-door-opener','philips-hue-white-color-starter-kit','tapo-c120-security-camera',
+    'switchbot-blind-tilt','google-nest-hub-2nd-gen','tp-link-kasa-smart-dimmer-hs220'].map((slug) => ({
+    name: 'profile-fit-320-' + slug, path: '/product/' + slug + '/', width: 320, height: 568, setup: 'profile-fit',
+  })),
   { name: 'menu-open-390', path: '/', width: 390, height: 844, setup: 'open-menu' },
   { name: 'home-reduced-motion-390', path: '/', width: 390, height: 844, setup: 'reduced-motion' },
   ...[320, 390, 1440].map((width) => ({ name: `hero-actions-${width}`, path: '/', width, height: 900, setup: 'hero-actions' })),
@@ -491,6 +495,55 @@ async function runCase(testCase) {
     await waitForPageReady();
     await evaluate('document.fonts?.ready ? document.fonts.ready.then(() => true) : true');
     await sleep(250);
+    if (testCase.setup === 'profile-fit') {
+      // Check the normal reading position after a privacy choice. Never open the retailer.
+      result.firstOffer = await evaluate(`(() => {
+        const decline = document.querySelector('[data-consent-action="rejected"]');
+        if (decline?.getClientRects().length) decline.click();
+        const product = document.querySelector('[data-compatibility-product]');
+        const find = (selector) => product?.querySelector(selector);
+        const notice = find('.affiliate-disclosure');
+        const intro = find('.fit-snapshot p');
+        const pack = find('[data-package]');
+        const action = find('a[data-cta-position="profile_first"]');
+        if (![notice, intro, pack, action].every(el => el?.getClientRects().length && el.innerText.trim())) return false;
+        const box = action.getBoundingClientRect();
+        const precedes = [notice, intro, pack].every(el => el.getBoundingClientRect().bottom <= box.top);
+        const visible = box.top >= 0 && box.bottom <= innerHeight && box.height >= 44 &&
+          [box.top + 2, box.bottom - 2].every(y => action.contains(document.elementFromPoint(box.x + box.width / 2, y)));
+        return precedes && visible && /commission/i.test(notice.innerText) &&
+          action.dataset.productSlug === product.dataset.compatibilityProduct && action.relList.contains('sponsored');
+      })()`);
+      if (!result.firstOffer) result.failures.push('Mobile profile must show the disclosure, fit check, package and reachable retailer link');
+      if (testCase.path === '/product/switchbot-blind-tilt/') {
+        result.wandRecovery = await evaluate(`(() => {
+          const fold = document.querySelector('#measure-wand');
+          const field = fold.querySelector('input');
+          const caution = document.querySelector('[data-wand-hold-notice]');
+          const update = value => {
+            field.value = value;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+          };
+          const canShop = () => [...document.querySelectorAll('main a[rel~=sponsored][data-product-slug="switchbot-blind-tilt"]')]
+            .some(link => link.getClientRects().length && !link.closest('details:not([open])'));
+          fold.open = true;
+          update('11');
+          fold.open = false;
+          if (canShop() || !caution.getClientRects().length || !caution.textContent.includes('11 mm')) return false;
+          caution.querySelector('button').click();
+          if (document.activeElement !== field || !fold.open) return false;
+          update('0');
+          if (canShop() || field.getAttribute('aria-invalid') !== 'true') return false;
+          update('8,5');
+          if (!canShop() || !caution.hidden) return false;
+          update('');
+          fold.open = false;
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          return canShop() && caution.hidden;
+        })()`);
+        if (!result.wandRecovery) result.failures.push('Blind Tilt must keep incompatible measurements visible and allow correction');
+      }
+    }
     if (testCase.setup === 'empty-cart') {
       await evaluate(`localStorage.removeItem('flowhome-amazon-list')`);
       await pageClient.send('Page.reload', { ignoreCache: true });
@@ -567,6 +620,29 @@ async function runCase(testCase) {
       if (state.authPrompt) result.failures.push('Anonymous save opened an auth prompt');
     }
     if (testCase.setup === 'calculator') {
+      const heating = await evaluate(`(() => {
+        const form = document.querySelector('#hvac-form');
+        const field = id => form.querySelector('#hvac-' + id);
+        const change = (id,value) => {
+          field(id).value = value;
+          field(id).dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        const read = () => ['annual','upfront','payback'].map(id => document.getElementById(id).textContent);
+        const example = read();
+        change('rebate','40');
+        const staleHidden = document.getElementById('figures').hidden;
+        form.requestSubmit();
+        const lower = read();
+        change('rebate','241');
+        const invalid = !form.checkValidity() && document.getElementById('figures').hidden;
+        form.querySelector('[type="reset"]').click();
+        const restored = form.checkValidity() && field('rebate').value === '0' && !document.getElementById('figures').hidden;
+        return { example, staleHidden, lower, invalid, restored, reset:read() };
+      })()`);
+      if (!heating.staleHidden || !heating.invalid || !heating.restored || heating.example.join() !== '$96.00,$240.00,30 months' ||
+        heating.lower.join() !== '$96.00,$200.00,25 months' || heating.reset.join() !== heating.example.join()) {
+        result.failures.push('Thermostat savings, rebate validation or example reset failed');
+      }
       const checks = await evaluate(`(() => {
         const form = document.querySelector('#savings-form');
         const submit = () => { form.requestSubmit(); return document.querySelector('#result').textContent; };
@@ -645,8 +721,28 @@ async function runCase(testCase) {
       result.evidenceCopy = await evaluate(`(async () => {
         const terms = ${JSON.stringify(testCase.evidenceTerms)};
         const main = document.querySelector('main');
-        const text = main?.innerText ?? '';
-        const missing = terms.filter((term) => !text.includes(term));
+        // The product page keeps unverified catalog flags in a disclosure. The
+        // buying advice still has to be visible before the visitor opens it.
+        const initial = main?.innerText ?? '';
+        const flags = terms.filter((term) => term.includes('Catalog:'));
+        const missing = terms.filter((term) => !flags.includes(term) && !initial.includes(term));
+        if (flags.length) {
+          const summary = [...main.querySelectorAll('details > summary')].find((item) =>
+            item.innerText.trim() === 'Catalog features and verification status' && item.getClientRects().length);
+          if (!summary) missing.push('Catalog disclosure');
+          else {
+            summary.scrollIntoView({ block: 'center', behavior: 'instant' });
+            if (!summary.parentElement.open) summary.click();
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const rows = [...summary.parentElement.querySelectorAll('[data-product-feature]')];
+            for (const flag of flags) {
+              const row = rows.find((item) => item.innerText.trim().replace(/\\s+/g, ' ') === flag);
+              row?.scrollIntoView({ block: 'center', behavior: 'instant' });
+              const box = row?.getBoundingClientRect();
+              if (!box?.width || !box.height || box.top < 0 || box.bottom > innerHeight || box.left < 0 || box.right > innerWidth) missing.push(flag);
+            }
+          }
+        }
         const paragraph = [...(main?.querySelectorAll('p, li') ?? [])].find((element) => element.innerText.includes(terms[0]));
         paragraph?.scrollIntoView({ block: 'center', behavior: 'instant' });
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));

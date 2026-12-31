@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://ring.com/support/articles/ctz2i/Installing-your-Video-Doorbell-Wired"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Check power and mounting first. The original Wired won’t ring your existing indoor chime."
   model: "Ring Video Doorbell Wired"
   market: US
   useCase: "Consider the original Wired for a doorbell installation after confirming compatible power and mounting. Plan audible alerts separately: the original model does not sound the existing in-home chime."

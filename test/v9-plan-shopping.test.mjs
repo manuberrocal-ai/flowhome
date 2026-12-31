@@ -83,7 +83,7 @@ test('Current offers keep their own link, totals reflect quantities, expired or 
   globalThis.document=new EventTarget();
   t.after(()=>{publishOffers([]);if(previous)globalThis.document=previous;else delete globalThis.document;});
   const offers=catalog.map((model,i)=>({...model,currency:'USD',store:'SwitchBot',price:i===0?69.99:49,
-    url:'https://merchant.example/'+i,validUntil:new Date(Date.now()+60000).toISOString()}));
+    url:'https://merchant.example/'+i,observedAt:new Date().toISOString(),validUntil:new Date(Date.now()+60000).toISOString()}));
   publishOffers(offers);
   const live=shoppingPlan(bedroom,catalog);
   assert.equal(live.cartHref,null);
@@ -94,6 +94,10 @@ test('Current offers keep their own link, totals reflect quantities, expired or 
   assert.equal(mixed.cartHref,null);
   assert.deepEqual(mixed.prices,[69.99,69.99,undefined]);
   assert.deepEqual(mixed.lines.map(row=>row.shop),['SwitchBot','Amazon']);
+  for(const invalid of [{observedAt:undefined},{observedAt:new Date(Date.now()+30000).toISOString()},{price:-2},{price:NaN},{currency:'EUR'}]){
+    publishOffers(offers.map(o=>({...o,...invalid})));
+    assert.ok(shoppingPlan(bedroom,catalog).prices.every(price=>price===undefined));
+  }
   publishOffers(offers.map(o=>({...o,validUntil:new Date(0).toISOString()})));
   const expired=shoppingPlan(bedroom,catalog);
   assert.deepEqual(expired.prices,[undefined,undefined,undefined]);

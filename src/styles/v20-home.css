@@ -1,0 +1,76 @@
+.home-shop [data-resuming] .decision-more,
+.home-shop [data-resuming=single] :is(.decision-pair,.choice-bar),
+.home-shop .resume-decision[hidden]{display:none}
+.home-shop [data-resuming=single] .decision-columns{grid-template-columns:1fr}
+.home-shop [data-resuming=pair] .decision-pair{grid-area:1/1}
+.home-shop .resume-decision {border:1px solid #b2d7ce;background:linear-gradient(140deg,#e2f5ef,#f1f5f1);border-radius:18px;padding:clamp(16px,2vw,26px)}
+.home-shop .resume-decision span{display:block;font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#08645d}
+.home-shop .resume-decision strong{display:block;font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.15;letter-spacing:-.033em;margin:.55em 0}
+.home-shop .resume-decision p{font-size:.96rem;max-width:66ch;line-height:1.48}
+.home-shop .resume-decision a {color:#00645a;font-weight:700;display:inline-flex;align-items:center;min-height:44px; margin:8px 14px 0 0}
+.home-shop .resume-decision a:first-of-type{color:#fff;background:#00665d;padding:.5em 1em;border-radius:30px}
+@media(max-width:840px){
+  .home-shop [data-resuming=pair] .decision-pair{grid-area:auto}
+  .home-shop [data-resuming] .decision-columns {grid-template-columns:minmax(0,1fr);gap:16px}
+}
+/* Keep the promise still when the example changes. The pause control and
+   the three slide targets stay in the same place as the story changes. */
+.feature-stories[data-v20] .story-purpose {
+  position:absolute; z-index:2; left:var(--edge); top:32px; pointer-events:none;
+  font-size:clamp(1.12rem,1.56vw,1.4rem); font-weight:560; letter-spacing:-.035em;
+  line-height:1.18; color:#fff; text-shadow:0 1px 10px #001323b3;
+}
+.story-purpose em {font:italic 1.09em Georgia,serif;color:var(--foam)}
+.home-shop[data-v20] .family-index {padding-top:24px}
+.home-shop[data-v20] .scene-tile[data-task-path=lighting] img {
+  width:170%; height:170%; max-width:none; top:-2%;left:-35%;object-position:49% 0;
+}
+.home-shop[data-v20] .scene-tile[data-task-path=blinds] img {
+  width:148%;height:148%;max-width:none;left:-48%;object-position:100% 0;
+}
+.home-shop[data-v20] .scene-tile[data-task-path=climate] img {filter:blur(2px) saturate(.6);opacity:.74}
+.scene-dial {
+  position:absolute;top:40%;left:58%;transform:translate(-50%,-50%) rotate(5deg);z-index:-1;
+  font:400 clamp(20px,2.2vw,30px)/1 system-ui;letter-spacing:-.05em;
+  border-radius:50%;width:2.7em;aspect-ratio:1;background:linear-gradient(130deg,#315369,#061929 72%);
+  box-shadow:0 5px 10px #001f33aa, inset 0 0 0 2px #71818b;
+  border:4px solid #d5dee2;display:grid;place-items:center;color:#b5f9ef
+}
+@media(min-width:761px){
+  .feature-stories[data-v20]{--cover-height:clamp(468px,min(36vw,57vh),580px)}
+  .feature-stories[data-v20] .story{padding-block:83px 88px}
+  .feature-stories[data-v20] h2{margin-top:12px;font-size:clamp(2.85rem,5vw,4.6rem)}
+  .feature-stories[data-v20] .story-copy p{margin-top:14px;max-width:42ch;font-size:clamp(.96rem,1.17vw,1.1rem)}
+  .feature-stories[data-v20] .story-actions{margin-top:19px}
+  .feature-stories[data-v20] .story-art img {
+    inset-inline-start:auto; right:0; width:min(100%,max(72vw, calc(var(--cover-height) * 2.34)));
+    object-position:63% 51%;mask-image:linear-gradient(to right,transparent,#000 27%);
+  }
+  .feature-stories[data-v20] .story-controls,.feature-stories[data-v20] .story-toggle{bottom:20px}
+}
+@media(min-width:841px){
+  .home-shop[data-v20] .family-index {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px 32px}
+  .home-shop[data-v20] .family-index .path-toggle {grid-row:1;grid-column:2;margin:0;gap:18px;border:0}
+  .home-shop[data-v20] .family-index .decision-title{display:contents}
+  .home-shop[data-v20] .family-index .decision-title h2{font-size:clamp(1.4rem,2.3vw,2rem)}
+  .home-shop[data-v20] .family-index :is(#home-devices,#home-tasks){grid-column:1/-1;margin:0}
+  .home-shop[data-v20] .family-index .decision-title a{grid-column:3;grid-row:1}
+  .home-shop[data-v20] .family-index .scene-tile{min-height:clamp(136px,10.85vw,172px)}
+}
+@media(max-width:760px){
+  .feature-stories[data-v20] {--photo:clamp(178px,49vw,282px)}
+  .feature-stories[data-v20] .story-purpose {top:16px;left:calc(var(--edge) + 54px);font-size:1rem;letter-spacing:-.022em;text-shadow:0 1px 4px #021b2b,0 1px 12px #010c16}
+  .feature-stories[data-v20] .story-art:after{background:linear-gradient(180deg,#021728ce,transparent 32%,transparent 61%,#0c1c28 98%)}
+  .feature-stories[data-v20] .story-toggle {top:5px}
+  .feature-stories[data-v20] .story {padding-bottom:65px}
+  .feature-stories[data-v20] .story-art img {object-position:94% 54%}
+  .feature-stories[data-v20] .story-copy h2 {margin:6px 0 0; font-size:clamp(2rem,9.6vw,3rem)}
+  .feature-stories[data-v20] .story-copy p {margin-top:8px;max-width:46ch}
+  .feature-stories[data-v20] .story-actions {margin-top:13px}
+  .feature-stories[data-v20] .story-controls{bottom:11px}
+  .home-shop[data-v20] .family-index{padding-top:13px}
+  .home-shop[data-v20] .path-toggle {margin:0 0 9px}
+  .home-shop[data-v20] .family-index .decision-title h2{font-size:clamp(1.16rem,5.15vw,1.6rem);max-width:none}
+  .home-shop[data-v20] .family-index .decision-title a{font-size:.86rem}
+}
+@media(max-width:350px){.feature-stories[data-v20] .story-purpose{font-size:.88rem}}

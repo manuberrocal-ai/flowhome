@@ -1,6 +1,6 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { hubChoice, hubChoices } from '../lib/hub-picker';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { hubChoice, hubChoices, p1SetupPath } from '../lib/hub-picker';
 import { packageNote } from '../lib/buying-fit';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
 import { getProductThumbnailSet } from '../lib/product-thumbnails';
@@ -15,6 +15,7 @@ const rows = hubChoices.flatMap(choice => {
   const found = products.filter(p => hubChoice(p) === choice);
   return found.length === 1 ? [{choice, product: found[0]}] : [];
 });
+const sensorPath = p1SetupPath((await getCollection('products')).map(p => p.data));
 ---
 <section class="picker" id="hub-picker" tabindex="-1" aria-labelledby="hub-title">
   <div class="questions">
@@ -58,6 +59,7 @@ const rows = hubChoices.flatMap(choice => {
           <a href={choice.source}>{choice.reference} ↗</a>
           <a href={'/review/'+product.slug+'-review/'}>Read the review →</a>
           {choice.id==='hub-switchbot' && <a href="/plans/automate-blinds/">Check whether your blinds need a hub →</a>}
+          {choice.id==='hub-aqara' && sensorPath && <a href={sensorPath}>Check the Aqara P1 sensor setup →</a>}
         </div>
         <a class="reset" href="#hub-picker">↑ Change setup</a>
       </article>
@@ -80,6 +82,7 @@ const rows = hubChoices.flatMap(choice => {
       <h2>One sensor, two different jobs</h2>
       <p>Getting a door sensor to show up in its own app is one step. Making it turn on a light in another app may require a bridge.</p>
       <p>Start with the sensor’s model number and the app you want to use.</p>
+      {sensorPath && <a href={sensorPath}>Check the hub and placement for the Aqara Motion Sensor P1 →</a>}
     </aside>
   </div>
 </section>
@@ -105,6 +108,9 @@ const rows = hubChoices.flatMap(choice => {
   .intro,.answer { padding:clamp(1rem,2.4vw,2rem); border-radius:1.35rem; box-shadow:0 12px 32px #0c35541c; }
   .intro { display:grid; align-content:center; gap:1rem; background:radial-gradient(ellipse at 90% -20%,#126773,transparent 64%),linear-gradient(125deg,#123f66,#081c33); color:white; }
   .intro p { max-width:43ch; color:#e2f3ff; }
+  .intro a { display:flex; align-items:center; min-height:44px; max-width:38ch; color:#9ff7e8; font-weight:700;
+    text-decoration:underline; text-underline-offset:3px; }
+  .picker .intro a:focus-visible { outline-color:#9ff7e8; }
   .signal { display:flex; align-items:center; color:#97f3e1; margin-bottom:.75rem; }
   .signal :global(svg) { width:3.3rem; height:3.3rem; padding:.7rem; border-radius:50%; border:1px solid #95e6dd80; }
   .signal :global(svg:nth-child(3)) { background:#d5fff9; color:#0f4758; width:4.25rem; height:4.25rem; box-shadow:0 0 0 .5rem #68ecde25; }

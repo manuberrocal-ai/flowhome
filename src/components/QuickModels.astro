@@ -1,0 +1,40 @@
+---
+import { getProductImage } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails.js';
+interface Props {products:{slug:string; name:string; image?:string; category?:string}[]}
+const {products}=Astro.props;
+const choices:Record<string,[string,string]>={
+  'amazon-smart-thermostat':['Amazon','Alexa control'],
+  'ecobee-smart-thermostat-premium':['ecobee Premium','Room sensor included'],
+  'roborock-q5-plus':['Roborock Q5+','Laser mapping'],
+  'irobot-roomba-j7-plus':['Roomba j7+','Obstacle detection'],
+  'august-wifi-smart-lock':['August Wi-Fi','Keep the outside lock'],
+  'schlage-encode-smart-wifi-deadbolt':['Schlage Encode','Keypad deadbolt'],
+  'yale-assure-lock-2-wifi':['Yale Assure 2','Check keypad variant'],
+  'blink-outdoor-4':['Blink Outdoor 4','Replaceable AAs'],
+  'arlo-essential-outdoor-camera':['Arlo Essential','Recharge indoors'],
+  'echo-dot-5th-gen':['Echo Dot 5','Voice & audio'],
+  'echo-show-8-3rd-gen':['Echo Show 8','A screen for video'],
+  'philips-hue-white-color-starter-kit':['Hue starter kit','Bulbs with Bridge'],
+  'govee-rgbic-led-strip-lights':['Govee RGBIC','Accent strip'],
+  'wyze-bulb-color':['Wyze Color','A single E26 bulb']
+};
+---
+<nav class="model-lane" aria-label="Model details and buying options">
+  {products.map(p=><a href={'/product/'+p.slug+'/'} data-fh-track="device_select" data-product-slug={p.slug} data-cta-position="comparison_overview">
+    <img src={thumbnailPath(getProductImage(p),240)} alt="" width="80" height="80" decoding="async"/>
+    <span><strong>{choices[p.slug]?.[0]||p.name}</strong><small>{choices[p.slug]?.[1]||'Check fit'}</small></span>
+    <span class="next" aria-hidden="true">→</span>
+  </a>)}
+</nav>
+<style>
+  .model-lane{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;margin:1.25rem 0 .25rem;max-width:62rem}
+  .model-lane a{display:flex;align-items:center;gap:10px;padding:.5rem .85rem .5rem .5rem;border-radius:16px;color:#0b2b44;background:linear-gradient(115deg,#fff 20%,#e6f5f6);box-shadow:0 8px 22px #01193238;text-decoration:none}
+  .model-lane a:is(:hover,:focus-visible){background:#d0f8ee;outline:3px solid #51d6c3;outline-offset:2px}
+  .model-lane img{border-radius:12px;mix-blend-mode:multiply;width:clamp(58px,6vw,80px);object-fit:contain}
+  .model-lane strong{display:block;font-size:clamp(1rem,1.5vw,1.19rem);line-height:1.2;letter-spacing:-.025em}
+  .model-lane small{display:block;font-size:.87rem;line-height:1.26;margin-top:3px;color:#345069}
+  .next{margin-left:auto;font-size:1.36rem;color:#006963}
+  @media(max-width:870px){.model-lane{grid-auto-flow:row;gap:7px;margin:.9rem 0 .15rem}.model-lane a{padding:.35rem .7rem .35rem .35rem;border-radius:12px}.model-lane img{width:48px;height:48px}}
+  @media(prefers-reduced-motion:no-preference){.model-lane a,.next{transition:transform .2s ease-out}.model-lane a:hover{transform:translateY(-2px)}.model-lane a:hover .next{transform:translateX(3px)}}
+</style>

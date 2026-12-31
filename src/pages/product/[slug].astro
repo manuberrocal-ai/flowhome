@@ -1,6 +1,9 @@
 ---
 import EditorialCitation from '../../components/EditorialCitation.astro';
+import ShoppingLimits from '../../components/ShoppingLimits.astro';
 import '../../styles/v9-product.css';
+import '../../styles/v17-product.css';
+import ModelEvidence from '../../components/ModelEvidence.astro';
 import {buyingBrief, documentedRole} from '../../lib/buying-fit';
 import { getCollection } from 'astro:content';
 import {isSearchOnly,sellerOptions} from '../../lib/amazon-options';
@@ -70,7 +73,7 @@ const wandSource = data.slug==='switchbot-blind-tilt' && data.model==='SwitchBot
   ? installation?.sources.find(source=>source.url.includes('/11696634725783-')) : undefined;
 const purpose = camera ? camera.summary : lamp==='bulb' ? 'Dim or change colors with Alexa or Google Home. Use an open E26 lamp, 120 V and 2.4 GHz Wi-Fi. Skip external dimmers.' : wandSource
   ? 'Tilts horizontal slats with a twist wand. It won’t raise a shade. Check the wand diameter first.'
-  : brief.use?.split(/(?<=[.!?])\s+/)[0];
+  : decision?.quickCheck ?? (forGarage ? 'Check your motor model before adding phone control.' : brief.use?.split(/(?<=[.!?])\s+/)[0]);
 const roleEvidence=documentedRole(data);
 const identityRows = getIdentityRows(data);
 const commerce = getCommerceData(data);
@@ -101,21 +104,30 @@ const specifications = categoryFeatures.filter((feature) => !ecosystemFeatures.s
 const verifiedNotices = verifiedCompatibility.notices;
 ---
 <ProductLayout product={data} compactPurchasePanel>
-  <article class="v7-profile v9-profile space-y-8" data-compatibility-product={data.slug}>
+  <article class="v7-profile v9-profile v17-profile space-y-8" data-compatibility-product={data.slug}>
     <AffiliateDisclosure />
 
-    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="product-profile-name">
-      <header class="border-b border-slate-200 px-6 py-5 md:px-8 md:py-6">
-        <p class="text-sm font-black uppercase tracking-[0.18em] text-blue-700">{forGarage?'US · Add-on controller':data.brand+' - '+categoryLabel}</p>
-        <h1 id="product-profile-name" class="mt-2 text-3xl font-black leading-tight text-slate-950 sm:text-4xl">{data.name}</h1>
-        <div class="fit-snapshot">
-          <div>{forGarage?<p>Keep your existing motor and add phone control. Check its brand and model number first.</p>:purpose && <p>{purpose}</p>}
-            {hub && <a href={hubGuidePath+'#'+hub.id}>{hub.task} →</a>}
-            {lamp && <a href={lampGuide+'#lamp-'+lamp}>Check my lamp →</a>}
-            {showPair && <a href={c120Path} data-fh-track="compare_open" data-cta-position="c120_profile">Compare both C120 cameras →</a>}
-            {!showPair && !lamp && !hub && !wandSource && !forGarage && <a href="#buying-context">Check fit &amp; requirements ↓</a>}
+    <section class="model-cover" aria-labelledby="product-profile-name">
+      <ShoppingLimits scope="model" systems={documentedRole(data)?.systems} effort={installation?.assessment}/>
+      <header class="model-head">
+        <div class="profile-intro">
+          <p class="text-sm font-black uppercase tracking-[0.18em] text-blue-700">{forGarage?'US · Add-on controller':data.brand+' · '+categoryLabel}</p>
+          <h1 id="product-profile-name" class="mt-2 text-3xl font-black leading-tight text-slate-950 sm:text-4xl">{data.name}</h1>
+          <figure class="model-stage" data-image-fallback-scope>
+            <img src={productImage} srcset={getProductDetailSet(data)}
+              sizes="(min-width: 1100px) 440px, (min-width: 768px) 40vw, 210px"
+              alt={productImageAlt} width="500" height="500" loading="eager" decoding="async"
+              fetchpriority="high" data-fallback-src={fallbackImage} />
+            <figcaption data-kind={productImageKind} data-image-source-caption>{sourceLabel}</figcaption>
+          </figure>
+          <div class="fit-snapshot">
+            <div>{purpose && <p>{purpose}</p>}
+              {hub && <a href={hubGuidePath+'#'+hub.id}>{hub.task} →</a>}
+              {lamp && <a href={lampGuide+'#lamp-'+lamp}>Check my lamp →</a>}
+              {showPair && <a href={c120Path} data-fh-track="compare_open" data-cta-position="c120_profile">Compare both C120 cameras →</a>}
+              {!showPair && !lamp && !hub && !wandSource && !forGarage && <a href="#buying-context">Check fit &amp; requirements ↓</a>}
+            </div>
           </div>
-          <img src={productImage} srcset={getProductDetailSet(data)} sizes="112px" width="112" height="112" alt="" />
         </div>
         {forGarage && <GarageCheck/>}
         {wandSource && <details class="wand-check" id="measure-wand" data-wand-check>
@@ -133,6 +145,7 @@ const verifiedNotices = verifiedCompatibility.notices;
             </svg>
             <p>Measure straight across the twist wand in millimeters. Check every blind you want to tilt. Vertical slats, lift cords and roller shades need a different mechanism.</p>
           </div>
+          <p class="mt-2 text-sm">Using an inch ruler? Multiply inches by 25.4. For example, ¼ in is 6.35 mm. Use the exact measurement before choosing a fitting.</p>
           <label data-wand-field hidden>Wand diameter (mm)
             <input type="text" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="wand-feedback" placeholder="e.g. 8.5"/>
           </label>
@@ -141,12 +154,22 @@ const verifiedNotices = verifiedCompatibility.notices;
           <a class="wand-options" href="/plans/automate-blinds/#window-types">Compare window types</a>
           <a href={wandSource.url} target="_blank" rel="noopener noreferrer">SwitchBot sizing guide ↗</a>
         </details>}
-        <div id="store-choices" data-product-card-slug={data.slug}>
-          <div data-local-offer data-offer-model={data.model} data-offer-brand={data.brand} hidden></div>
-        </div>
+        {wandSource && <div data-wand-hold-notice hidden>
+          <p></p>
+          <button type="button" data-wand-edit aria-controls="measure-wand">Edit measurement</button>
+          <a href="/plans/automate-blinds/#window-types">Compare window types →</a>
+        </div>}
         <div class="profile-shortcut">
           <p class="pack-note" data-package>{brief.pack}</p>
           <a class="editorial-button" href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-product-slug={data.slug} data-category={data.category} data-cta-position="profile_first" aria-label={isSearchOnly(data)?'Search Amazon for Google Nest Hub (2nd gen)':undefined}>{isSearchOnly(data)?'Search Amazon':'Check price on Amazon'} ↗</a>
+           <button type="button" class="model-save inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 hover:bg-slate-50"
+             data-flow-cart-add data-asin={data.asin} data-slug={data.slug} data-product-slug={data.slug}
+             data-category={data.category} data-cta-position="product_profile_list" data-fh-track="list_add"
+             data-name={data.name} data-image={productImage} data-url={`/product/${data.slug}/`}
+             aria-label={`Add to list: ${data.name}`} aria-pressed="false" title="Add to list">
+             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
+             <span class="product-card-side-action-label">Add to list</span>
+           </button>
           {isSearchOnly(data) && <p class="seller-notice">We may earn a commission if you buy through this link.</p>}
           {alternative && <details class="model-options">
             <summary>Can’t find this model?</summary>
@@ -156,37 +179,24 @@ const verifiedNotices = verifiedCompatibility.notices;
               data-fh-amazon-cta data-cta-position="model_options" data-product-slug={data.slug} data-category={data.category}>Search Amazon for {data.model} ↗</a>
           </details>}
           {forGarage && <a class="choose-compare" href="#garage-setup">See all 3 setup checks ↓</a>}
+          {data.category==='smart-thermostat' && <a class="choose-compare" href="/calculator/">Estimate savings with your bill →</a>}
           <a class="choose-compare" data-compare-return hidden={forGarage || showPair} href={'/compare/#pick-'+data.slug} data-fh-track="compare_open" data-cta-position="product_choose">{wandSource ? 'Do I need a hub?' : 'Compare another model'}</a>
           {canShowNest && <a class="choose-compare" href="#nest-view">Tapo on a Nest Hub · live view limits ↓</a>}
           {hub && <a class="choose-compare" href="#buying-context">Check fit &amp; requirements ↓</a>}
           {setupDestination && <a class="choose-compare" href={setupDestination}>Build a setup with this model →</a>}
         </div>
 
+        <div id="store-choices" data-product-card-slug={data.slug}>
+          <div data-local-offer data-offer-model={data.model} data-offer-brand={data.brand} hidden></div>
+        </div>
       </header>
+    </section>
+    <div class="model-research">
+      <RoomLink slug={data.slug} />
       {forGarage && <GarageGuide/>}
       {canShowNest && <C120Nest camera={tapo ? data : undefined}/>}
-      <div class="grid gap-0 md:grid-cols-[0.8fr_1.2fr] md:items-start">
-        <div class="relative flex flex-col justify-center bg-slate-50 p-5 pt-14 md:pt-16" data-image-fallback-scope>
-          <span class="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-slate-700 shadow-sm ring-1 ring-slate-200">{categoryLabel}</span>
-          <div class="flex h-44 items-center justify-center md:h-64">
-            <img
-              src={productImage}
-              srcset={getProductDetailSet(data)}
-              sizes="320px"
-              alt={productImageAlt}
-              class="max-h-full w-full object-contain"
-              width="500"
-              height="500"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-              data-fallback-src={fallbackImage}
-            />
-          </div>
-          <p class:list={["mt-3 text-center text-xs font-semibold", productImageKind === 'fallback' ? 'text-slate-500' : 'text-emerald-700']} data-image-source-caption>{sourceLabel}</p>
-          <RoomLink slug={data.slug} />
-        </div>
-        <div class="flex flex-col justify-center p-6 md:p-8">
+      <div class="model-review">
+        <div class="model-fit">
           <section id="buying-context" class="scroll-mt-24 text-sm leading-6 text-slate-700" aria-labelledby="buying-context-title" data-product-buying-context>
             <h2 id="buying-context-title" class="font-bold text-slate-950">{decision ? 'Is it right for your home?' : 'Before you shortlist this model'}</h2>
             {decision ? <>
@@ -204,6 +214,8 @@ const verifiedNotices = verifiedCompatibility.notices;
               </details>
             </> : <p class="mt-2">A model-specific buyer-fit summary is not yet available for {data.name}. Use the installation requirements and evidence below to check your intended setup; a category label alone does not establish a fit.</p>}
           </section>
+          <p class="model-cost"><strong>Ongoing costs</strong> {brief.cost}</p>
+          <ModelEvidence decision={decision} installation={installation} />
           {installation ? <div class="mt-4 border-l-2 border-blue-200 pl-4 text-sm leading-6 text-slate-700" data-product-setup-preview>
             <p class="font-bold text-slate-950">First setup check</p>
             <p class="mt-1">{installation.requirements[0]}</p>
@@ -216,7 +228,7 @@ const verifiedNotices = verifiedCompatibility.notices;
             <a class="underline" href={roleEvidence.source} rel="noopener noreferrer">Manufacturer documentation</a>
             {roleEvidence.setup && <a class="ml-3 underline" href={roleEvidence.setup} rel="noopener noreferrer">Setup instructions</a>}
           </aside>}
-          <p class="text-sm my-2"><strong>Ongoing costs</strong> · {brief.cost}</p>
+
           <details class="mt-4">
             <summary class="min-h-11 cursor-pointer rounded-sm py-2 text-sm font-bold text-slate-700">Catalog features and verification status</summary>
             <div class="mt-2 flex flex-wrap gap-2">
@@ -233,14 +245,7 @@ const verifiedNotices = verifiedCompatibility.notices;
 <p class="pack-note" data-package>{brief.pack}</p>
 <a href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="premium-action mt-6 inline-flex min-h-14 w-full items-center justify-center rounded-2xl px-6 py-4 text-center text-base font-black text-white transition focus:outline-none focus:ring-4 focus:ring-orange-300/50 sm:w-auto" aria-label={isSearchOnly(data)?'Search Amazon for '+data.name:`Check on Amazon: ${data.name}`} data-fh-amazon-cta data-product-slug={data.slug} data-category={data.category} data-discount={commerce.displayDiscountPct} data-cta-position="product_profile"><span class="amazon-cta-label">{isSearchOnly(data)?'Search':'Check on'} <span class="amazon-cta-word">Amazon<svg class="amazon-cta-smile" viewBox="0 0 64 18" aria-hidden="true"><path d="M9 5c12 9 31 10 46 1" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M50 3l7 2-4 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>
            <p class="mt-2 text-xs font-medium text-slate-500">Sponsored affiliate link - price and availability may change.</p>
-           <button type="button" class="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 hover:bg-slate-50"
-             data-flow-cart-add data-asin={data.asin} data-slug={data.slug} data-product-slug={data.slug}
-             data-category={data.category} data-cta-position="product_profile_list" data-fh-track="list_add"
-             data-name={data.name} data-image={productImage} data-url={`/product/${data.slug}/`}
-             aria-label={`Add to list: ${data.name}`} aria-pressed="false" title="Add to list">
-             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4V3Z" /></svg>
-             <span class="product-card-side-action-label">Add to list</span>
-           </button>
+
            {productComparisons.length > 0 && <nav class="mt-3" aria-label="Compare this model" data-product-comparison-links>
              {productComparisons.map((comparison) => <a href={`/compare/${comparison.slugs.join('-vs-')}/`} class="inline-flex min-h-11 items-center rounded-sm py-2 text-sm font-bold text-blue-700 underline underline-offset-4" data-fh-track="compare_open" data-cta-position="product_profile_compare">Compare: {comparison.slugs.filter(slug => slug !== data.slug).map(slug => allProducts.find(entry => entry.data.slug === slug)!.data.name).join(' / ')} →</a>)}
            </nav>}
@@ -248,10 +253,12 @@ const verifiedNotices = verifiedCompatibility.notices;
            <p class="mt-1 text-xs text-slate-500">Product data updated {data.dateUpdated}. This is not a human review.</p>
         </div>
       </div>
-    </section>
+    </div>
 
     <section class="prose prose-lg max-w-none rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 id="product-specifications" class="scroll-mt-24">Key specifications</h2>
+      <details class="profile-fold">
+        <summary>Features and technical details</summary>
       <p class="text-sm text-slate-600">These are category-relevant catalog entries, not independent verification of each feature. Check the model-specific sources and limitations below; missing information remains unverified.</p>
       <ul class="mt-2">
         <li><strong>Price:</strong> {commerce.displayPrice !== undefined ? `$${commerce.displayPrice} (checked ${commerce.priceLastCheckedLabel})` : 'Check price on Amazon'}</li>
@@ -259,6 +266,7 @@ const verifiedNotices = verifiedCompatibility.notices;
         {specifications.map((feature) => <li data-product-spec><strong>{feature.label}:</strong> {feature.value}</li>)}
       </ul>
 
+      </details>
       <details class="profile-fold">
         <summary>Connectivity &amp; platform evidence</summary>
       <section id="compatibility-checks" class="scroll-mt-24" aria-labelledby="compatibility-checks-title">
@@ -297,8 +305,8 @@ const verifiedNotices = verifiedCompatibility.notices;
       </section>
 
       </details>
-      <section id="installation-checks" class="scroll-mt-24" aria-labelledby="installation-title">
-        <h2 id="installation-title">Installation checks</h2>
+      <details class="profile-fold scroll-mt-24" id="installation-checks">
+        <summary id="installation-title">Installation checks &amp; sources</summary>
         {installation ? <>
           <p><strong>FlowHome setup assessment:</strong> {INSTALLATION_LABELS[installation.assessment]}. This is our estimate from the requirements below, not a hands-on test or a guarantee of difficulty.</p>
           <ul>{installation.requirements.map((requirement) => <li>{requirement}</li>)}</ul>
@@ -306,7 +314,7 @@ const verifiedNotices = verifiedCompatibility.notices;
           <ul class="text-sm">{installation.sources.map((source) => <li><EditorialCitation source={source} /> — consulted {source.accessedAt}.</li>)}</ul>
         </> : <p>Installation requirements are not yet verified for this catalog model. Check the exact variant and the manufacturer instructions before choosing it.</p>}
         <p class="text-sm text-slate-600">The Amazon ASIN, package contents and hardware revision have not been independently matched to these setup requirements. Confirm the exact listing before buying.</p>
-      </section>
+      </details>
 
       {data.compatibilityNotes.length > 0 && <aside class="not-prose mt-4 rounded-2xl bg-amber-50 p-5 text-sm leading-6 text-amber-950"><h2 class="font-bold">Compatibility conditions</h2><ul class="mt-2 list-disc pl-5">{data.compatibilityNotes.map((note) => <li>{note}</li>)}</ul></aside>}
       {verifiedNotices.length > 0 && (
@@ -368,12 +376,19 @@ const verifiedNotices = verifiedCompatibility.notices;
       compare.hidden=false;
       compare.href=back;
       compare.textContent='Return to my comparison';
+      const selection=new URL(back,location.origin).searchParams;
+      const current=profile.dataset.compatibilityProduct;
+      const other=selection.get('first')===current?selection.get('second'):selection.get('first');
+      if(current && other)Object.assign(compare.dataset,{fhTrack:'compare_open',ctaPosition:'pair_return',
+        productSlug:current,secondSlug:other});
     }
     const wand=profile.querySelector<HTMLDetailsElement>('[data-wand-check]');
     if(wand){
       const field=wand.querySelector<HTMLInputElement>('input')!;
       const note=wand.querySelector<HTMLElement>('#wand-feedback')!;
       const plan=wand.querySelector<HTMLAnchorElement>('.wand-plan')!;
+      const caution=profile.querySelector<HTMLElement>('[data-wand-hold-notice]')!;
+      const edit=caution.querySelector<HTMLButtonElement>('[data-wand-edit]')!;
       const messages={
         empty:'Nearby control uses Bluetooth. For remote access or an assistant, check a compatible hub.',
         invalid:'Enter a positive diameter in millimeters with up to three decimal places.',
@@ -384,9 +399,20 @@ const verifiedNotices = verifiedCompatibility.notices;
         const status=wandResult(field.value);
         note.textContent=messages[status];
         note.dataset.match=status;
-        plan.hidden=status==='unlisted'||status==='invalid';
+        const hold=status==='unlisted'||status==='invalid';
+        plan.hidden=hold;
+        document.body.toggleAttribute('data-wand-hold',hold);
+        caution.hidden=!hold;
+        caution.querySelector('p')!.textContent=status==='unlisted'
+          ? field.value.trim().replace(',','.')+' mm isn’t a listed size.'
+          : status==='invalid' ? 'Enter a valid diameter in mm.' : '';
         field.setAttribute('aria-invalid',String(status==='invalid'));
       }
+      edit.addEventListener('click',()=>{
+        wand.open=true;
+        field.focus();
+        field.select();
+      });
       wand.querySelector<HTMLElement>('[data-wand-field]')!.hidden=false;
       field.addEventListener('input',checkWand);
       window.addEventListener('pageshow',checkWand);

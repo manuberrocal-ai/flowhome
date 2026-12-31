@@ -118,7 +118,7 @@ test('A selected solar panel follows each curtain motor through partial prices a
   t.after(()=>{publishOffers([]);if(previous)globalThis.document=previous;else delete globalThis.document;});
   const plan=readSetup({fit:'curtain',mode:'blinds',room:'bedroom',windows:2,measured:true,extras:['solar'],ceiling:200});
   const offers=['curtain','solar'].map((key,index)=>({...accessories[key],brand:'SwitchBot',store:'SwitchBot',
-    currency:'USD',price:index===0?90:15,url:'https://merchant.example/'+key,validUntil:new Date(Date.now()+60000).toISOString()}));
+    currency:'USD',price:index===0?90:15,url:'https://merchant.example/'+key,observedAt:new Date().toISOString(),validUntil:new Date(Date.now()+60000).toISOString()}));
   publishOffers([offers[0]]);
   const partial=shoppingPlan(plan,[]);
   assert.deepEqual(partial.prices,[90,90,undefined,undefined]);

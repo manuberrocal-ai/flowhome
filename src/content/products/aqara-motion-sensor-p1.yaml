@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "MS-S02"
 decisionSummary:
+  quickCheck: "To trigger routines with motion, you’ll need an Aqara Zigbee 3.0 hub and the Aqara Home app."
   model: "MS-S02"
   market: US
   useCase: "Adding motion-triggered household routines through an Aqara Zigbee 3.0 hub and the Aqara Home app. The MS-S02 manual documents motion and ambient-light detection; check hub communication and the intended mounting position before relying on a routine."

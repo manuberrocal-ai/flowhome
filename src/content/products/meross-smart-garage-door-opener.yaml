@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "MSG100"
 decisionSummary:
+  quickCheck: "Check your motor model before adding phone control."
   model: "MSG100"
   market: US
   useCase: "Adding app control and open/closed status to an existing garage-door motor that passes Meross's exact-model compatibility check. Plan for power, a wired door sensor and 2.4 GHz Wi-Fi at the motor. MSG100 is an add-on controller, not a replacement motor."

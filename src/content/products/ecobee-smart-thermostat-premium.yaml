@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://www.ecobee.com/en-us/smart-thermostats/smart-thermostat-premium/"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "Want a sensor in a second room? Check your HVAC system and where you’d put the SmartSensor."
   model: "ecobee Smart Thermostat Premium"
   market: US
   useCase: "Consider Premium when a separate room SmartSensor serves a defined temperature-control need and your HVAC system passes the manufacturer's compatibility checks. Plan sensor placement and confirm the included sensor and installation accessories."

@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import { getProductImage } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails.js';
+const devices=(await getCollection('products')).map(({data:p})=>[p.slug,p.name,thumbnailPath(getProductImage(p),240)]);
+---
+<section class="recent-setup" aria-labelledby="recent-heading" data-v21-return data-v22-return data-models={JSON.stringify(devices)} hidden>
+  <div class="recent-inner">
+    <div class="recent-copy">
+      <div class="recent-kicker"><span aria-hidden="true"></span> Pick up where you left off</div>
+      <h2 id="recent-heading"></h2>
+      <p class="recent-filters"></p>
+      <div class="recent-links">
+        <a href="/products/" data-continue-results data-fh-track="device_select" data-cta-position="home_continue_catalog">Return to results →</a>
+        <a href="/compare/" data-recent-pair data-fh-track="compare_open" data-cta-position="home_continue_comparison" hidden>Compare matches</a>
+      </div>
+    </div>
+    <div class="recent-matches" hidden>
+      <div class="recent-art" aria-hidden="true"></div>
+      <div><strong></strong><p></p><a href="/products/" data-recent-device data-fh-track="device_select" data-cta-position="return_model" hidden>Check fit &amp; buying options&nbsp;→</a></div>
+    </div>
+    <div class="recent-actions">
+      <button type="button" data-more-stories aria-expanded="false" aria-controls="featured-stories">Browse featured devices</button>
+      <button type="button" data-forget-recent>Clear recent activity</button>
+    </div>
+  </div>
+</section>
+<script>
+  import {catalogUrl,describeCatalog,forgetCatalog,readCatalog} from '../lib/catalog-return';
+  import {activateComparison,comparisonUrl,previousComparison,rememberTask} from '../lib/compare-scope';
+  const block=document.querySelector<HTMLElement>('[data-v21-return]')!;
+  const featured=document.querySelector<HTMLElement>('[data-stories]')!;
+  const items=JSON.parse(block.dataset.models!) as [string,string,string][];
+  const title=block.querySelector<HTMLElement>('#recent-heading')!;
+  const more=block.querySelector<HTMLButtonElement>('[data-more-stories]')!;
+  const clear=block.querySelector<HTMLButtonElement>('[data-forget-recent]')!;
+  const model=(slug:string)=>items.find(row=>row[0]===slug);
+  function expand(show:boolean){
+    featured.hidden=!show;
+    // The page's single accessible heading lives inside the cover on a first visit.
+    title.setAttribute('role','heading');
+    title.setAttribute('aria-level',show?'2':'1');
+    more.setAttribute('aria-expanded',String(show));
+    more.textContent=show?'Hide featured devices':'Browse featured devices';
+  }
+  function refresh(){
+    const context=readCatalog();
+    const pair=previousComparison();
+    const first=pair && model(pair.first);
+    const second=pair?.second && model(pair.second);
+    const canCompare=!!(pair && first && second);
+    block.hidden=!context && !first;
+    if(block.hidden){expand(true);return;}
+    const fromCatalog=context && describeCatalog(context);
+    const matches=(context?.models??(pair?[pair.first,pair.second??'']:[])).flatMap(slug=>{
+      const item=model(slug);return item?[item]:[];
+    });
+    title.textContent=fromCatalog?.title??(canCompare?'Compare these devices':'Your recent device');
+    const label=block.querySelector<HTMLElement>('.recent-filters')!;
+    label.textContent=fromCatalog?.filters.join(' · ') || fromCatalog?.tip || 'Review installation and what comes in the box.';
+    const primary=block.querySelector<HTMLAnchorElement>('[data-continue-results]')!;
+    primary.href=context?catalogUrl(context):canCompare && pair?comparisonUrl(pair):'/product/'+first![0]+'/';
+    primary.textContent=context?(context.count?'Return to results →':'Review filters →'):canCompare?'Compare devices →':'View device →';
+    const other=block.querySelector<HTMLAnchorElement>('[data-recent-pair]')!;
+    other.hidden=!context||!pair||!first;
+    if(first && pair){
+      other.href=canCompare?comparisonUrl(pair):'/product/'+first[0]+'/';
+      other.textContent=canCompare?'Compare matches ↗':'Recent device ↗';
+      other.setAttribute('aria-label',canCompare && second?'Compare: '+first[1]+' and '+second[1]:'Recent device: '+first[1]);
+      other.hidden ||= !canCompare && matches.length===1 && matches[0][0]===first[0];
+    }
+    const card=block.querySelector<HTMLElement>('.recent-matches')!;
+    const shortcut=card.querySelector<HTMLAnchorElement>('[data-recent-device]')!;
+    shortcut.hidden=!context || context.count!==1 || matches.length!==1;
+    if(!shortcut.hidden){
+      shortcut.href='/product/'+matches[0][0]+'/';
+      shortcut.dataset.productSlug=matches[0][0];
+    }
+    const art=card.querySelector('.recent-art')!;
+    card.hidden=!matches.length;
+    art.replaceChildren();
+    for(const [, ,src] of matches.slice(0,2)){
+      const img=new Image(96,96);img.alt='';img.src=src;art.append(img);
+    }
+    card.querySelector('strong')!.textContent=context?'Catalog · '+context.count+(context.count===1?' match':' matches'):'Recently viewed';
+    card.querySelector('p')!.textContent=matches.slice(0,2).map(item=>item[1]).join('  /  ')+(matches.length>2?' + '+(matches.length-2)+' more':'');
+    expand(!!location.hash && location.hash!=='#recent-heading');
+  }
+  more.addEventListener('click',()=>expand(!!featured.hidden));
+  clear.addEventListener('click',()=>{
+    forgetCatalog();rememberTask();activateComparison();
+    document.dispatchEvent(new Event('flowhome:journey-reset'));
+    refresh();
+    const heading=featured.querySelector('h1')!;
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+  });
+  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden && !block.hidden && !readCatalog() && !previousComparison())refresh()});
+  refresh();
+</script>

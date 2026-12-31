@@ -1,9 +1,13 @@
-﻿---
+---
 import '../styles/global.css';
 import '../styles/editorial.css';
 import '../styles/v4.css';
 import '../styles/choice.css';
+import '../styles/v17-catalog.css';
+import '../styles/v19.css';
+import '../styles/v22.css';
 import LiveCatalog from '../components/LiveCatalog.astro';
+import ShoppingGuard from '../components/ShoppingGuard.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
@@ -128,15 +132,16 @@ html[data-flowhome-consent="accepted"] [data-consent-banner]:not([data-consent-b
       }
       <ConsentBanner />
     <main id="main-content" tabindex="-1" class="flex-1 w-full max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <ShoppingGuard />
       <slot />
     </main>
     <Footer />
-    {!isCartPage && (
+    {!isCartPage && !['/compare','/compare/'].includes(Astro.url.pathname) && (
       <div class="flow-cart-dock" data-flow-cart-dock hidden aria-live="polite">
-        <div class="flow-cart-dock__summary"><span data-flow-cart-count>0</span> saved for comparison.</div>
+        <div class="flow-cart-dock__summary">Saved · <span data-flow-cart-count>0</span></div>
         <div class="flow-cart-dock__actions">
           <a href="/cart/" class="flow-cart-dock__review">Review list</a>
-          <button type="button" class="flow-cart-dock__clear" data-flow-cart-clear>Clear</button>
+          <button type="button" class="flow-cart-dock__clear" data-flow-cart-clear>Clear devices</button>
         </div>
       </div>
     )}

@@ -1,4 +1,4 @@
-﻿---
+---
 import { getCollection } from 'astro:content';
 import SearchPaths from '../../components/SearchPaths.astro';
 import WindowPaths from './_WindowPaths.astro';
@@ -7,6 +7,12 @@ import {rentalFit} from '../../lib/rental-fit';
 import {getCommerceData} from '../../lib/commerce-data';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import CardCompare from '../../components/CardCompare.astro';
+import { cardComparisons } from '../../lib/card-compare';
+import CatalogNeeds from '../../components/CatalogNeeds.astro';
+import RecordingOptions from '../../components/RecordingOptions.astro';
+import { cameraFit } from '../../lib/camera-intent';
+import { needForProduct } from '../../lib/catalog-needs';
 import LiveCatalog from '../../components/LiveCatalog.astro';
 import { getCategoryLabel } from '../../lib/product-art';
 import { getInstallationEvidence } from '../../lib/product-installation';
@@ -15,43 +21,60 @@ const products = (await getCollection('products'))
   .filter((product) => product.data.catalogActive)
   .sort((a, b) => a.data.name.localeCompare(b.data.name, 'en') || a.id.localeCompare(b.id, 'en'));
 const categories = [...new Set(products.map((product) => product.data.category))].sort();
+const compareModels = cardComparisons(products.map(product => product.data));
 const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', 'smart-plug', 'robot-vacuum', 'smart-hub'] as const).filter(category => categories.includes(category));
 ---
 <BaseLayout title="Smart Home Products, Research & Buying Guides | FlowHome" description="Research smart-home products and buying guides by category, documented requirements, and practical setup considerations." canonicalURL="https://flowhome.dev/products/">
   <section id="directory" class:list={["scroll-mt-24","catalog-intro"]} aria-label="Product directory">
     <div class="catalog-heading">
       <div>
-        <p class="catalog-eyebrow">Find your next smart-home device</p>
-        <h1>Choose for <span>your home.</span></h1>
-        <p class="catalog-description">Explore <span data-catalog-total>{products.length}</span> devices. Understand the setup. Save the ones worth a closer look.</p>
+        <h1><span class="catalog-title-prefix">Smart home </span><span>devices</span></h1>
+        <p class="catalog-description">Search <span data-catalog-total>{products.length}</span> devices by task, brand or model.</p>
       </div>
       <nav class="catalog-tools" aria-label="Shopping tools">
-        <a href="/quiz/" data-catalog-quiz><span>Not sure where to start?</span><strong>Find my setup <span aria-hidden="true">↗</span></strong></a>
-        <a href="/compare/">Compare models <span aria-hidden="true">↗</span></a>
+        <a href="/quiz/" data-catalog-quiz>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 14l2 2 4-5"/></svg>
+          <span class="catalog-tool-label">Find my setup</span><span class="catalog-tool-short">Quiz</span>
+        </a>
+        <a href="/compare/" data-catalog-compare>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6v14H3zM15 5h6v14h-6zM12 2v20"/></svg>
+          <span class="catalog-tool-label">Compare models</span><span class="catalog-tool-short">Compare</span>
+        </a>
       </nav>
     </div>
-    <div class="catalog-filter-bar" data-catalog-controls hidden>
-      <label class="text-sm font-bold">Search products
-        <input id="catalog-search" type="search" maxlength="120" placeholder="Try Kasa, a model, or smart lighting" class="catalog-field" />
+    <CatalogNeeds products={products} />
+    <div data-catalog-controls hidden>
+    <div class="catalog-filter-bar">
+      <label class="catalog-search-field">
+        <span class="sr-only">Search products</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="catalog-search" type="search" maxlength="120" placeholder="Try “outdoor camera” or a model" class="catalog-field" />
       </label>
-      <label class="text-sm font-bold">Category
+      <div class="catalog-selects">
+      <label><span class="sr-only">Category</span>
         <select id="catalog-category" class="catalog-field">
-          <option value="">All categories</option>
+          <option value="">All types</option>
           {categories.map(category => <option value={category}>{getCategoryLabel(category)}</option>)}
         </select>
       </label>
-      <label class="text-sm font-bold">Setup effort
+      <label><span class="sr-only">Setup effort</span>
         <select id="catalog-installation" class="catalog-field">
-          <option value="">Any setup</option>
+          <option value="">Setup</option>
           <option value="plug-and-play">Power and app setup</option>
           <option value="light-setup">Mounting or guided setup</option>
           <option value="advanced">Wiring / detailed checks</option>
         </select>
       </label>
-      <button id="catalog-reset" type="button" class="catalog-reset" disabled>Clear filters</button>
+      </div>
     </div>
-    <details id="more-filters" class="mt-3 text-sm">
-      <summary class="cursor-pointer py-3 font-semibold">Room, task &amp; system<span id="price-summary" hidden> · Verified price</span></summary>
+    <div class="catalog-refine">
+      <button id="catalog-reset" type="button" class="catalog-reset" disabled>Clear filters</button>
+    <details id="more-filters" class="text-sm">
+      <summary class="cursor-pointer font-semibold">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></svg>
+        <span>More filters<span id="price-summary" hidden> · Verified price</span></span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      </summary>
       <div class="grid gap-3 sm:grid-cols-3">
         <label>Room or task<select id="catalog-task" class="catalog-field">
           <option value="">Any task</option><option value="blinds">Automate blinds</option><option value="lamp">Lamp control</option><option value="cleaning">Clean floors</option>
@@ -66,24 +89,29 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         </select></label>
         <p id="price-coverage" role="status" class="self-center rounded-xl px-3 py-2 text-sm leading-5" hidden></p>
       </div>
-      <p class="py-2">Counts keep your other filters. System matches require a documented function. Models with missing information appear separately.</p>
+      <p class="py-2">Counts keep your other filters. System matches require a documented function. Models with missing information appear separately. Setup labels are estimates, not compatibility guarantees.</p>
     </details>
+    </div>
+    </div>
     <div class="catalog-quick-filters" aria-label="Quick category filters" data-catalog-quick-filters hidden>
       <button type="button" data-catalog-category="" aria-pressed="true">All categories</button>
       {quickCategories.map(category => <button type="button" data-catalog-category={category} aria-pressed="false">{getCategoryLabel(category)}</button>)}
     </div>
   </section>
   <LiveCatalog />
-  <section class="mt-5" aria-label="Product results" data-commerce-catalog>
+  <section class="mt-2" id="catalog-results" tabindex="-1" aria-label="Product results" data-commerce-catalog>
     <div class="catalog-result-heading">
       <p id="catalog-count" role="status" class="text-sm font-bold">{products.length} products</p>
       <a class="min-h-11 inline-flex items-center font-bold text-teal-800 underline" href="#directory" id="return-filters">Change filters ↑</a>
+      <p class="catalog-commerce-note">Confirm fit and price with the seller.<span> Setup labels are estimates, not compatibility guarantees.</span></p>
       <p id="catalog-order-label" class="text-sm text-slate-600">A–Z · Not a rating-based ranking</p>
     </div>
+    <p id="catalog-active" hidden></p>
+    <button id="remove-typed-budget" hidden type="button" class="min-h-11 text-sm font-bold text-teal-900 underline">Remove price from search</button>
     <label id="stock-control" hidden><input id="stock-only" type="checkbox" /> In stock at last check <small></small></label>
-    <p class="catalog-commerce-note">Confirm current prices at the linked retailer. Setup labels are editorial assessments, not compatibility guarantees.</p>
     <a id="catalog-category-guide" class="catalog-category-guide" hidden>Read this category’s buying guide <span aria-hidden="true">→</span></a>
     <WindowPaths />
+    <RecordingOptions />
     <div data-rental-link hidden class="my-3 rounded-xl bg-teal-50 px-4 py-2 text-sm text-slate-900">
       Check placement and property rules first. For chargers, measure the open floor space.
       <a class="editorial-link" href="/best/best-smart-home-devices-for-renters/">Check my rental setup →</a>
@@ -108,10 +136,15 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     </div>
     <div class="catalog-results-grid grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {products.map(product => <div data-catalog-item data-slug={product.data.slug} data-asin={product.data.asin} data-systems={documentedRole(product.data)?.systems}
+        data-home-need={needForProduct(product.data)}
+        data-camera-fit={cameraFit(product.data)} data-wifi={product.data.wifi ? "true" : undefined}
         data-rental={rentalFit(product.data)?.kind}
         data-price={getCommerceData(product.data).displayPrice} data-until={getCommerceData(product.data).priceExpiresAt}
-        data-name={product.data.name} data-brand={product.data.brand} data-model={product.data.model} data-category={product.data.category} data-installation={getInstallationEvidence(product.data)?.assessment ?? ''}><ProductCard product={product} commerceSlots /></div>)}
+        data-name={product.data.name} data-brand={product.data.brand} data-model={product.data.model} data-category={product.data.category} data-installation={getInstallationEvidence(product.data)?.assessment ?? ''}>
+        <ProductCard product={product} commerceSlots compareTarget={compareModels.get(product.data.slug)?.choices[0]} />
+      </div>)}
     </div>
+    <CardCompare models={compareModels} />
     <button type="button" id="catalog-more" hidden class="editorial-button mt-5">Show more devices</button>
   </section>
   <SearchPaths />
@@ -135,6 +168,13 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
 
   <script>
     import {trackEvent} from '../../lib/analytics';
+    import {catalogResume,saveCatalog,forgetCatalog} from '../../lib/catalog-return';
+    import {budgetIntent,itemCap} from '../../lib/buyer-budget';
+    import {requestedPair,quizCameraContext} from '../../lib/catalog-filter.js';
+    import {rememberTask} from '../../lib/compare-scope';
+    import { needForProduct, readNeed, readPower, powerChoices, writeNeed } from '../../lib/catalog-needs';
+    import { cameraFeatures, showRecordingOptions } from '../../lib/camera-intent';
+    import { cameraQuery } from '../../lib/catalog-filter.js';
     import {neutralOfferPage} from '../../lib/cj-switchbot-link';
     import { catalogDecision, rentalGoal, matchesCatalogQuery, readCatalogFilters, writeCatalogFilters, isWindowSearch, updateWindowPaths, windowSearchSystem, windowLink } from '../../lib/catalog-filter.js';
     import { priceFeedback, showPricePaths, showPending, showSuggestions, updateChoiceCounts } from '../../lib/catalog-feedback.js';
@@ -152,6 +192,12 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     if (search && category && installation && reset && count && empty && controls) {
       const extras = ['task','system','limit'].map(k => document.querySelector<HTMLSelectElement>('#catalog-'+k)!);
       const [task,system,limit] = extras;
+      const modal=document.querySelector<HTMLElement>('#catalog-comparison');
+      const pairs=new Map<string,string[]>((JSON.parse(modal?.dataset.compareModels||'[]') as {slug:string;choices:{slug:string}[]}[]).map(m=>[m.slug,m.choices.map(c=>c.slug)]));
+      const addLimit=(raw:string|null)=>{
+        const cap=itemCap(raw);
+        if(cap && ![...limit.options].some(item=>item.value===String(cap)))limit.add(new Option('Up to $'+cap,String(cap)));
+      };
       const priceFilter = document.querySelector<HTMLElement>('#price-filter')!;
       const priceSummary = document.querySelector<HTMLElement>('#price-summary')!;
       const priceNote = document.querySelector<HTMLElement>('#price-coverage')!;
@@ -163,34 +209,98 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
       const stockControl=document.querySelector<HTMLLabelElement>('#stock-control')!;
       let shown=Number(history.state?.catalogShown) || 6;
       const allowedCategories = [...category.options].map(option => option.value);
+      const needs = [...document.querySelectorAll<HTMLAnchorElement>('[data-catalog-need]')];
+      const needGuides = [...document.querySelectorAll<HTMLElement>('[data-need-guide]')];
+      const chooser = document.querySelector<HTMLElement>('[data-needs-chooser]');
+      const strip = chooser?.querySelector<HTMLElement>('#need-strip');
+      const pager = chooser?.querySelector<HTMLButtonElement>('.need-pager');
+      const showChoice = (link?:HTMLAnchorElement) => {
+        if (!link || !strip || strip.scrollWidth <= strip.clientWidth) return;
+        const x = link.offsetLeft - needs[0].offsetLeft;
+        if (x + 1 < strip.scrollLeft || x + link.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft=x;
+      };
+      if (pager && strip) {
+        const labelPager = () => {
+          const last = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 5;
+          pager.setAttribute('aria-label',last ? 'First tasks' : 'More tasks');
+          pager.toggleAttribute('data-first',last);
+        };
+        pager.hidden=false;
+        pager.addEventListener('click',()=>{
+          const next=needs.find(link=>link.offsetLeft >= strip.scrollLeft + strip.clientWidth - 3);
+          strip.scrollLeft = next && !pager.hasAttribute('data-first') ? next.offsetLeft-needs[0].offsetLeft : 0;
+          labelPager();
+        });
+        const lastChoice = needs.at(-1);
+        if (lastChoice && typeof IntersectionObserver!=='undefined') {
+          new IntersectionObserver(labelPager,{root:strip,threshold:1}).observe(lastChoice);
+        }
+        if (typeof ResizeObserver!=='undefined') new ResizeObserver(()=>{
+          showChoice(needs.find(link=>link.hasAttribute('aria-current')));
+          labelPager();
+        }).observe(strip);
+      }
+      const powerButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-porch-power]')];
+      const powerTip = document.querySelector<HTMLElement>('[data-need-tip="porch"]');
+      const currentPower = () => powerButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.porchPower ?? '';
+      const selectPower = (value='') => {
+        for (const button of powerButtons) button.setAttribute('aria-pressed', String(button.dataset.porchPower===value));
+        const tip = powerChoices.find(choice=>choice.key===value)?.note ?? powerTip?.dataset.defaultTip;
+        if (powerTip && tip && powerTip.textContent!==tip) powerTip.textContent=tip;
+      };
+      const selectNeed = (key:string, power='') => {
+        selectPower(key==='porch' ? power : '');
+        for (const link of needs) {
+          if (link.dataset.catalogNeed === key) link.setAttribute('aria-current','true');
+          else link.removeAttribute('aria-current');
+        }
+        for (const note of needGuides) note.toggleAttribute('data-selected',note.dataset.needGuide === key);
+        showChoice(needs.find(link => link.dataset.catalogNeed === key));
+        document.dispatchEvent(new Event('flowhome:catalog-need'));
+      };
       const restore = () => {
         shown=Number(history.state?.catalogShown) || 6;
         const filters = readCatalogFilters(location.search, [...category.options].map(option => option.value));
         const params = new URLSearchParams(location.search);
+        selectNeed(needs.find(link=>location.hash==='#'+link.id)?.dataset.catalogNeed ?? readNeed(params)?.key ?? '',readPower(params));
+        addLimit(params.get('limit'));
         extras.forEach(el=>{ el.value=params.get(el.id.slice(8)) || ''; if(!el.value) el.value=''; });
         if(extras.some(el=>el.value)) document.querySelector<HTMLDetailsElement>('#more-filters')!.open=true;
+        const resume=catalogResume(params);
+        stock.checked=params.get('stock')==='1';
+        if(resume) {
+          shown=resume.shown;
+          params.delete('resume');
+          const route=location.pathname+(params.size?'?'+params:'')+location.hash;
+          try {history.replaceState({...history.state,catalogShown:shown,localTerm:resume.filters.query},'',route);}catch{/* No writable history. */}
+        }
         const saved = history.state?.catalogTerm;
-        search.value = filters.query || (import.meta.env.PUBLIC_US_OFFERS_PID && typeof saved==='string' ? saved.slice(0,120) : '');
+        search.value = filters.query || resume?.filters.query || (typeof history.state?.localTerm==='string'?history.state.localTerm.slice(0,120):'') || (import.meta.env.PUBLIC_US_OFFERS_PID && typeof saved==='string' ? saved.slice(0,120) : '');
         category.value = filters.category;
         installation.value = filters.installation;
       };
       const update = () => {
+        const need = document.querySelector<HTMLAnchorElement>('[data-catalog-need][aria-current="true"]');
+        const needKey = need?.dataset.catalogNeed;
+        const power = needKey==='porch' ? currentPower() : '';
+        const intent=budgetIntent(search.value,limit.value);
         const rentalLink=document.querySelector<HTMLElement>('[data-rental-link]');
         if(rentalLink)rentalLink.hidden=task.value!=='rental';
         const panel = document.querySelector<HTMLElement>('[data-window-paths]');
         const windowQuery = isWindowSearch(search.value);
-        const selectedSystem = system.value || (windowQuery ? windowSearchSystem(search.value) : '');
+        const selectedSystem = system.value || windowSearchSystem(intent.query);
         for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-card-wand]')) {
           link.href=windowLink('wand',selectedSystem);
           link.hidden=selectedSystem==='smartthings';
         }
-        if (panel) updateWindowPaths(panel, task.value==='blinds' || category.value==='smart-blinds' || windowQuery, selectedSystem);
+        if (panel) updateWindowPaths(panel, needKey==='blinds' || task.value==='blinds' || category.value==='smart-blinds' || windowQuery, selectedSystem);
         const quiz = document.querySelector<HTMLAnchorElement>('[data-catalog-quiz]');
         if (quiz) {
           const query = new URLSearchParams();
           const goals:Record<string,string> = {living:'entertainment',cleaning:'cleaning',lamp:'comfort',entry:'security',energy:'energy',blinds:'comfort'};
-          const goal = task.value==='rental' ? rentalGoal(category.value) : goals[task.value];
+          const goal = task.value==='rental' ? rentalGoal(category.value) : goals[task.value] || need?.dataset.goal;
           if (goal) query.set('goal',goal);
+          if (!task.value && need?.dataset.space) query.set('space',need.dataset.space);
           if (['lamp','rental','blinds'].includes(task.value)) query.set('space',task.value);
           const focus:Record<string,string> = {'smart-blinds':'blinds','air-purifier':'air','smart-lock':'lock','security-camera':'camera','video-doorbell':'doorbell'};
           const space = focus[category.value] || (!category.value && windowQuery ? 'blinds' : '');
@@ -198,8 +308,13 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
             query.set('goal',['air','blinds'].includes(space)?'comfort':'security');
             query.set('space',space);
           }
+          const camera=quizCameraContext(intent.query,needKey,power);
+          if(camera && (!query.has('space')||query.get('space')===camera.space) && (!query.has('goal')||query.get('goal')==='security')){
+            query.set('goal','security');
+            for(const [key,value] of Object.entries(camera))if(value)query.set(key,value);
+          }
           if (selectedSystem) query.set('ecosystem',selectedSystem);
-          if (limit.value) query.set('budget','under'+limit.value);
+          if (intent.limit) query.set('budget','under'+intent.limit);
           if (installation.value) query.set('installation',installation.value);
           quiz.href = '/quiz/' + (query.size ? '?' + query : '');
         }
@@ -212,14 +327,21 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         const requestedCategory = new URLSearchParams(location.search).get('category');
         if (!category.value && requestedCategory && !allowedCategories.includes(requestedCategory)
           && [...category.options].some(option => option.value === requestedCategory)) category.value = requestedCategory;
+        // Scope evidence, counts, alternatives and pagination to the same task.
+        const candidates = items.filter(item => {
+          const relevant = (!needKey || (item.dataset.homeNeed || needForProduct(item.dataset)) === needKey)
+            && (!power || power==='unsure' || cameraFeatures(item.dataset)?.power===power);
+          if (!relevant) item.hidden=true;
+          return relevant;
+        });
         const stocked=new Set(items.filter(item=>[...item.querySelectorAll<HTMLElement>('.verified-offer[data-price], [data-private-store-check], [data-verified-stock]')]
           .some(el=>Date.parse(el.dataset.expiresAt||'')>Date.now() && (el.matches('.verified-offer') || el.querySelector('.sb-in')))));
-        stockControl.hidden=!stocked.size;
+        stockControl.hidden=!stocked.size || (!stock.checked && !candidates.some(item=>stocked.has(item)));
         if(!stocked.size) stock.checked=false;
         stockControl.querySelector('small')!.textContent=document.querySelector('[data-private-store-check]')?'Private preview · Includes non-affiliate store checks':'';
-        const selection = {query:search.value, category:category.value, installation:installation.value,
-          task:task.value, system:system.value, limit:limit.value, stock:stock.checked};
-        const rows = items.map(item => {
+        const selection = {query:intent.query, category:category.value, installation:installation.value,
+          task:task.value, system:system.value, limit:intent.limit, stock:stock.checked};
+        const rows = candidates.map(item => {
           const d=item.dataset;
           const live=item.querySelector<HTMLElement>('[data-local-offer] [data-price], .verified-offer[data-price]');
           const price = live && Date.parse(live.dataset.expiresAt || '') > Date.now() ? Number(live.dataset.price) : Date.parse(d.until || '') > Date.now() ? Number(d.price) : NaN;
@@ -240,6 +362,43 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         const narrow = window.matchMedia('(max-width: 600px)').matches;
         const matches=items.filter(item=>!item.hidden);
         const visible=matches.length;
+        const recording = document.querySelector<HTMLElement>('[data-recording-options]');
+        if (recording) showRecordingOptions(recording,matches.map(item=>item.dataset.cameraFit),!!cameraQuery(intent.query)?.local);
+        document.getElementById('remove-typed-budget')!.hidden=!intent.fromText;
+        items[0]?.parentElement?.toggleAttribute('data-one-match',visible===1);
+        items[0]?.parentElement?.toggleAttribute('data-two-matches',visible===2);
+        const label=document.getElementById('catalog-active');
+        if(label){
+          const active=[need?.textContent?.trim(),power?powerButtons.find(b=>b.dataset.porchPower===power)?.textContent?.trim():'',
+            ...[category,installation,task,system].filter(el=>el.value).map(el=>el.selectedOptions[0]?.textContent?.replace(/\s*\(\d+\)$/,'').trim()),
+            intent.limit?'Up to $'+intent.limit:'',
+            stock.checked?'In stock at last check':''].filter(Boolean);
+          label.hidden=!active.length;
+          label.textContent=active.join('  ·  ');
+        }
+        if(needKey || selection.query.trim() || selection.category || selection.task || selection.system ||
+          selection.limit || selection.installation || selection.stock){
+          rememberTask(needKey||'',power);
+          saveCatalog(needKey,power,selection,matches.map(item=>item.dataset.slug||''),shown);
+        }
+        const pairDialog=document.querySelector<HTMLElement>('#catalog-comparison');
+        if(pairDialog){
+          const requested=requestedPair(matches.map(item=>item.dataset),intent.query,(id:string)=>pairs.get(id)??[]);
+          if(requested){
+            pairDialog.dataset.pairFirst=requested[0];
+            pairDialog.dataset.pairSecond=requested[1];
+          }else{
+            delete pairDialog.dataset.pairFirst;
+            delete pairDialog.dataset.pairSecond;
+          }
+          // Collect all filtered matches before mobile pagination, not just the
+          // first six. Explicit filters are never relaxed by the comparator.
+          if(needKey || selection.query.trim() || selection.category || selection.task || selection.stock ||
+             selection.system || selection.limit || selection.installation){
+            pairDialog.dataset.matches=matches.map(item=>item.dataset.slug).filter(Boolean).join('.');
+          }else delete pairDialog.dataset.matches;
+          pairDialog.dispatchEvent(new Event('flowhome:matches'));
+        }
         matches.forEach((item,index)=>{if(narrow && index>=shown) item.hidden=true;});
         more.hidden = !narrow || visible<=shown;
         more.textContent = 'Show more devices ('+Math.max(0,visible-shown)+' left)';
@@ -259,9 +418,9 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
           if (reason) reason.textContent = feedback.reason || (pending.length
             ? 'Models with missing evidence are listed under “Still to verify”. You can also change one filter.'
             : 'Try another search or change a filter. Counts show how many models would match.');
-          if (keep) keep.hidden = !search.value.trim() || !rows.some(r=>matchesCatalogQuery(r.product,search.value));
+          if (keep) keep.hidden = !search.value.trim() || !items.some(item=>matchesCatalogQuery(item.dataset,search.value));
           const suggestions=document.querySelector<HTMLElement>('#catalog-suggestions');
-          showSuggestions(suggestions,choices.map(r=>r.product),search.value,(term:string)=>{
+          showSuggestions(suggestions,intent.fromText?[]:choices.map(r=>r.product),intent.query,(term:string)=>{
             search.value=term;
             sync(true);
             search.focus();
@@ -275,7 +434,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
             ] as const;
             for(const [key,field,label] of changes) {
               const n=counts.get(key)?.get('');
-              if(!field.value || !n) continue;
+              if(!field.value || !n || (key==='limit'&&intent.fromText)) continue;
               const button=document.createElement('button');
               button.type='button';
               button.className='min-h-11 rounded-xl bg-teal-800 px-4 py-2 text-left font-bold text-white hover:bg-teal-900';
@@ -291,7 +450,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
             }
           }
         }
-        reset.disabled = !stock.checked && !search.value && !category.value && !installation.value && !extras.some(el=>el.value);
+        reset.disabled = !needKey && !stock.checked && !search.value && !category.value && !installation.value && !extras.some(el=>el.value);
         clearTimeout(quiet);
         if(!visible && !reset.disabled) quiet=window.setTimeout(()=>trackEvent('search_empty',{page_type:'products'}),650);
         if (robotResearch) {
@@ -314,18 +473,30 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         }
         const query = writeCatalogFilters(location.search, { query: search.value, category: category.value, installation: installation.value });
         const params=new URLSearchParams(query);
+        writeNeed(params,needs.find(link=>link.hasAttribute('aria-current'))?.dataset.catalogNeed ?? '',currentPower());
         // Keep restricted search terms in this history entry, out of shareable URLs.
         const catalogTerm = import.meta.env.PUBLIC_US_OFFERS_PID && !neutralOfferPage('?'+params.toString()) ? params.get('q') : null;
         if (catalogTerm) params.delete('q');
         extras.forEach(el=>{const key=el.id.slice(8); if(el.value) params.set(key,el.value);else params.delete(key);});
-        const url = location.pathname + (params.size ? '?' + params.toString() : '') + location.hash;
+        params.delete('resume');
+        if(stock.checked)params.set('stock','1');else params.delete('stock');
+        if(reset.disabled){rememberTask();forgetCatalog();}
+        const hash = /^#need-/.test(location.hash) ? '' : location.hash;
+        const url = location.pathname + (params.size ? '?' + params.toString() : '') + hash;
         try {
           if (push) history.pushState({catalogTerm}, '', url);
-          else history.replaceState({...history.state,catalogShown:shown,catalogTerm}, '', url);
+          else history.replaceState({...history.state,localTerm:null,catalogShown:shown,catalogTerm}, '', url);
         } catch { /* Filtering remains usable if browser history is unavailable. */ }
       };
+      document.getElementById('remove-typed-budget')!.addEventListener('click',()=>{
+        search.value=budgetIntent(search.value).query;
+        sync(true);
+        search.focus();
+      });
       const clear = (keepSearch=false) => {
+        rememberTask();
         stock.checked=false;
+        selectNeed('');
         if (!keepSearch) search.value = '';
         category.value = '';
         installation.value = '';
@@ -348,11 +519,35 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         if(ms>0 && ms<2147483600) setTimeout(update,ms+20);
       }
       search.addEventListener('input', () => sync());
-      stock.addEventListener('change',()=>{shown=6;update();});
+      stock.addEventListener('change',()=>sync(true));
       document.addEventListener('flowhome:retail-rendered',update);
       document.addEventListener('flowhome:catalog-updated', update);
       category.addEventListener('change', () => sync(true));
       installation.addEventListener('change', () => sync(true));
+      for (const button of powerButtons) {
+        button.addEventListener('click',()=>{
+          const next = button.dataset.porchPower;
+          if (!next || currentPower()===next) return;
+          selectPower(next);
+          sync(true);
+          if(matchMedia('(max-width:639px)').matches){
+            const results=document.getElementById('catalog-results');
+            results?.scrollIntoView({block:'start',behavior:'instant'});
+            results?.focus({preventScroll:true});
+          }
+        });
+      }
+      for (const link of [...needs, ...document.querySelectorAll<HTMLAnchorElement>('[data-need-remove]')]) {
+        link.addEventListener('click',event=>{
+          if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0) return;
+          event.preventDefault();
+          const active = needs.find(choice => choice.hasAttribute('aria-current'));
+          if(link===active || !link.dataset.catalogNeed)rememberTask();
+          selectNeed(link===active ? '' : link.dataset.catalogNeed ?? '');
+          sync(true);
+          if (link.hasAttribute('data-need-remove')) active?.focus({preventScroll:true});
+        });
+      }
       chips.forEach(chip => chip.addEventListener('click', () => {
         category.value = chip.dataset.catalogCategory ?? '';
         sync(true);
@@ -365,71 +560,128 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         update();
       });
       controls.hidden = false;
+      chooser?.setAttribute('data-enhanced','');
       if (quickFilters) quickFilters.hidden = false;
       restore();
       update();
     }
   </script>
   <style>
-    [hidden] { display: none; }
-    .catalog-intro { border-bottom: 1px solid #cbd5e1; padding-bottom: .5rem; }
-    .catalog-heading { display: grid; gap: 1.5rem; align-items: center; grid-template-columns: minmax(0, 1fr) 16rem; }
-    .catalog-eyebrow { color: #0f766e; font-size: .8rem; font-weight: 700; }
-    h1 { margin-top: .5rem; font-size: clamp(2rem, 3vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; color: #0f2a52; }
-    h1 span { color: #0f766e; }
-    .catalog-description { margin-top: .75rem; max-width: 40rem; color: #475569; }
-    .catalog-tools { display: grid; border-left: 2px solid #99d5cf; padding-left: 1.25rem; }
-    .catalog-tools a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 2.75rem; color: #0f2a52; font-size: .875rem; }
-    .catalog-tools a:first-child { display: grid; padding-bottom: .5rem; }
-    .catalog-tools a:first-child > span { color: inherit; font-size: .8rem; }
-    .catalog-tools strong { display: flex; justify-content: space-between; color: #0f766e; }
-    .catalog-tools a:hover { text-decoration: underline; text-underline-offset: .25rem; }
-    .catalog-tools a > span[aria-hidden], .catalog-tools strong span { transition: transform 150ms ease; }
-    .catalog-tools a:hover > span[aria-hidden], .catalog-tools a:hover strong span { transform: translate(2px, -2px); }
-    .catalog-filter-bar { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; margin-top: 1.5rem; }
-    .catalog-filter-bar label { min-width: 0; }
-    #price-coverage { background:#092b46; color:#f5fcff; border-left:3px solid #83ebdc; }
+    [hidden] { display:none; }
+    #catalog-results {scroll-margin-top:80px}
+    #catalog-results:focus-visible{outline:2px solid #108278;outline-offset:4px;border-radius:12px}
+    #catalog-active {font-size:.91rem;font-weight:650;color:#07584f;background:#def2ec;padding:.5rem .85rem;margin:4px 0 12px;border-radius:9px;overflow-wrap:anywhere}
+    @media(min-width:900px){
+      #catalog-results .catalog-results-grid[data-two-matches] {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .catalog-results-grid[data-two-matches] :global(.catalog-card){--split:34%}
+      .catalog-results-grid[data-two-matches] :global(.product-card-media){height:9rem}
+    }
+    #directory { padding:0; background:none; border:0; color:#0b2133; border-radius:0; box-shadow:none; }
+    .catalog-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+    #directory h1 { color:#0b2133; font-size:clamp(2.1rem,4vw,3.7rem); font-weight:710; letter-spacing:-.055em; line-height:1.04; }
+    #directory .catalog-title-prefix { color:#0b2133; }
+    #directory h1 span:last-child { color:#00675e; font-style:italic; }
+    #directory .catalog-tool-short { display:none; }
+    #directory .catalog-description { margin-top:.55rem; font-size:1rem; color:#354e5a; line-height:1.4; }
+    .catalog-tools { display:flex; gap:.5rem; flex-shrink:0; }
+    .catalog-tools a, #more-filters summary { display:inline-flex; align-items:center; min-height:2.75rem; gap:.45rem; font-size:.9rem; font-weight:650; }
+    #directory .catalog-tools a { color:#0b2133; border:1px solid #afc8c3; border-radius:2rem; padding-inline:1rem; }
+    #directory .catalog-tools a:first-child { background:#0b2133; border-color:#0b2133; color:white; }
+    #directory .catalog-tools a span { color:inherit; font-size:inherit; }
+    .catalog-tools svg, #more-filters summary svg { flex-shrink:0; }
+    #directory .catalog-tools a:hover { background:#00675e; border-color:#00675e; color:white; }
+    #directory :is(a,button,summary,select,input):focus-visible { outline:3px solid #00675e; outline-offset:3px; }
+    .catalog-filter-bar, .catalog-selects { display:grid; gap:.75rem; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; }
+    .catalog-filter-bar { margin-top:1.25rem; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); }
+    .catalog-search-field { position:relative; }
+    .catalog-search-field svg { position:absolute; left:.9rem; top:50%; transform:translateY(-50%); pointer-events:none; color:#00675e; }
+    .catalog-refine { position:relative; margin-top:.2rem; }
+    #more-filters summary { max-width:calc(100% - 6.5rem); list-style:none; color:#00675e; }
+    #more-filters label, #more-filters > p { color:#233e4d; }
+    #more-filters[open] { border-bottom:1px solid #d1ddda; padding-bottom:.4rem; margin-bottom:.55rem; }
+    #more-filters summary::-webkit-details-marker { display:none; }
+    #more-filters[open] summary svg:last-child { transform:rotate(180deg); }
+    #more-filters select { margin-top:.375rem; }
+    #catalog-reset { position:absolute; top:0; right:0; min-height:2.75rem; border:0; padding-inline:.15rem; background:transparent; color:#00675e; }
+    #catalog-reset:disabled { color:#52656d; opacity:1; }
+    #catalog-reset:enabled, #more-filters summary:hover { text-decoration:underline; text-underline-offset:.22rem; }
+    .catalog-filter-bar label, #more-filters label { min-width:0; }
+    #more-filters #price-coverage { background:#0b2133; color:#fbfaf6; border-left:3px solid #99f1df; }
     #stock-control:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:#084d50;font-weight:660}
-    #stock-only {width:21px;height:21px;accent-color:#00665a}
+    #stock-only {width:21px;height:21px;accent-color:#00675e}
     #stock-control small {color:#345773;font-weight:500}
-    .catalog-field { display: block; width: 100%; min-width: 0; min-height: 2.875rem; margin-top: .375rem; border: 1px solid #94a3b8; border-radius: .625rem; background: white; padding: .625rem .75rem; font-size: 1rem; font-weight: 400; }
-    .catalog-field::placeholder { color: #64748b; }
-    .catalog-reset { min-height: 2.875rem; padding: .625rem .875rem; border: 1px solid #94a3b8; border-radius: .625rem; color: #0f2a52; background: white; font-size: .875rem; font-weight: 700; }
-    .catalog-reset:hover:not(:disabled) { background: #e2e8f0; }
-    .catalog-quick-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
-    .catalog-quick-filters button { display: inline-flex; align-items: center; gap: .5rem; padding: .4rem .75rem; border: 1px solid #cbd5e1; border-radius: 999px; color: #334155; background: white; font-size: .8rem; font-weight: 600; transition: background-color 150ms ease, border-color 150ms ease; }
-    .catalog-quick-filters button[aria-pressed="true"] { border-color: #0f766e; color: white; background: #0f766e; }
-    .catalog-quick-filters button:hover:not([aria-pressed="true"]) { border-color: #0f766e; background: #f0fdfa; }
-    .catalog-quick-filters button span { font-size: .75rem; font-weight: 400; }
-    .catalog-result-heading { display: flex; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-    .catalog-commerce-note { margin: .375rem 0 1rem; color: #475569; font-size: .8rem; }
-    .catalog-category-guide { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-bottom: 1rem; color: #0f766e; font-weight: 700; text-decoration: underline; text-underline-offset: .25rem; }
-    .catalog-empty { padding: 2rem; border: 1px dashed #94a3b8; border-radius: 1rem; background: white; }
-    @media (max-width: 900px) {
-      .catalog-filter-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-      .catalog-filter-bar label:first-child { grid-column: 1 / -1; }
-      .catalog-reset { justify-self: start; }
+    #directory .catalog-field { display:block; width:100%; min-width:0; min-height:3.05rem; border:1px solid #829a9e; color:#153344; border-radius:.7rem; background:white; padding:.6rem .75rem; font-size:1rem; font-weight:470; }
+    #directory #catalog-search { padding-left:2.55rem; }
+    .catalog-field::placeholder { color:#52677b; }
+    .catalog-reset { min-height:2.875rem; padding:.625rem .875rem; border:1px solid #94a3b8; border-radius:.625rem; color:#0b2133; background:white; font-size:.875rem; font-weight:650; }
+    .catalog-reset:hover:not(:disabled) { background:#e2e8f0; }
+    .catalog-quick-filters { display:flex; flex-wrap:wrap; gap:.15rem clamp(.7rem,1.4vw,1.3rem); border-bottom:1px solid #c5d6d2; }
+    .catalog-quick-filters button {
+      display:inline-flex; align-items:center; min-height:2.75rem; padding:.25rem 0;
+      border-bottom:3px solid transparent; background:transparent; color:#334f5b; font-size:.875rem; font-weight:580;
     }
-    @media (max-width: 600px) {
-      .catalog-heading { grid-template-columns: 1fr; gap: 1rem; }
-      .catalog-tools { display: flex; flex-wrap: wrap; gap: 0 1rem; border-left: 0; padding-left: 0; }
-      .catalog-tools a:first-child { display: flex; padding: 0; }
-      .catalog-tools a:first-child > span { display: none; }
-      .catalog-filter-bar { margin-top: 1rem; gap: .5rem; }
-      .catalog-filter-bar label { font-size: .8rem; }
-      .catalog-field { padding-inline: .5rem; }
-      .catalog-empty { padding:1rem; }
-      .catalog-quick-filters { display: none; }
-      .catalog-commerce-note { font-size: .8rem; }
+    #directory .catalog-quick-filters button[aria-pressed="true"] { background:transparent; color:#00675e; border-color:#00675e; font-weight:700; }
+    .catalog-quick-filters button:hover:not([aria-pressed="true"]) { border-color:#6fc5b7; color:#00675e; }
+    .catalog-result-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .catalog-commerce-note { color:#475569; font-size:.83rem; line-height:1.4; }
+    @media (max-width:1160px) {
+      .catalog-commerce-note span {display:none;}
     }
-    @media (max-width:460px) {
+    @media (min-width:941px) and (max-height:850px) {
+      #directory h1 { font-size:clamp(2.1rem,3vw,2.5rem); }
+      #directory .catalog-description { display:none; }
+      #directory .catalog-filter-bar { margin-top:.75rem; }
+      #directory .catalog-refine { margin-top:0; }
+    }
+    .catalog-category-guide { display:inline-flex; align-items:center; gap:.5rem; min-height:2.75rem; margin-bottom:.5rem; color:#00675e; font-weight:700; text-decoration:underline; text-underline-offset:.25rem; }
+    .catalog-empty { padding:2rem; border:1px dashed #94a3b8; border-radius:1rem; background:white; }
+    @media (max-width: 940px) {
       .catalog-filter-bar { grid-template-columns:minmax(0,1fr); }
+      .catalog-quick-filters, #directory .catalog-description { display:none; }
+      #directory .catalog-tools a { padding-inline:.8rem; }
+    }
+    @media (max-width: 760px) {
+      #directory .catalog-heading { flex-wrap:wrap; gap:0 .35rem; }
+      #directory h1 { font-size:clamp(1.6rem,7.25vw,2.25rem); }
+      #directory h1 span:last-child { display:inline-block; color:#0b2133; font-style:normal; }
+      #directory h1 span:last-child::first-letter { text-transform:uppercase; }
+      #directory .catalog-title-prefix, #directory .catalog-tool-label { display:none; }
+      #directory .catalog-tool-short { display:inline; }
+      #directory .catalog-tools a { padding-inline:.7rem; font-size:.85rem; }
+      #directory .catalog-filter-bar { margin-top:.55rem; }
+      .catalog-filter-bar, .catalog-selects { gap:.5rem; }
+      #directory .catalog-field { padding-inline:.55rem; min-height:2.75rem; }
+      .catalog-empty { padding:1rem; }
+      .catalog-refine { margin-top:0; }
+      .catalog-commerce-note { flex-basis:100%; order:4; padding-bottom:.5rem; }
     }
     @media (max-width: 380px) {
       .catalog-filter-bar { grid-template-columns: minmax(0, 1fr); }
+      #directory h1 { font-size:1.4rem; }
+      #directory .catalog-tools a, #more-filters summary { gap:.25rem; font-size:.8125rem; }
+      #directory .catalog-tools a { padding-inline:.45rem; }
+      .catalog-tools svg { width:.875rem; }
+      #directory .catalog-field { padding-inline:.3rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .catalog-tools a, .catalog-quick-filters button { transition:background-color .15s ease,border-color .15s ease; }
+      #more-filters summary svg:last-child { transition:transform .15s ease; }
+    }
+  </style>
+  <style is:global>
+    main#main-content:has(> #directory) { padding-top:clamp(1rem,2.5vw,2.25rem); }
+    main .catalog-results-grid [data-catalog-item] { min-width:0; scroll-margin-top:132px; }
+    main:has(> #directory) .catalog-result-heading { padding:0; gap:0 .5rem; background:#fbfaf6; border-bottom:1px solid #d1ddda; margin-bottom:1rem; }
+    @media (min-width:941px) and (max-height:850px) {
+      main#main-content:has(> #directory) { padding-top:1.1rem; }
+    }
+    @media (max-width: 760px) {
+      main#main-content:has(> #directory) { padding-top:.25rem; }
+      main .catalog-results-grid [data-catalog-item] { scroll-margin-top:151px; }
+      main:has(> #directory) .catalog-result-heading { margin-bottom:.7rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .catalog-tools a:hover > span[aria-hidden], .catalog-tools a:hover strong span { transform: none; }
+      #directory .catalog-tools a, #directory button { transition:none; }
     }
   </style>
 </BaseLayout>

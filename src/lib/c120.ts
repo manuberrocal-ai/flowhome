@@ -24,6 +24,14 @@ export const c120Models = {
 
 export const c120Path = '/compare/' + c120Models.eufy.slug + '-vs-' + c120Models.tapo.slug + '/';
 
+// Only compare the capacity on the label. Model, speed and firmware still matter.
+export const c120Cards = [32, 64, 128, 256, 512, 1000].map(gb => ({
+  gb,
+  label: gb === 1000 ? '1 TB or more' : gb + ' GB',
+  fits: gb > c120Models.tapo.storageLimit ? 'neither' :
+    gb > c120Models.eufy.storageLimit ? 'tapo' : 'both',
+}));
+
 export const cameraCards = {
   porch: {
     path: '/images/share/c120-porch.png',
@@ -37,6 +45,9 @@ export const cameraCards = {
 export const c120Sources = {
   eufyFamily: 'https://service.eufy.com/article-description/eufy-Security-Complete-HomeBase-Compatibility-Guide',
   eufySpecs: 'https://service.eufy.com/article-description/Differences-Between-eufy-Indoor-Cams',
+  eufyCard: 'https://service.eufy.com/article-description/Introducing-eufy-Indoor-Cam-2K',
+  eufyContinuous: 'https://service.eufy.com/article-description/Continuous-Recording',
+  tapoCard: 'https://www.tp-link.com/us/support/faq/3048/',
   tapoSpecs: cameras.tapo.spec,
   tapoManual: cameras.tapo.storage,
   tapoGoogle: 'https://www.tp-link.com/us/support/faq/4730/',

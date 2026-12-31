@@ -17,6 +17,18 @@ import ConnectedRoom from '../components/ConnectedRoom.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
 
+import RoomPicks from '../components/RoomPicks.astro';
+import '../styles/v14-home.css';
+import RecentSetup from '../components/RecentSetup.astro';
+import '../styles/v21.css';
+import FeatureStories from '../components/FeatureStories.astro';
+import '../styles/v15-stories.css';
+import '../styles/v15-rooms.css';
+import ClimatePath from '../components/ClimatePath.astro';
+import DecisionShelf from '../components/DecisionShelf.astro';
+import '../styles/v16-order.css';
+import '../styles/v18-guides.css';
+import '../styles/v20-home.css';
 import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
@@ -31,12 +43,14 @@ const roomModel = (slug: string) => {
   return item.data;
 };
 const guides = [
-  ['Alexa & Echo', 'Which device first?', 'echo-dot-5th-gen', '/best/best-alexa-smart-home-devices/'],
-  ['C120 cameras', 'Tapo or eufy?', 'tapo-c120-security-camera', c120Path],
-  ['Nest Hub', 'Can I watch my Tapo?', 'google-nest-hub-2nd-gen', '/product/tapo-c120-security-camera/#nest-view'],
-  ['Window blinds', 'Will a motor fit?', 'switchbot-blind-tilt', '/plans/automate-blinds/'],
-  ['Smart lighting', 'Plug or bulb?', 'wyze-bulb-color', '/plans/smart-lamp/'],
-  ['Front door', 'Wired or battery?', 'ring-video-doorbell-wired', '/plans/front-door/'],
+  ['Alexa & Echo', 'Which Echo should I start with?', 'echo-dot-5th-gen', '/best/best-alexa-smart-home-devices/'],
+  ['C120 cameras', 'Do I need a storage card?', 'tapo-c120-security-camera', c120Path],
+  ['Nest Hub', 'Can I view a Tapo camera?', 'google-nest-hub-2nd-gen', '/product/tapo-c120-security-camera/#nest-view'],
+  ['Window blinds', 'Will a motor fit my blinds?', 'switchbot-blind-tilt', '/plans/automate-blinds/'],
+  ['Smart lighting', 'Should I change the bulb?', 'wyze-bulb-color', '/plans/smart-lamp/'],
+  ['Front door', 'Wired or battery doorbell?', 'ring-video-doorbell-wired', '/plans/front-door/'],
+  ['Floor care', 'Which robot fits my floors?', 'roborock-q5-plus', '/best/best-robot-vacuums-for-smart-homes/'],
+  ['Heating & cooling', 'Estimate my energy savings', 'amazon-smart-thermostat', '/calculator/'],
 ];
 const needs = [
   { label: 'Automate a window blind', href: '/plans/automate-blinds/', icon: 'blinds' },
@@ -46,19 +60,30 @@ const needs = [
   { label: 'Control a room by voice', href: '/best/best-alexa-smart-home-devices/', icon: 'voice' },
 ];
 ---
-<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy." preloadImage="/images/editorial/living-room-1200.webp" preloadImageSrcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" preloadImageSizes="(max-width: 767px) 100vw, 58vw">
-  <section class="v4-room-explorer" aria-labelledby="home-heading" data-room-explorer data-scene={rooms[0].id} data-task={first.key}>
+<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy.">
+  <RecentSetup />
+  <FeatureStories />
+  <div class="home-shop" data-v18 data-v19 data-v20 data-v21 data-v22>
+  <DecisionShelf />
+  <ClimatePath products={products} />
+  <section id="explore-rooms" class="v4-room-explorer v14" aria-labelledby="home-heading" data-room-explorer data-scene={rooms[0].id} data-task={first.key}>
+    <div class="room-intro">
+      <h2 id="home-heading">Explore by room</h2>
+      <a href="/quiz/" data-room-quiz>Take the quiz <span aria-hidden="true">→</span></a>
+    </div>
+      <div class="room-picker" role="group" aria-label="Choose a room" hidden>
+        {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
+          <img src={'/images/editorial/'+room.id+'-640.webp'} width="640" height="427" loading="lazy" decoding="async" alt="" />
+          <span><RoomIcon name={room.id} />{room.name}</span>
+          <svg class="room-corner" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+        </button>)}
+      </div>
     <div class="v4-room-copy">
       {picks.map(item => <span id={'explore-'+item.key} class="room-anchor" aria-hidden="true"></span>)}
       <span class="room-night" aria-hidden="true"></span>
       <span class="room-depth" aria-hidden="true"></span>
-      <h1 id="home-heading">Smart devices<br /> <em>that fit your home.</em></h1>
-      <p class="v4-lead"><span>Tap a device to try it. </span><a class="guide-jump" href="#buying-guides">Buying guides ↓</a></p>
-      <div class="room-picker" role="group" aria-label="Choose a room" hidden>
-        {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
-          <RoomIcon name={room.id} />{room.name}
-        </button>)}
-      </div>
+      <h3 class="room-question">What would you like <em>to automate?</em></h3>
+      <p class="v4-lead"><span>Pick a room, then tap a device.</span><a class="guide-jump" href="#buying-guides">Buying guides ↓</a></p>
       {rooms.map(room => <div class="v4-task-picker" data-tasks={room.id} role="group" aria-label={room.name + ' devices'} hidden>
         {room.items.map((item,i) => <button type="button" data-room-choice={item.key} aria-pressed={item===first ? "true" : "false"} aria-controls={'room-'+item.key}>
           <span aria-hidden="true">0{i+1}</span><RoomIcon name={item.key} />{item.label}<span class="v4-choice-arrow" aria-hidden="true">↗</span>
@@ -70,24 +95,51 @@ const needs = [
           {room.items.map(item => <a href={'/product/'+item.slug+'/'}>{item.model} →</a>)}
         </details>)}
       </nav>
-      {picks.map(item => {
-        const next = roomAction(item);
-        return <div class="room-next" data-room-next={item.key} hidden>
-          {'mode' in next ?
-            <button class="studio-launch" type="button" data-open-studio={next.mode} data-studio-room={next.room} aria-controls="studio" hidden>
-              <RoomIcon name="studio"/><span>{next.label}</span><span aria-hidden="true">↓</span>
-            </button> :
-            <a class="room-guide-launch" href={next.href}>
-              <RoomIcon name={item.key}/><span>{next.label}</span><span aria-hidden="true">→</span>
-            </a>}
-        </div>;
-      })}
-      <nav class="v8-shortcuts" aria-label="Shopping shortcuts"><a href="/plans/automate-blinds/"><RoomIcon name="blinds"/>Blind motor guide</a><a class="room-help" href="/quiz/" data-room-quiz>Take the quiz →</a></nav>
+      <div class="v4-decision-dock" aria-label="Your selected device">
+        {picks.map(item => {
+          const model = roomModel(item.slug);
+          const art = getProductImage(model);
+          return <article id={'room-'+item.key} class="v4-room-panel" tabindex="-1" data-room-panel={item.key} aria-hidden={item===first ? "false" : "true"} inert={item!==first} data-guide={item.guide} data-action={item.action} data-quiz={item.quiz}>
+            <div class="room-fit">
+              <div><p class="v4-dock-label">{item.model}</p><h2>{item.title}</h2></div>
+              <p>{item.tip}</p>
+            </div>
+            <a class="v4-model-preview" href={'/product/'+item.slug+'/'} aria-label={'View details for '+item.model}>
+              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading={item===first?'eager':'lazy'} decoding="async" />
+              <span data-plan-icon aria-hidden="true"></span><span class="room-detail-label">View details →</span>
+            </a>
+            <button type="button" class="room-save" data-flow-cart-add data-asin={model.asin} data-slug={item.slug} data-product-slug={item.slug} data-category={model.category} data-cta-position="home_room" data-fh-track="list_add" data-name={model.name} data-image={art} data-url={'/product/'+item.slug+'/'} aria-label={'Add to list: '+item.model} aria-pressed="false" hidden>
+              <RoomIcon name="save" /><RoomIcon name="check" /><span class="product-card-side-action-label">Add to list</span>
+            </button>
+          </article>
+        })}
+        <div class="selection-fit" data-selection-fit hidden>
+          <label><input type="checkbox" data-selection-check /><span></span></label>
+          <a data-selection-requirements>View requirements →</a>
+        </div>
+        <div class="selection-action">
+          {picks.map(item => {
+            const next = roomAction(item);
+            return <div class="room-next" data-room-next={item.key} hidden>
+              {'mode' in next ?
+                <button class="studio-launch" type="button" title={next.label} data-open-studio={next.mode} data-studio-room={next.room} aria-controls="studio" hidden>
+                  <RoomIcon name="studio"/><span data-launch-label>Check fit &amp; price</span><span aria-hidden="true">↓</span>
+                </button> :
+                <a class="room-guide-launch" href={next.href}>
+                  <RoomIcon name={item.key}/><span>{next.label}</span><span aria-hidden="true">→</span>
+                </a>}
+            </div>;
+          })}
+          <a data-model-fallback href={'/product/'+first.slug+'/#installation-checks'}>View requirements →</a>
+          <span data-selection-store hidden></span>
+        </div>
+        <a class="v4-primary" data-task-link href={first.guide}>{first.action}<span aria-hidden="true">→</span></a>
+      </div>
     </div>
     <div class="v4-room-stage">
       <figure class="editorial-room v4-room-figure" id="scene">
         <div class="v4-scene">
-          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="eager" decoding="async" fetchpriority="high" />
+          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="lazy" decoding="async" />
           {rooms.slice(1).map(room => <img data-photo={room.id} src={'/images/editorial/'+room.id+'-1200.webp'} srcset={'/images/editorial/'+room.id+'-640.webp 640w, /images/editorial/'+room.id+'-1200.webp 1200w'} sizes="(max-width: 767px) 100vw, 58vw" alt={room.alt} width="1200" height="800" loading="lazy" decoding="async" hidden />)}
           <RoomEffects />
           {rooms.map(room => <div data-objects={room.id} aria-hidden="true" hidden>
@@ -114,62 +166,56 @@ const needs = [
         <RoomControls />
         <figcaption>Simulated room<span> · Drag to switch from day to night.</span></figcaption>
       </figure>
-      <div class="v4-decision-dock" aria-label="Your selected device">
-        {picks.map(item => {
-          const model = roomModel(item.slug);
-          const art = getProductImage(model);
-          return <article id={'room-'+item.key} class="v4-room-panel" tabindex="-1" data-room-panel={item.key} aria-hidden={item===first ? "false" : "true"} inert={item!==first} data-guide={item.guide} data-action={item.action} data-quiz={item.quiz}>
-            <div class="room-fit">
-              <div><p class="v4-dock-label">{item.model}</p><h2>{item.title}</h2></div>
-              <p>{item.tip}</p>
-            </div>
-            <a class="v4-model-preview" href={'/product/'+item.slug+'/'} aria-label={'View details for '+item.model}>
-              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading={item===first?'eager':'lazy'} decoding="async" />
-              <span data-plan-icon aria-hidden="true"></span><span class="room-detail-label">View details →</span>
-            </a>
-            <button type="button" class="room-save" data-flow-cart-add data-asin={model.asin} data-slug={item.slug} data-product-slug={item.slug} data-category={model.category} data-cta-position="home_room" data-fh-track="list_add" data-name={model.name} data-image={art} data-url={'/product/'+item.slug+'/'} aria-label={'Add to list: '+item.model} aria-pressed="false" hidden>
-              <RoomIcon name="save" /><RoomIcon name="check" /><span class="product-card-side-action-label">Add to list</span>
-            </button>
-          </article>
-        })}
-        <a class="v4-primary" data-task-link href={first.guide}>{first.action}<span aria-hidden="true">→</span></a>
-      </div>
       <span class="v4-room-status sr-only" role="status" aria-live="polite"></span>
     </div>
   </section>
-  <nav class="v4-path-strip" aria-label="Your next step">
-    <a href="/products/"><RoomIcon name="devices" /> Explore devices <span aria-hidden="true">↗</span></a>
-    <a href="/compare/"><RoomIcon name="compare" /> Compare the details <span aria-hidden="true">↗</span></a>
+  <RoomPicks />
+  <details class="studio-fold" data-studio-fold>
+    <summary><RoomIcon name="studio" /><span><strong>Customize your setup</strong><small>Check compatibility, set a budget and choose accessories.</small></span></summary>
+    <SetupStudio />
+  </details>
+  <StudioFallback products={products} />
+  <nav class="v4-path-strip" data-saved-paths hidden aria-label="Continue with your saved devices">
+    <a href="/products/"><RoomIcon name="devices" /> Add another device <span aria-hidden="true">↗</span></a>
+    <a data-list-compare href="/compare/"><RoomIcon name="compare" /> <strong>Compare devices</strong> <span aria-hidden="true">↗</span></a>
     <a href="/cart/" data-list-strip><RoomIcon name="save" /> My saved devices <span aria-hidden="true">↗</span></a>
   </nav>
+  <div class="guide-library">
   <nav class="buying-guides" id="buying-guides" aria-labelledby="guide-title" tabindex="-1">
     <div class="guide-heading"><h2 id="guide-title">Buying guides</h2><small>Product illustrations</small></div>
     <div class="guide-links">
-      {guides.map(([label, question, slug, href]) => (
+      {guides.map(([label, question, slug, href],i) => (
         <a href={href}>
-          <img src={thumbnailPath(getProductImage(roomModel(slug)), 240)} width="72" height="72" alt="" loading="lazy" decoding="async" />
+          <img data-topic-guide={['voice','porch','display','blinds','lighting','entry','floors','climate'][i]} data-context-only={i>=6 ? '' : undefined} src={thumbnailPath(getProductImage(roomModel(slug)), 240)} width="72" height="72" alt="" loading="lazy" decoding="async" />
           <span><strong>{label}</strong>{question}</span>
           <span aria-hidden="true">→</span>
         </a>
       ))}
     </div>
   </nav>
-  <LiveCatalog featured />
-  <SetupStudio />
-  <StudioFallback products={products} />
-  <section class="editorial-section" aria-labelledby="home-start-heading" data-home-guide-paths>
-    <div class="editorial-heading"><h2 id="home-start-heading">Start with your space</h2><a href="/quiz/" data-room-quiz class="editorial-link">Take the setup quiz →</a></div>
+  <section class="editorial-section planning-guides" aria-labelledby="home-start-heading" data-home-guide-paths>
+    <div class="editorial-heading"><h2 id="home-start-heading">Planning a room?</h2></div>
     <nav aria-label="Buying guides by setup need" class="editorial-guide-grid">
-      <a href="/best/best-smart-home-starter-kit/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 4l9 8M5 11v10h14V11M9 15h6l-1.5-4h-3zM12 15v3m-2 0h4"/></svg></span><h3>My first room routine</h3><p>Start with one task and check what else you need.</p><span>Plan a starter setup →</span></a>
-      <a href="/best/best-smart-home-devices-for-renters/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="8" r="5.5"/><path d="M11 10 2.5 18.5v3h4v-3h3v-2.8L13 12.6M17 6.5h.2"/></svg></span><h3>A setup for my rental</h3><p>Check mounting, removal and property permissions.</p><span>Review rental checks →</span></a>
-      <a href="/best/best-smart-hubs-for-matter-zigbee/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 8V5m0 14v-3m4-4h3M5 12h3"/><circle cx="12" cy="3" r="1.8"/><circle cx="12" cy="21" r="1.8"/><circle cx="3" cy="12" r="1.8"/><circle cx="21" cy="12" r="1.8"/></svg></span><h3>Devices that need a hub</h3><p>Understand what a hub can and cannot connect.</p><span>Compare hub roles →</span></a>
+      <a href="/best/best-smart-home-starter-kit/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12 12 4l9 8M5 11v10h14V11M9 15h6l-1.5-4h-3zM12 15v3m-2 0h4"/></svg></span><h3>First smart room</h3><p>Pick your first device and essentials.</p><span>Plan a starter setup →</span></a>
+      <a href="/best/best-smart-home-devices-for-renters/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="8" r="5.5"/><path d="M11 10 2.5 18.5v3h4v-3h3v-2.8L13 12.6M17 6.5h.2"/></svg></span><h3>Renting a home</h3><p>Check mounting and removal.</p><span>Review rental checks →</span></a>
+      <a href="/best/best-smart-hubs-for-matter-zigbee/"><span class="guide-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 8V5m0 14v-3m4-4h3M5 12h3"/><circle cx="12" cy="3" r="1.8"/><circle cx="12" cy="21" r="1.8"/><circle cx="3" cy="12" r="1.8"/><circle cx="21" cy="12" r="1.8"/></svg></span><h3>Choosing a hub</h3><p>See what needs a bridge.</p><span>Compare hub roles →</span></a>
     </nav>
   </section>
+  </div>
+  <LiveCatalog featured />
+  <details class="more-models">
+    <summary><RoomIcon name="devices" /><span><strong>Installation checklists</strong><small>Installation checks for a doorbell, a vacuum and a speaker.</small></span></summary>
   <section class="editorial-section" aria-labelledby="research-heading">
     <div class="editorial-heading"><h2 id="research-heading">Check the fit before you buy</h2><a class="editorial-link" href="/products/">All devices →</a></div>
     <p class="editorial-note">Open the setup checks or save a model to compare later. Confirm the exact model and price at the retailer.</p>
     <div class="editorial-product-grid">{researchProducts.map(product => <ProductCard product={product} />)}</div>
   </section>
+  </details>
+  <details class="lamp-fold" id="lamp-demo">
+    <summary>
+      <img src="/images/editorial/bedroom-640.webp" alt="" width="104" height="72" loading="lazy" decoding="async" />
+      <span><strong>Smart plug or smart bulb?</strong><small>Try the lamp demo and compare both options.</small></span>
+    </summary>
   <section class="editorial-section lamp-choice" aria-labelledby="lamp-heading">
     <div class="editorial-heading"><h2 id="lamp-heading">Two ways to automate a lamp</h2><a class="editorial-link" href="/compare/smart-plug-vs-smart-bulb/" data-fh-track="compare_open" data-cta-position="home_lamp">Compare features →</a></div>
     <LampPreview />
@@ -179,37 +225,51 @@ const needs = [
         <div><h3>{i === 0 ? 'Smart plug' : 'Smart bulb'}</h3><p>{i === 0 ? 'Keep your current bulb. Check your lamp and its load.' : 'Explore color and dimming. Check the socket and fixture.'}</p><a class="editorial-link" href={'/product/' + p.data.slug + '/#installation-checks'}>Check requirements →</a></div>
       </article>)}
     </div>
-    <p class="editorial-note">Product illustrations · US models. Research-based guidance, not hands-on testing. <a href="/about/#editorial-team">How we evaluate products</a>.</p>
   </section>
-  <section class="editorial-section editorial-return" aria-labelledby="return-heading">
-    <span class="room-depth" aria-hidden="true"></span>
-    <div>
-      <h2 id="return-heading">Build your shortlist.</h2>
-      <p>Save products in this browser without an account. Use Add to list to compare later. Your list is local, so clearing browser data can remove it.</p>
-      <nav aria-label="Ways to return">
-        <a class="editorial-button" data-list-start href="/products/">Browse devices <span aria-hidden="true">↗</span></a>
-        <a class="editorial-link" href="/compare/">Compare models →</a>
-      </nav>
-    </div>
-    <ConnectedRoom />
+  </details>
+  <section class="home-method" aria-labelledby="why-flowhome">
+    <div><h2 id="why-flowhome">How we choose devices</h2>
+      <p>Research-based guidance, not hands-on testing. <a href="/about/#editorial-team">Our editorial process →</a></p>
+      <p>Clicks and confirmed commissions can affect which featured device appears first. We check compatibility separately.</p></div>
+    <div><RoomIcon name="compare"/><strong>Check the exact model</strong><p>We compare US models and flag compatibility limits. Room scenes and products are illustrations.</p></div>
+    <div><RoomIcon name="devices"/><strong>Look beyond the device</strong><p>Check for a required hub, wiring or a subscription. Confirm the final price and availability at the store.</p></div>
   </section>
   <div class="guide-updates">
     <a href="/reviews/">Read research-based reviews →</a>
     <a href="/rss.xml" data-fh-track="feed_follow" data-cta-position="home_return">Follow new guides via RSS ↗</a>
   </div>
+  <section class="editorial-section editorial-return" aria-labelledby="return-heading">
+    <span class="room-depth" aria-hidden="true"></span>
+    <div>
+      <h2 id="return-heading">Build your shortlist.</h2>
+      <p>Save products in this browser without an account. Your list is local, so clearing browser data can remove it.</p>
+      <nav aria-label="Ways to return">
+        <a class="editorial-button" data-list-start href="/products/">Find devices by task <span aria-hidden="true">↗</span></a>
+        <a class="editorial-link" href="/compare/">Compare models →</a>
+      </nav>
+    </div>
+    <ConnectedRoom />
+  </section>
+  </div>
 </BaseLayout>
 
 <script>
   import { getCartStore } from '../lib/cart-store.js';
+  import { suggestedRoom } from '../lib/catalog-return';
   import { savedPlans } from '../lib/home-plans';
   import { trackEvent } from '../lib/analytics';
   import { bindRoomChoice, setupRoomMotion } from '../lib/room-motion';
   const saved = getCartStore();
   function showSaved() {
     const items = saved.getItems();
+    const next = document.querySelector<HTMLElement>('[data-saved-paths]')!;
+    next.hidden = !items.length;
+    const shortcut = next.querySelector<HTMLAnchorElement>('[data-list-compare]')!;
+    shortcut.href = items.length >= 2 ? '/cart/#saved-comparison' : '/compare/';
+    shortcut.querySelector('strong')!.textContent = items.length >= 2 ? 'Compare saved models' : 'Compare devices';
     const heading = document.querySelector('#return-heading')!;
     heading.textContent = items.length ? 'Back to your shortlist.' : 'Build your shortlist.';
-    heading.nextElementSibling!.textContent = items.length ? items.map((i: {name:string}) => i.name).slice(0,3).join(' · ') + (items.length > 3 ? ' and more' : '') : 'Save products in this browser without an account. Use Add to list to compare later. Your list is local, so clearing browser data can remove it.';
+    heading.nextElementSibling!.textContent = items.length ? items.map((i: {name:string}) => i.name).slice(0,3).join(' · ') + (items.length > 3 ? ' and more' : '') : 'Save products in this browser without an account. Your list is local, so clearing browser data can remove it.';
     const link = document.querySelector<HTMLAnchorElement>('[data-list-start]')!;
     link.href = items.length ? '/cart/' : '/products/';
     link.firstChild!.textContent = items.length ? 'Open saved list ' : 'Browse devices ';
@@ -298,7 +358,10 @@ const needs = [
       explorer.dataset.keyboard = String(keyboard);
       explorer.dataset.scene = id;
       explorer.dataset.task = key;
-      if(announce) document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:key}));
+      if(announce){
+        if(document.querySelector('#studio[inert]'))explorer.dataset.pendingSelection=key;
+        document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:key}));
+      }
       if (source) trackEvent('device_select',{
         page_type:'home',cta_position:source,
         product_slug:selected.dataset.activeSlug || selected.querySelector<HTMLElement>('.room-save')?.dataset.productSlug,
@@ -307,7 +370,7 @@ const needs = [
       const art = selected.querySelector<HTMLImageElement>('img');
       const background = explorer.querySelector<HTMLElement>('.room-depth')!;
       background.style.backgroundImage=art?.src.startsWith(location.origin+'/images/')?'url("'+art.src+'")':'none';
-      motion.select(!keyboard || !announce);
+      motion.select(announce && !keyboard);
       scenes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sceneChoice === id)));
       all('[data-tasks]').forEach(el => el.hidden = el !== group);
       photos.forEach(el => {
@@ -322,9 +385,14 @@ const needs = [
         panel.inert = !active;
       });
       const {guide, action:label, quiz} = selected.dataset;
+      const detail=selected.querySelector('.v4-model-preview')?.getAttribute('href');
+      explorer.querySelector<HTMLAnchorElement>('[data-model-fallback]')!.href=detail?detail+'#installation-checks':guide!;
       action.setAttribute('href', guide!);
       action.firstChild!.textContent = label!;
-      document.querySelectorAll<HTMLAnchorElement>('[data-room-quiz]').forEach(el => el.href = '/quiz/?goal=' + quiz);
+      // The default scene is a preview. Only carry an explicit task into the quiz.
+      if (announce || linkedChoice()) {
+        document.querySelectorAll<HTMLAnchorElement>('[data-room-quiz]').forEach(el => el.href = quiz ? '/quiz/?goal=' + quiz : '/quiz/');
+      }
       const name = selected.querySelector('.v4-dock-label')!.textContent;
       if (announce) status.textContent = name + '. ' + selected.querySelector('h2')!.textContent;
       // A single cue travels from the fixed marker to its object. Never animate the hit target.
@@ -353,7 +421,9 @@ const needs = [
     });
     const active=document.querySelector<HTMLElement>('#studio:not([inert])')?.dataset.mode;
     const opened=linkedChoice();
-    select(opened ?? (active!=='movie'?active:undefined) ?? explorer.dataset.task!, true, false);
+    const resume=!location.hash && !active ? suggestedRoom() : undefined;
+    if(resume)explorer.dataset.pendingSelection=resume;
+    select(opened ?? (active!=='movie'?active:undefined) ?? resume ?? explorer.dataset.task!, true, false);
     if(opened) document.dispatchEvent(new CustomEvent('flowhome:scene-change',{detail:opened}));
     window.addEventListener('hashchange', () => {
       const target = linkedChoice();

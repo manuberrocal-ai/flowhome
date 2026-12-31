@@ -20,6 +20,8 @@ import { garagePath, isGarageKit as garageAvailable } from '../lib/garage-fit';
 import { hubChoice, hubGuidePath } from '../lib/hub-picker';
 import { thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage } from '../lib/product-art';
+import { cameraFit } from '../lib/camera-intent';
+import {cardComparisons} from '../lib/card-compare';
 
 const canonical = 'https://flowhome.dev/quiz/';
 const roomGuides = new Map(rooms.flatMap(room=>room.items.map(item=>[item.key,item.guide] as const)));
@@ -31,6 +33,7 @@ const situations = [
   ['camera','Entry camera','Check where you can mount it and how recordings are stored.']
 ];
 const products = await getCollection('products');
+const cameraPairs=cardComparisons(products.filter(p=>p.data.category==='security-camera').map(p=>p.data));
 const compatibilityEnv = getCompatibilityEnvironment(import.meta.env);
 const quizCatalog = prepareQuizCatalog(products
   .map((entry) => entry.data)
@@ -39,6 +42,8 @@ const quizCatalog = prepareQuizCatalog(products
     const commerce = getCommerceData(data);
     return {
       slug: data.slug,
+      cameraFit: cameraFit(data),
+      cameraPeers:cameraPairs.get(data.slug)?.choices.map(c=>c.slug),
       asin: data.asin,
       name: data.name,
       model: data.model,
@@ -80,6 +85,19 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     <p id="quiz-context-notice" role="status" hidden class="mt-3 rounded-lg bg-teal-50 p-3 text-sm text-teal-900"></p>
     <form id="quiz-form" class="mt-8 scroll-mt-24" aria-label="Smart home starter recommendation quiz" novalidate>
       <button id="quiz-context" type="button" hidden class="mb-3 min-h-11 rounded-xl bg-teal-50 px-3 text-sm font-bold text-teal-900"></button>
+      <details id="camera-requirements" hidden>
+        <summary>Camera setup · <span id="camera-summary"></span></summary>
+        <div>
+          <label>Location
+            <select id="camera-location"><option value="">Any location</option><option value="outdoor">Outdoors</option><option value="indoor">Indoors</option><option value="both">Indoor &amp; outdoor</option></select>
+          </label>
+          <label>Power
+            <select id="camera-power"><option value="">Any power source</option><option value="battery">Battery</option><option value="outlet">Indoor outlet</option></select>
+          </label>
+        </div>
+        <label><input id="camera-local" type="checkbox"/> Include only cameras with a local recording option</label>
+        <p>Local recording may need a memory card or a separate module. Some services still need a subscription.</p>
+      </details>
       {optionGroups.map((options, index) => (
         <fieldset data-quiz-step={index + 1} class:list={['quiz-step rounded-2xl border border-slate-200 bg-white p-6 shadow-sm', index > 0 && 'mt-4 hidden']} hidden={index > 0}>
           <legend class="text-sm font-black uppercase tracking-wide text-blue-700">Step {index + 1} — {getQuizStepLabel(index + 1)}</legend>
@@ -108,7 +126,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
             </select></label>}
         </fieldset>
       ))}
-      <div class="mt-6 flex flex-wrap items-center gap-3">
+      <div class="quiz-navigation mt-6 flex flex-wrap items-center gap-3">
         <button type="button" id="quiz-back" class="hidden min-h-11 rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-blue-100">Back</button>
         <button type="button" id="quiz-next" class="min-h-11 rounded-2xl bg-blue-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300" disabled>Continue</button>
         <button type="button" id="quiz-submit" class="hidden min-h-11 rounded-2xl bg-orange-700 px-5 py-2.5 text-sm font-black text-white transition hover:bg-orange-800 focus:outline-none focus:ring-4 focus:ring-orange-300" disabled>See my recommendations</button>
@@ -121,6 +139,8 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         <button type="button" id="quiz-edit" aria-controls="quiz-steps" aria-expanded="false" class="min-h-11 rounded-xl border border-teal-200 bg-teal-50 px-3 text-sm font-bold text-teal-900 hover:bg-teal-100 focus-visible:ring-4 focus-visible:ring-blue-100">Edit answers</button>
       </div>
       <div id="quiz-steps" hidden class="hidden flex-wrap gap-2 my-3"></div>
+      <p id="quiz-limits" hidden></p>
+      <p id="quiz-limit-error" hidden role="alert" tabindex="-1" class="mt-2 text-sm font-bold text-amber-900">This tab can’t carry your preferences. Check browser storage or edit your answers before continuing.</p>
       <p id="quiz-results-summary" class="mt-2 max-w-2xl text-sm leading-5 text-slate-600"></p>
       <div id="quiz-revert" hidden><span></span><button type="button">Undo</button></div>
       <p class="mt-3 text-xs text-slate-600">As an Amazon Associate I earn from qualifying purchases.</p>
@@ -140,7 +160,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
          <p class="text-sm my-3">These are not confirmed matches. Edit a limit above to change your search.</p>
          <div id="quiz-alternatives"></div>
        </details>
-       <LifecycleCapture />
+       <div id="quiz-follow-up" hidden><LifecycleCapture /></div>
        <button type="button" id="quiz-restart" class="mt-6 min-h-11 rounded-2xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-950 focus:outline-none focus:ring-4 focus:ring-blue-100">Start over</button>
     </section>
     <p id="quiz-progress" class="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500" aria-live="polite">Step 1 of 4</p>
@@ -155,7 +175,11 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     import { alternativePath, dockFit, priceCheckOnly, priceCheckLink, quizLimit, setupChoice } from '../lib/quiz-recovery';
     import { rentalFit, rentalTopic, rentalGuidePath } from '../lib/rental-fit';
     import { getInstallationEvidence, getInstallationSummary } from '../lib/product-installation';
-    import { cameraLink, passCameraLimit } from '../lib/camera-kit';
+    import { cameraLink } from '../lib/camera-kit';
+    import { cameraChoices,cameraSummary,fitsCamera } from '../lib/quiz-camera';
+    import {comparisonUrl,makeShortlist} from '../lib/compare-scope';
+    import { bindQuizHandoff } from '../lib/shopping-limits-bar';
+    import { describeLimits,limitsFromQuiz,saveLimits } from '../lib/shopping-limits';
     import { garagePath as motorCheck, isGarageKit } from '../lib/garage-fit';
     import { acceptsQuizSpace, matchesQuizSpace, fitGaps, createInitialQuizState, getExtraPriorityNotice, getQuizEcosystemNotice, getQuizCompatibilitySignals, getRecommendationReasons, isCompleteQuizState, parseQuizState, selectRecommendationResult, serializeQuizState } from '../lib/quiz-recommend';
     import { trackEvent } from '../lib/analytics';
@@ -197,13 +221,13 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       space.value=nextSpace;
       syncOptions();updateUrl();
       trackEvent('quiz_expand',{page_type:'quiz',cta_position:position});
-      renderResults(false);
+      renderResults(false,true,true);
     }
     revert.querySelector('button')!.addEventListener('click',()=>{
       if(!undo)return;
       state=undo.answers;space.value=undo.space;
       undo=undo.previous;
-      syncOptions();updateUrl();renderResults(false);
+      syncOptions();updateUrl();renderResults(false,true,true);
     });
     function showAnswers(open:boolean){
       editAnswers.setAttribute('aria-expanded',String(open));
@@ -220,16 +244,33 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     const progress = requiredElement<HTMLElement>('#quiz-progress');
     const store = getCartStore();
     let state: QuizState = parseQuizState(window.location.search);
-    document.addEventListener('click',event=>{
-      if(event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
-      const link=event.target instanceof Element?event.target.closest<HTMLAnchorElement>('a.quiz-fit-detail'):null;
-      if(link && link.origin===location.origin && link.hash.startsWith('#studio-model-outdoor'))
-        passCameraLimit(link.hash,quizLimit(state),store.getNamespace());
-    });
+    const quizLimits=()=>limitsFromQuiz(state.ecosystem,quizLimit(state),state.installation);
+    const limitError=requiredElement<HTMLElement>('#quiz-limit-error');
+    bindQuizHandoff(()=>store.getNamespace(),()=>!results.hidden && isCompleteQuizState(state),quizLimits,limitError);
     const space = requiredElement<HTMLSelectElement>('#quiz-space');
+    const cameraPanel=requiredElement<HTMLDetailsElement>('#camera-requirements');
+    const cameraPower=requiredElement<HTMLSelectElement>('#camera-power');
+    const cameraLocation=requiredElement<HTMLSelectElement>('#camera-location');
+    const cameraLocal=requiredElement<HTMLInputElement>('#camera-local');
+    const preferences=()=>({power:cameraPower.value,placement:cameraLocation.value,recording:cameraLocal.checked?'local':''});
+    function syncCamera(){
+      cameraPanel.hidden=space.value!=='camera';
+      if(cameraPanel.hidden){
+        cameraPanel.open=false;
+        cameraPower.value=cameraLocation.value='';
+        cameraLocal.checked=false;
+      }
+      requiredElement('#camera-summary').textContent=cameraSummary(preferences())||'Choose location and power';
+    }
     const restoreSpace = () => {
-      space.value = new URLSearchParams(location.search).get('space') ?? '';
+      const params=new URLSearchParams(location.search);
+      space.value = params.get('space') ?? '';
       if (space.selectedIndex < 0) space.value = '';
+      const camera=cameraChoices(params);
+      cameraPower.value=camera.power;
+      cameraLocation.value=camera.placement;
+      cameraLocal.checked=!!camera.recording;
+      syncCamera();
     };
     restoreSpace();
     const contextButton = requiredElement<HTMLButtonElement>('#quiz-context');
@@ -251,7 +292,13 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => htmlEscapes[character] ?? '');
     const price = (value: unknown) => `$${Number(value || 0).toFixed(2)}`;
-    const updateUrl = () => history.replaceState({ quiz: state }, '', `${window.location.pathname}${serializeQuizState(state) ? `?${serializeQuizState(state)}${space.value ? '&space='+space.value : ''}` : ''}`);
+    const updateUrl = () => {
+      const params=new URLSearchParams(serializeQuizState(state));
+      if(space.value)params.set('space',space.value);
+      if(space.value==='camera')for(const [key,value] of Object.entries(preferences()))if(value)params.set(key,value);
+      history.replaceState({quiz:state},'',location.pathname+(params.size?'?'+params:''));
+    };
+    cameraPanel.addEventListener('change',()=>{syncCamera();updateUrl()});
     const inputFor = (index: number, value: string) => document.querySelector<HTMLInputElement>(`[data-quiz-step="${index + 1}"] input[value="${CSS.escape(value)}"]`);
 
     function isFilled(index: number) {
@@ -259,6 +306,20 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       return Boolean(key && state[key]);
     }
     function syncOptions() {
+      // Keep the original three options on a fresh quiz. A custom catalog
+      // budget remains selectable when the shopper edits the answers.
+      const custom=quizLimit(state);
+      const budgetChoices=stepEls[2].querySelector<HTMLElement>('[role="radiogroup"]')!;
+      if(custom && !inputFor(2,state.budget)){
+        budgetChoices.querySelector('[data-custom-price]')?.remove();
+        const option=budgetChoices.querySelector('label')!.cloneNode(true) as HTMLLabelElement;
+        option.dataset.customPrice='true';
+        option.querySelector('input')!.value=state.budget;
+        option.querySelector('strong')!.textContent='Up to $'+custom;
+        option.querySelector('span')!.textContent='Use your catalog limit per item. Prices must be verified.';
+        budgetChoices.prepend(option);
+      }
+      if(!state.budget)budgetChoices.querySelector('[data-custom-price]')?.remove();
       const dockSetup=state.goal==='cleaning';
       for(const label of stepEls[3].querySelectorAll('label')){
         const input=label.querySelector('input');
@@ -278,6 +339,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         contextNotice.hidden = false;
         updateUrl();
       }
+      syncCamera();
       for (const option of space.options) option.disabled = !acceptsQuizSpace(state.goal,option.value);
       keys.forEach((key, index) => {
         const fieldset = stepEls[index];
@@ -383,7 +445,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     document.addEventListener('flowhome:retail-rendered',()=>{
       if (!results.hidden && isCompleteQuizState(state)) renderResults(false,false);
     });
-    function renderResults(trackCompletion = true, moveFocus = true) {
+    function renderResults(trackCompletion = true, moveFocus = true, updateLimits = trackCompletion) {
       if (!isCompleteQuizState(state)) return;
       revert.hidden=!undo;
       const changes:string[]=[];
@@ -392,11 +454,23 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       const goal = state.goal;
       const poolFor = (context:string) => liveCatalog.read()
         .filter(p=>matchesQuizSpace(p,goal,context))
+        .filter(p=>context!=='camera'||fitsCamera(p,preferences()))
         .map(p=>({...p,retailerOffer:offerFor(p)}));
       const pool = poolFor(space.value);
       const checkedAt = new Date();
       const result = selectRecommendationResult(state, pool, 4, checkedAt, space.value);
       const count = result.recommendations.length;
+      const limits=quizLimits();
+      const active=requiredElement<HTMLElement>('#quiz-limits');
+      const cameraLabel=space.value==='camera'?cameraSummary(preferences()):'';
+      active.textContent=[cameraLabel,limits?describeLimits(limits):''].filter(Boolean).join(' · ');
+      active.hidden=!active.textContent;
+      limitError.hidden=true;
+      requiredElement<HTMLElement>('#quiz-follow-up').hidden=!count;
+      if(updateLimits){
+        limitError.hidden=saveLimits(store.getNamespace(),limits);
+        document.dispatchEvent(new Event('flowhome:limits'));
+      }
       const more = requiredElement<HTMLDetailsElement>('#quiz-more');
       const review = requiredElement<HTMLElement>('#quiz-alternatives');
       const checks=!count?result.pending.filter(p=>priceCheckOnly(p,state,checkedAt)).slice(0,2):[];
@@ -443,6 +517,16 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         context.textContent=space.selectedOptions[0].textContent+' ✎';
         context.addEventListener('click',()=>{ edit(0); space.focus(); });
         steps.append(context);
+        if(space.value==='camera'){
+          const button=document.createElement('button');
+          button.type='button';
+          button.className=context.className;
+          button.textContent='Camera setup ✎';
+          button.addEventListener('click',()=>{
+            edit(3);cameraPanel.open=true;cameraPower.focus();
+          });
+          steps.append(button);
+        }
       }
       const context = space.selectedOptions[0].dataset;
       const path = context.guide || (space.value === 'rental' ? rentalGuidePath : space.value === 'lamp' ? '/compare/smart-plug-vs-smart-bulb/' : state.goal === 'cleaning' ? '/best/best-robot-vacuums-for-smart-homes/' : state.ecosystem === 'alexa' ? '/best/best-alexa-smart-home-devices/' : state.ecosystem === 'google' ? '/best/best-google-home-starter-devices/' : state.goal === 'security' ? '/best/best-smart-security-basics/' : '/best/best-smart-home-starter-kit/');
@@ -455,6 +539,23 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       updateWindowPaths(requiredElement('[data-window-paths]'),blinds,state.ecosystem);
       route.innerHTML = garageResult || alternative?'':blinds ? '<a class="inline-flex min-h-11 items-center font-bold text-teal-800 underline" href="#quiz-windows">Check window type and hub ↓</a>' :
         `${escapeHtml(tip)} <a class="inline-flex min-h-11 items-center font-bold underline" href="${escapeHtml(destination)}">${section==='dock'?'Measure dock space':path.startsWith('/compare/')?'Compare options':'Read the setup guide'} →</a>`;
+      // A fixed Blink vs Arlo guide is wrong for a plug-in shortlist.
+      // Keep the editorial comparison inside the verified pool. Prices that
+      // still need checking only lead to the corresponding product profile.
+      if(space.value==='camera'){
+        route.replaceChildren();
+        const ids=result.recommendations.map(p=>p.slug);
+        const pair=makeShortlist(ids,id=>result.recommendations.find(p=>p.slug===id)?.cameraPeers??[]);
+        const single=ids[0]??checks[0]?.slug;
+        if(single){
+          const link=document.createElement('a');
+          link.className='inline-flex min-h-11 items-center font-bold underline';
+          link.href=pair?.second?comparisonUrl(pair):
+            '/product/'+encodeURIComponent(single)+'/#installation-checks';
+          link.textContent=pair?.second?'Compare matching cameras →':'Check installation requirements →';
+          route.append(link);
+        }
+      }
       if (moveFocus) more.open = false;
       const remaining = result.pending.filter(item => !checks.includes(item));
       more.hidden = !remaining.length && !result.excluded.length;
@@ -618,6 +719,9 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       renderResults(false);
     });
     requiredElement<HTMLDetailsElement>('#quiz-more').addEventListener('toggle', e=>{if ((e.target as HTMLDetailsElement).open) trackEvent('quiz_expand',{page_type:'quiz'});});
+    requiredElement('#quiz-restart').addEventListener('click',()=>{
+      if(saveLimits(store.getNamespace()))document.dispatchEvent(new Event('flowhome:limits'));
+    });
     requiredElement<HTMLButtonElement>('#quiz-restart').addEventListener('click', () => { undo=null; resetQuizCompletionDedupe(); space.value=''; contextNotice.hidden=true; state = createInitialQuizState(); step = 1; quizStarted = false; results.hidden = true; results.classList.add('hidden'); form.hidden = false; form.classList.remove('hidden'); syncOptions(); showStep(true); updateUrl(); });
     store.subscribe(() => {
       if (!results.hidden && isCompleteQuizState(state)) {
@@ -646,4 +750,34 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     if (isCompleteQuizState(state)) renderResults(false);
     else showStep();
   </script>
+  <style>
+    #camera-requirements{padding:0 .9rem;margin:0 0 1rem;background:#e8f5f3;border:1px solid #b4d9d5;border-radius:12px;color:#084c48;font-size:.91rem}
+    #camera-requirements summary{font-weight:700;padding:.8rem 0;min-height:46px;cursor:pointer}
+    #camera-requirements>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}
+    #camera-requirements label{display:block;font-weight:650}
+    #camera-requirements>label{display:flex;gap:.65rem;align-items:center;padding:.65rem 0;min-height:44px}
+    #camera-requirements input{width:20px;height:20px;flex:none;accent-color:#00665c}
+    #camera-requirements select{display:block;width:100%;min-height:44px;background:white;border:1px solid #77aaa3;border-radius:8px;padding:6px;font-size:16px}
+    #camera-requirements p{margin-bottom:.9rem}
+    #quiz-limits{margin-top:10px;padding:10px 12px;background:#e4f7f2;color:#00594f;font-weight:700;font-size:14px;border-radius:10px}
+    .quiz-navigation button:not(:disabled):is(#quiz-next,#quiz-submit){background:#00675e;color:white}
+    .quiz-navigation button:disabled{background:#e6edee;color:#4b5961;cursor:not-allowed}
+    @media(max-width:767px){
+      .premium-page-hero:has(#quiz-form){padding:16px;overflow:clip}
+      .premium-page-hero h1{font-size:1.65rem;line-height:1.1;text-wrap:balance}
+      .premium-page-hero h1+p{font-size:15px;line-height:1.42;margin-top:8px}
+      #quiz-form .quiz-step{padding:10px}
+      #quiz-form .quiz-option{padding:9px 10px;line-height:1.3;scroll-margin-block:100px;min-height:52px}
+      #quiz-form .quiz-option span{margin-top:2px;font-size:13px;line-height:1.35}
+      #quiz-form [data-quiz-step="1"] .quiz-option{display:grid;grid-template-columns:52px 1fr;gap:1px 10px;align-items:center}
+      #quiz-form .quiz-option img{grid-row:1/3;width:52px;height:52px;margin:0;border-radius:9px}
+      #quiz-form .quiz-option strong{line-height:1.22}
+      #quiz-space{scroll-margin-block:100px}
+      #quiz-form .quiz-navigation{position:sticky;bottom:0;z-index:4;gap:7px;margin-top:8px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #d5e5e1}
+      #quiz-form .quiz-navigation button{min-height:46px;padding:9px 12px}
+      :global(body[data-flow-cart-dock-visible="true"]) #quiz-form .quiz-navigation{bottom:calc(76px + env(safe-area-inset-bottom))}
+      @media(max-width:374px){:global(body[data-flow-cart-dock-visible="true"]) #quiz-form .quiz-navigation{bottom:calc(102px + env(safe-area-inset-bottom))}}
+      #quiz-next,#quiz-submit{flex:1 1 145px}
+    }
+  </style>
 </BaseLayout>

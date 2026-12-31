@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "Echo Show 8 3rd Gen"
 decisionSummary:
+  quickCheck: "Want an Alexa screen? Allow space near an outlet. You’ll need Wi-Fi and an Amazon account."
   model: "Echo Show 8 3rd Gen"
   market: US
   useCase: "Adding a stationary Alexa screen in a household willing to use an Amazon account and internet-connected Wi-Fi. The third-generation setup guide covers the supplied power adapter, on-screen setup and camera controls; make space for the display before choosing it."

@@ -12,6 +12,23 @@ test('catalog query matches model, brand and human-readable category', () => {
   assert.equal(matchesCatalogQuery(product, 'kasa camera'), false);
 });
 
+test('US setup and model searches return the documented garage controller or exact regional hub', () => {
+  const garage = {slug:'meross-smart-garage-door-opener', model:'MSG100', brand:'Meross', category:'garage-door-opener'};
+  const hub = {slug:'aeotec-smartthings-hub', model:'GP-AEOHUBV3US', brand:'Aeotec', category:'smart-hub'};
+  for (const q of ['meross garage door opener setup', 'MSG-100 setup', 'meross msg100', 'MSG 100']) {
+    assert.equal(matchesCatalogQuery(garage, q), true, q);
+    assert.equal(matchesCatalogQuery(hub, q), false, q);
+  }
+  const regional = 'aeotec gp-aeohubv3us smart home hub for smartthings';
+  assert.equal(matchesCatalogQuery(hub, regional), true);
+  assert.equal(matchesCatalogQuery({...hub,model:'GP-AEOHUBV3EU'}, regional), false);
+  assert.equal(matchesCatalogQuery(garage, 'meross msg100hk setup'), false);
+  assert.equal(matchesCatalogQuery(garage, 'meross garage door opener setup camera'), false);
+  assert.equal(matchesCatalogQuery(garage, 'meross setup', 'smart-hub'), false);
+  assert.equal(matchesCatalogQuery(garage, 'meross setup', '', 'plug-and-play'), false);
+  assert.equal(matchesCatalogQuery({...garage,slug:'other-controller'}, 'meross setup'), false);
+});
+
 test('setup filtering is evidence-bound and combines with name and category', () => {
   assert.equal(matchesCatalogQuery(product, '', '', 'plug-and-play'), false, 'unknown is not easy installation');
   assert.equal(matchesCatalogQuery({ ...product, installation: 'advanced' }, 'kasa', 'smart-lighting', 'advanced'), true);

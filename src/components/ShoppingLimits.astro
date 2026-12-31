@@ -1,0 +1,105 @@
+---
+import {systemLabels,effortLabels} from '../lib/shopping-limits';
+interface Props {
+  scope:'studio'|'saved'|'model'|'browse';
+  systems?:string;
+  effort?:string;
+}
+const {scope,systems,effort}=Astro.props;
+---
+<aside data-limits={scope} data-limit-systems={systems} data-limit-setup={effort}
+  class="shopping-limits" hidden aria-label="Your shopping preferences">
+  <details>
+    <summary>
+      <span><small>Your preferences · This tab</small><strong data-limit-label></strong></span>
+      <span class="limits-edit">Edit</span>
+    </summary>
+    <div class="limits-fields">
+      <label>System<select data-limit-system>
+        {Object.entries(systemLabels).map(([id,label])=><option value={id}>{label}</option>)}
+      </select></label>
+      <label>Limit per item<select data-limit-unit>
+        <option value="0">No limit</option><option value="50">$50</option><option value="150">$150</option>
+      </select></label>
+      <label>Installation<select data-limit-effort>
+        {Object.entries(effortLabels).map(([id,label])=><option value={id}>{label}</option>)}
+      </select></label>
+      <button type="button" data-limit-clear>Clear preferences</button>
+    </div>
+    <button type="button" data-limit-return hidden>Back to this item</button>
+    <p>Each limit covers one listed item or pack. Set a separate limit for each task in the configurator. Edits apply in this tab for one hour and keep saved plans intact.</p>
+  </details>
+  <p data-limit-status role="status" hidden></p>
+</aside>
+<script>
+  import {getCartStore} from '../lib/cart-store.js';
+  import {offerFor} from '../lib/local-offers';
+  import {checkLimits,readLimits,saveLimits} from '../lib/shopping-limits';
+  import {limitsBar} from '../lib/shopping-limits-bar';
+
+  const node=document.querySelector<HTMLElement>('[data-limits="model"],[data-limits="saved"],[data-limits="browse"]');
+  if(node){
+    const store=getCartStore();
+    const namespace=()=>store.getNamespace();
+    const panel=limitsBar(node,namespace,refresh);
+    function refresh(){
+      if(!node)return;
+      const limits=readLimits(namespace());
+      if(!limits){panel.update();return;}
+      if(node.dataset.limits==='browse'){
+        panel.update(limits);
+        return;
+      }
+      if(node.dataset.limits==='saved'){
+        panel.update(limits,'Saved plans keep their own quantities and task limits. Recheck each model before ordering.');
+        return;
+      }
+      const slug=node.closest<HTMLElement>('[data-compatibility-product]')?.dataset.compatibilityProduct;
+      const slot=document.querySelector<HTMLElement>('#store-choices [data-local-offer]');
+      const quote=slug && slot?offerFor({slug,brand:slot.dataset.offerBrand,model:slot.dataset.offerModel}):undefined;
+      const check=checkLimits(limits,[{systems:node.dataset.limitSystems,effort:node.dataset.limitSetup,
+        price:quote?.currency==='USD'?quote.price:undefined}]);
+      const note=limits.cap && !check.blocked && !check.message
+        ? 'Only the verified listing was checked. Confirm the price at any other store against $'+limits.cap+'.' : '';
+      panel.update(limits,check.message||note,check.blocked);
+    }
+    document.addEventListener('click',e=>{
+      if(e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
+      const link=e.target instanceof Element?e.target.closest('a'):null;
+      if(!link || link.origin!==location.origin || link.pathname!=='/' || !link.hash.startsWith('#studio'))return;
+      const value=readLimits(namespace());
+      if(value && !saveLimits(namespace(),value,link.hash)){
+        e.preventDefault();
+        panel.update(value,'Preferences couldn’t transfer. Check browser storage or clear your limits to continue.');
+        node.scrollIntoView({block:'center'});
+      }
+    });
+    store.subscribe(refresh);
+    document.addEventListener('flowhome:limits',refresh);
+    document.addEventListener('flowhome:offers',refresh);
+    window.addEventListener('pageshow',refresh);
+    refresh();
+  }
+</script>
+<style>
+  .shopping-limits[hidden],.shopping-limits [hidden]{display:none}
+  .shopping-limits{margin-block:12px;border:1px solid #9bcec4;border-left:4px solid #00675e;background:#edf9f5;color:#0b2133;border-radius:13px;padding:7px 14px;font-size:14px;line-height:1.45}
+  .shopping-limits summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:48px;list-style:none}
+  .shopping-limits summary::-webkit-details-marker{display:none}
+  .shopping-limits summary :is(small,strong){display:block}
+  .shopping-limits summary small{color:#00675e;font-size:11px;font-weight:800;letter-spacing:.055em;text-transform:uppercase}
+  .shopping-limits .limits-edit,.shopping-limits button{color:#005c53;text-decoration:underline;text-underline-offset:3px;font-weight:750;cursor:pointer;min-height:44px;display:grid;place-items:center}
+  .shopping-limits .limits-edit::after{content:'+';margin-left:6px}
+  .shopping-limits .limits-edit{display:flex;min-width:48px}
+  .shopping-limits details[open] .limits-edit::after{content:'−'}
+  .shopping-limits .limits-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:10px;align-items:end;margin-top:8px}
+  @media(max-width:540px){.shopping-limits .limits-fields{grid-template-columns:1fr 1fr}.shopping-limits .limits-fields :is(label:last-of-type,button){grid-column:1/-1}}
+  .shopping-limits label{display:grid;gap:4px;font-weight:650}
+  .shopping-limits select{border:1px solid #82b4ae;border-radius:9px;background:white;color:#0b2133;width:100%;min-width:0;padding:7px;font-size:16px;min-height:44px}
+  .shopping-limits p{font-size:13px;line-height:1.45;margin:5px 0}
+  .shopping-limits :focus-visible{outline:3px solid #076ca2;outline-offset:3px}
+  [data-limit-conflict] [data-limit-status]{font-weight:700;color:#743908}
+  [data-limits="model"]{margin:clamp(10px,1.5vw,20px) clamp(10px,1.5vw,20px) 0}
+  :global(.v17-profile:has([data-limit-conflict]) .model-head :is([data-fh-amazon-cta],.model-options,#store-choices)),
+  :global(body:has(.v17-profile [data-limit-conflict]) :is(.sticky-cta,.v8-offer-jump,[data-purchase-sidebar],[data-cta-position="product_profile"],[data-cta-position="product_profile"]+p)){display:none!important}
+</style>

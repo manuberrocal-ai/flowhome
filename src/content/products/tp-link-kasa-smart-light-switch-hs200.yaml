@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-29"
 priceSource: "manual"
 model: "HS200"
 decisionSummary:
+  quickCheck: "For on/off schedules, check for a neutral wire and 2.4 GHz Wi-Fi. This switch can’t dim lights."
   model: "HS200"
   market: US
   useCase: "Adding app-based on/off control and schedules to a suitable existing lighting circuit while keeping a wall control. HS200 needs a neutral wire and 2.4 GHz Wi-Fi; its role is switching, not adjusting brightness."

@@ -2,6 +2,7 @@ import {modelFunction} from './model-functions.ts';
 import {nestReference} from './amazon-options.ts';
 import { getIdentityClaim } from './product-identity.ts';
 import {isGarageKit} from './garage-fit.ts';
+import {hubChoice} from './hub-picker.ts';
 import { getProductDecision } from './product-decision.ts';
 import { getInstallationEvidence, INSTALLATION_LABELS } from './product-installation.ts';
 
@@ -30,6 +31,8 @@ export function documentedRole(p: Device, system?: string) {
 }
 
 export function packageNote(p: Device) {
+  if(hubChoice(p)?.id==='hub-smartthings')
+    return 'Look for GP-AEOHUBV3US. Aeotec Hub 2 lacks Z-Wave.';
   if(p.slug==='google-nest-hub-2nd-gen' && p.asin===nestReference)
     return 'Match the 7-inch 2nd gen. Check the US adapter, seller warranty and condition.';
   if(isGarageKit(p))return 'Verify the US kit and any required accessory.';

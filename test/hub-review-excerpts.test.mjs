@@ -10,14 +10,23 @@ const cases = [
   ['aeotec-smartthings-hub', ['GP-AEOHUBV3US', 'US regional', 'not Smart Home Hub 2']],
 ];
 
-test('hub excerpts state documentary scope and exact decision differences without refreshing dates', () => {
+test('hub excerpts keep documentary scope and date only the substantive Aeotec update', () => {
   for (const [slug, expected] of cases) {
     const text = read(`src/content/reviews/${slug}-review.md`);
     const data = parse(text.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1]);
     assert.match(data.description, /^Document-based /);
     for (const term of expected) assert.ok(data.description.includes(term), `${slug}: ${term}`);
     assert.equal(data.pubDate, '2026-07-15');
-    assert.equal(data.updatedDate, '2026-09-06');
+    assert.equal(data.updatedDate, slug==='aeotec-smartthings-hub'?'2026-12-30':'2026-09-06');
+    if(slug==='aeotec-smartthings-hub'){
+      for(const id of ['6000287531','6000281309']){
+        assert.ok(data.sources.some(s=>s.url.startsWith('https://aeotec.freshdesk.com/support/solutions/articles/'+id+'-')&&
+          s.accessedAt===data.updatedDate&&text.split('---')[2].includes(s.url)));
+      }
+      assert.match(text,/908\.4 MHz Z-Wave radio/);
+      assert.match(text,/GP-AEOHUBV4US.*lacks that radio/);
+      assert.match(text,/Water Sensor 8.*Hub 2 cannot/);
+    }
     assert.equal(data.humanReviewedDate, undefined);
     assert.equal(data.reviewedBy, undefined);
     assert.match(text, /not a physical evaluation/);

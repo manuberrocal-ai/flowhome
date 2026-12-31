@@ -1,0 +1,139 @@
+/* A short, native-scrolling shelf replaces the second row of category controls.
+   Each link also has a fragment destination for the static version. */
+#directory .needs-chooser { margin-top:1.05rem; }
+#directory .need-pager { display:none; }
+#directory .need-strip {
+  position:relative; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.6rem;
+  padding:4px; margin:-4px; scroll-padding-inline:4px; scroll-snap-type:x proximity;
+}
+#directory .need-choice {
+  --tint:#e5eeec;
+  display:flex; align-items:center; gap:.42rem; min-width:0;
+  padding:.42rem .65rem .42rem .35rem; min-height:4.5rem;
+  border:1px solid #0b21331a; border-radius:.9rem;
+  background:linear-gradient(110deg,#fbfaf6,var(--tint)); color:#0b2133;
+  font-size:clamp(.88rem,1.12vw,1.01rem); font-weight:660; letter-spacing:-.015em;
+  line-height:1.18; text-wrap:balance; scroll-margin-top:85px; scroll-snap-align:start;
+  text-decoration:none;
+}
+#directory .need-choice:is(#need-porch,#need-entry) { --tint:#e4edf4; }
+#directory .need-choice:is(#need-lighting,#need-climate) { --tint:#f3e7d4; }
+#directory .need-choice img {
+  flex:0 0 35%; width:35%; max-width:4.1rem; height:auto; aspect-ratio:1;
+  object-fit:contain; mix-blend-mode:multiply; mask-image:radial-gradient(closest-side,#000 89%,transparent);
+}
+#directory .need-choice:hover { border-color:#56968e; }
+#directory .need-choice[aria-current="true"],
+#directory .needs-chooser:not([data-enhanced]) .need-choice:target {
+  border-color:#00675e; background:#d1f5ec; color:#034e49;
+  box-shadow:inset 0 0 0 1px #00675e;
+}
+#directory .need-choice:focus-visible { outline-offset:1px; }
+#directory .need-guide {
+  display:none; align-items:center; flex-wrap:wrap; gap:0 1rem; margin:.65rem 0 0;
+  font-size:.88rem; line-height:1.42; color:#2a4859; border-bottom:1px solid #c9d9d5;
+}
+#directory .need-guide p { flex:1 1 55%; }
+#directory .need-guide a {
+  display:inline-flex; align-items:center; min-height:44px; color:#00675e;
+  text-underline-offset:.2rem; font-weight:670; gap:.45rem;
+}
+#directory .need-guide a:hover { text-decoration:underline; }
+#directory .need-guide [data-need-remove] { font-weight:550; color:#36505d; }
+#directory .need-guide a span { font-size:1.1rem; line-height:1; }
+#directory .need-guide[data-selected] { display:flex; }
+#directory .porch-options { display:none; }
+#directory .needs-chooser[data-enhanced] .porch-options {
+  display:flex; flex:1 0 100%; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:.4rem .9rem; color:#0b2133;
+}
+#directory .porch-options strong { font-size:1.02rem; letter-spacing:-.02em; font-weight:710; }
+#directory .porch-options div { display:flex; gap:.4rem; }
+#directory .porch-options button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.5rem 1rem;
+  color:#005d55; background:#fff; border:1px solid #a3c5bc; border-radius:.75rem; min-height:44px;
+  font-weight:670; line-height:1.2; cursor:pointer;
+}
+#directory .porch-options button:hover { border-color:#00675e; }
+#directory .porch-options button[aria-pressed="true"] { background:#00675e; color:#fff; border-color:#00675e; }
+#directory .porch-options svg { flex-shrink:0; }
+#directory .porch-options + p { padding-block:.45rem; }
+@media(max-width:760px) {
+  #directory .porch-options div { flex:1 0 100%; display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:.35rem; }
+  #directory .porch-options button { padding:.45rem .25rem; gap:.28rem; font-size:.86rem; }
+  #directory .porch-options + p { padding-bottom:0; }
+}
+@media(max-width:380px) {
+  #directory .porch-options svg { display:none; }
+  #directory .porch-options button { font-size:.81rem; }
+}
+#directory:not(:has(#more-filters[open])) .catalog-quick-filters { display:none; }
+#catalog-results { scroll-margin-top:78px; }
+#directory .needs-chooser + [data-catalog-controls] .catalog-filter-bar { margin-top:.8rem; }
+@media(min-width:941px) and (max-width:1099px) {
+  #directory .need-strip { gap:.35rem; }
+  #directory .need-choice { padding-inline:.25rem; gap:.2rem; }
+}
+@media(max-width:940px) {
+  #directory .need-rail { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.5rem; }
+  #directory .need-strip { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+  #directory .needs-chooser[data-enhanced] .need-strip {
+    --across:4; --gap:.5rem;
+    grid-template-columns:none; grid-auto-flow:column;
+    grid-auto-columns:calc((100% - (var(--across) - 1)*var(--gap))/var(--across));
+    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    scroll-snap-type:x mandatory; gap:var(--gap);
+  }
+  #directory .need-pager:not([hidden]) {
+    display:grid; place-items:center; align-self:center; width:44px; height:44px;
+    color:#00675e; background:white; border:1px solid #abc5c2; border-radius:50%;
+  }
+  #directory .need-pager[data-first] svg { transform:rotate(180deg); }
+  #directory .need-choice { font-size:.9rem; min-height:3.8rem; }
+}
+@media(max-width:690px) {
+  #directory .needs-chooser[data-enhanced] .need-strip { --across:3; }
+}
+@media(max-width:760px) {
+  #directory .needs-chooser { margin-top:.45rem; }
+  #directory .need-choice { min-height:3.25rem; border-radius:.7rem; padding:.2rem .3rem; font-size:.835rem; gap:.28rem; }
+  #directory .need-choice img { flex-basis:31%; width:31%; }
+  #directory .need-guide { justify-content:space-between; }
+  #directory .need-guide p { flex-basis:100%; }
+  #directory .needs-chooser + [data-catalog-controls] .catalog-filter-bar { margin-top:.5rem; }
+  #directory:has(.needs-chooser) ~ #catalog-results .catalog-commerce-note { display:none; }
+  #directory:has(.needs-chooser) ~ #catalog-results .catalog-result-heading { margin-bottom:.45rem; }
+  #directory:has(.needs-chooser) ~ #catalog-results { margin-top:0; }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) {
+  #directory .need-choice img { transition:transform .18s ease; }
+  #directory .need-choice:hover img { transform:scale(1.05); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #directory .need-strip { scroll-behavior:auto; }
+}
+@media(max-width:510px) {
+  #directory .need-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #directory .needs-chooser[data-enhanced] .need-strip { --across:2; }
+}
+@media(max-width:355px) {
+  #directory .need-rail { gap:.3rem; }
+  #directory .need-choice { padding:.15rem .2rem; min-height:3rem; gap:.15rem; }
+  #directory .needs-chooser[data-enhanced] .need-strip { --gap:.4rem; }
+}
+
+/* Static mode uses the same reviewed membership as client-side filtering.
+   Browsers without :has() can still browse the complete directory. */
+#directory .needs-chooser:not([data-enhanced]):has(#need-porch:target) [data-need-guide="porch"],
+#directory .needs-chooser:not([data-enhanced]):has(#need-lighting:target) [data-need-guide="lighting"],
+#directory .needs-chooser:not([data-enhanced]):has(#need-floors:target) [data-need-guide="floors"],
+#directory .needs-chooser:not([data-enhanced]):has(#need-blinds:target) [data-need-guide="blinds"],
+#directory .needs-chooser:not([data-enhanced]):has(#need-entry:target) [data-need-guide="entry"],
+#directory .needs-chooser:not([data-enhanced]):has(#need-climate:target) [data-need-guide="climate"] { display:flex; }
+#directory:has(.needs-chooser:not([data-enhanced]) #need-porch:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="porch"]),
+#directory:has(.needs-chooser:not([data-enhanced]) #need-lighting:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="lighting"]),
+#directory:has(.needs-chooser:not([data-enhanced]) #need-floors:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="floors"]),
+#directory:has(.needs-chooser:not([data-enhanced]) #need-blinds:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="blinds"]),
+#directory:has(.needs-chooser:not([data-enhanced]) #need-entry:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="entry"]),
+#directory:has(.needs-chooser:not([data-enhanced]) #need-climate:target) ~ #catalog-results [data-catalog-item]:not([data-home-need="climate"]),
+#directory:has(.needs-chooser:not([data-enhanced]) .need-choice:target) ~ #catalog-results #catalog-count { display:none; }

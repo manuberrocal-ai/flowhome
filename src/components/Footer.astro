@@ -1,4 +1,5 @@
 ---
+import {publicConfig} from '../lib/public-config';
 const year = new Date().getFullYear();
 const qrUrl = '/images/quiz-qr.svg';
 ---
@@ -22,7 +23,7 @@ const qrUrl = '/images/quiz-qr.svg';
           <button type="button" class="qr-toggle" aria-controls="public-quiz-code" aria-expanded="false">Show QR</button>
           <button type="button" class="native-share" hidden>Share</button>
           <button type="button" class="footer-share" data-share-url="https://flowhome.dev/quiz/">Copy quiz link</button></div>
-          <small>QR &amp; sharing open the public site<br />flowhome.dev/quiz/</small>
+          <small>QR &amp; sharing start a new quiz on the public site<br />flowhome.dev/quiz/</small>
           <p class="footer-share-status" aria-live="polite"></p>
         </div>
       </div>
@@ -63,7 +64,7 @@ const qrUrl = '/images/quiz-qr.svg';
            <li><a href="/about/" class="footer-link">About FlowHome</a></li>
            <li><a href="/about/#affiliate-policy" class="footer-link">Affiliate policy</a></li>
             <li><a href="/privacy/" class="footer-link">Privacy choices</a></li>
-            <li><a href="/preferences/" class="footer-link">Email availability</a></li>
+            {publicConfig.authEnabled && <li><a href="/preferences/" class="footer-link">Email preferences</a></li>}
            <li><button type="button" class="footer-link min-h-11 text-left" data-consent-open>Manage analytics choices</button></li>
            <li><a href="/sitemap-index.xml" class="footer-link">Sitemap</a></li>
         </ul>

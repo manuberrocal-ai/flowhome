@@ -1,8 +1,11 @@
-﻿---
+---
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import QuickModels from '../components/QuickModels.astro';
 import CompareTable from '../components/CompareTable.astro';
 import C120Choice from '../components/C120Choice.astro';
+import HubShortcuts from '../components/HubShortcuts.astro';
+import {hubComparison} from '../lib/hub-picker';
 import {c120Pair, c120Path, cameraCards} from '../lib/c120';
 import {buyingBrief} from '../lib/buying-fit';
 import {getProductThumbnailSet} from '../lib/product-thumbnails.js';
@@ -16,10 +19,19 @@ import { getCommerceData } from '../lib/commerce-data';
 import { getComparisonFeatureLabel } from '../lib/comparison-insights';
 interface Props { products: any[]; title: string; description: string; angle: string; guidance: string; updatedThrough?: string; relatedComparisons: any[]; }
 const { products, title, description, angle, guidance, updatedThrough, relatedComparisons } = Astro.props;
+const takeaways:Record<string,string>={
+  'amazon-smart-thermostat':'Check your HVAC wiring first. For a room sensor in the box, look at ecobee Premium. For an Alexa setup, check the Amazon model.',
+  'roborock-q5-plus':'Choose the Q5+ for laser mapping. Consider the j7+ for obstacle detection. Both docks need a permanent spot near an outlet.',
+  'august-wifi-smart-lock':'Want to keep the outside of your lock? Check whether August fits your deadbolt. For a full replacement with a keypad, compare Schlage and Yale.',
+  'blink-outdoor-4':'Choose Blink for replaceable lithium AA batteries or Arlo for recharging. Check mounting, Wi-Fi and recording costs before buying.',
+  'echo-dot-5th-gen':'Choose the Echo Dot for voice control and timers. Choose the Echo Show 8 if you also want a screen for video calls.',
+  'philips-hue-white-color-starter-kit':'For a strip, measure the surface for Govee. For one lamp, check the Wyze bulb base. For several lights, check the Hue kit and bridge.'
+};
 const comparisonSlug = products.map((product) => product.slug).join('-vs-');
 const pair = products.length === 2 && '/compare/'+comparisonSlug+'/' === c120Path ? c120Pair(products) : undefined;
 // Keep the existing canonical URL, with one display order from the picker through the table.
 const orderedProducts = pair?.map(({product}) => product) ?? products;
+const hubs = hubComparison(orderedProducts);
 const decisionGuides = (await getCollection('best-of')).filter((guide) => guide.data.comparisonSlug === comparisonSlug);
 const compatibilityEnvironment = getCompatibilityEnvironment(import.meta.env);
 const comparisonProducts = prepareVerifiedComparisonProducts(orderedProducts, compatibilityEnvironment);
@@ -40,38 +52,46 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
       const outside = group?.querySelector<HTMLInputElement>('#camera-outside');
       if (outside && group?.querySelector('input:checked:default') && !group.matches(':focus-within')) outside.checked = true;
     }
+    // Only dismiss the native #porch fallback after the radio selection has been applied.
+    const porch = document.querySelector<HTMLElement>('#camera-choice .porch-entry');
+    if (porch) porch.hidden = true;
   </script>
   <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />
   <section class="space-y-6" data-comparison-presentation>
     <script is:inline type="application/json" data-comparison-base set:html={serializeJsonLd(orderedProducts.map(({ slug, asin, name, category, formFactor }) => ({ slug, asin, name, category, formFactor })))} />
-    {pair ? <C120Choice pair={pair} title={title} /> : <div class="editorial-compare-hero">
+    {pair ? <C120Choice pair={pair} title={title} /> : hubs ? <HubShortcuts choices={hubs} title={title} /> : <div class="editorial-compare-hero">
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-100">FlowHome Compare</p>
       <h1 class="mt-3 break-words text-3xl font-extrabold sm:text-4xl md:text-5xl">{title}</h1>
-      <p class="mt-4 max-w-3xl text-lg text-blue-50">{description}</p>
+      <p class="mt-4 max-w-3xl text-lg text-blue-50" data-quick-verdict>{takeaways[products[0].slug] || description}</p>
+      <QuickModels products={orderedProducts} />
+      <a class="inline-flex min-h-11 items-center mt-2 underline underline-offset-4 font-bold text-white" href="#comparison-table">Compare setup requirements ↓</a>
     </div>}
-    <nav class="comparison-page-links flex flex-wrap gap-x-5 gap-y-1 border-b border-slate-200 pb-3" aria-label="On this comparison">
+    <nav class="comparison-page-links flex flex-wrap gap-x-5 gap-y-1 border-b border-slate-200 pb-3" aria-label="On this comparison" data-hub-links={hubs ? '' : undefined}>
       <a href="#comparison-table">Task &amp; setup</a>
       <a href={pair ? '#camera-choice' : comparisonSlug === 'echo-dot-5th-gen-vs-echo-show-8-3rd-gen' ? '#alexa-choice-heading' : '#quick-decision'}>Decision guidance</a>
       <a href="#evidence-limits">Evidence limits</a>
       <a href="#comparison-methodology">Methodology</a>
     </nav>
     {!pair && <section class="decision-differences" aria-labelledby="alexa-choice-heading">
-      <h2 class="text-2xl font-bold scroll-mt-24" id="alexa-choice-heading">{comparisonSlug.startsWith('echo-dot') ? 'Voice alone or a screen?' : 'Which one fits your setup?'}</h2>
-      <p class="my-3 text-sm">{guidance}</p>
+      <h2 class={hubs ? 'sr-only' : 'text-2xl font-bold scroll-mt-24'} id="alexa-choice-heading">{comparisonSlug.startsWith('echo-dot') ? 'Voice alone or a screen?' : 'Which one fits your setup?'}</h2>
+      {!hubs && <p class="my-3 text-sm">{guidance}</p>}
       <div class="device-pair">
-        {products.map(product=>{
+        {products.map((product,index)=>{
           const b=buyingBrief(product);
-          return <article>
+          const hub=hubs?.[index];
+          return <article id={hub?.id} tabindex={hub ? -1 : undefined} aria-labelledby={hub && hub.id+'-title'}>
             <img src={getProductImage(product)} srcset={getProductThumbnailSet(product)} sizes="88px" loading="lazy" decoding="async" width="88" height="88" alt={getProductImageAlt(product)} />
-            <h3 class="font-bold text-lg"><a href={'/product/'+product.slug+'/'}>{product.name}</a></h3>
+            <h3 class="font-bold text-lg" id={hub && hub.id+'-title'}><a href={'/product/'+product.slug+'/'}>{product.name}</a></h3>
             <p class="text-teal-900 font-semibold">{b.effort}</p>
             <p class="text-xs">Model illustration</p>
-            <p class="clear-both pt-3">{b.use}</p>
+            <p class="clear-both pt-3">{hub?.reason ?? b.use}</p>
+            {hub && <p class="hub-check">{hub.check}</p>}
             <details><summary class="cursor-pointer py-3 font-bold">When to skip it</summary>{b.skip}<p>{b.cost}</p></details>
             <p class="pack-note" data-package>{b.pack}</p>
             <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="comparison_choice">Check price on Amazon ↗</a>
+            {hub && <a class="switch-hub" href="#hub-options">↑ Choose another device</a>}
           </article>
         })}
       </div>
@@ -87,6 +107,8 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
         {pair && <p class="c120-filter">
           <span class="c120-outdoor">Only Tapo has a buying link for an outdoor setup.</span>
           <span class="c120-cordless">Both C120s need power cables, so neither has a buying link for a battery setup.</span>
+          <span class="c120-large">Only Tapo supports the selected card size.</span>
+          <span class="c120-oversize">The selected card exceeds both cameras’ limits.</span>
           <a href="#camera-choice" class="inline-flex min-h-11 items-center underline font-bold ml-1">Change setup ↑</a>
         </p>}
       </Fragment>
@@ -123,12 +145,16 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
     </section>
     <section class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]" aria-labelledby="quick-decision">
       <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 id="quick-decision" class="text-2xl font-black text-slate-950">Quick decision framework</h2>
-        <ol class="mt-4 list-decimal space-y-3 pl-5 leading-7 text-slate-700">
+        <h2 id="quick-decision" class="text-2xl font-black text-slate-950">{pair ? 'Before you mount the camera' : 'Quick decision framework'}</h2>
+        {pair ? <ol class="mt-4 list-decimal space-y-3 pl-5 leading-7 text-slate-700">
+          <li>Check the view and the 2.4 GHz Wi-Fi signal where you plan to mount the camera.</li>
+          <li>Trace the cable back to an indoor outlet. If the cable cannot reach, <a class="underline font-bold" href="/plans/front-door/">compare a battery camera</a>.</li>
+          <li>For local recording, check the card in the camera app and play back a sample before mounting.</li>
+        </ol> : <ol class="mt-4 list-decimal space-y-3 pl-5 leading-7 text-slate-700">
           <li>Identify the task, exact model and installation requirements; treat unverified compatibility fields as questions to resolve, not filters that certify support.</li>
           <li>Check current prices and customer feedback on Amazon when verified data is unavailable here.</li>
           <li>Open the product profile and current Amazon listing before purchasing.</li>
-        </ol>
+        </ol>}
         <p class="mt-5 rounded-2xl bg-amber-50 p-4 text-sm font-semibold leading-6 text-amber-900">Decision guidance: {guidance}</p>
         {decisionGuides.length > 0 && <nav class="mt-3" aria-label="Buying guides for this comparison">
           {decisionGuides.map((guide) => <a class="inline-flex min-h-11 items-center rounded-sm py-2 font-bold text-blue-700 underline underline-offset-4 hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" href={`/best/${guide.data.slug}/`}>Read the buying guide: {guide.data.title}</a>)}
@@ -160,18 +186,46 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
       </div>
     </section>
     <nav class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="related-comparisons">
-      <h2 id="related-comparisons" class="text-2xl font-black text-slate-950">Related comparisons</h2>
+      <h2 id="related-comparisons" class="text-2xl font-black text-slate-950">{pair ? 'Plan your camera setup' : 'Related comparisons'}</h2>
       <div class="mt-4 flex flex-wrap gap-3">
-        {relatedComparisons.map((comparison) => <a class="inline-flex min-h-11 items-center rounded-full bg-slate-100 px-4 py-2 font-bold text-blue-700 hover:bg-blue-50 hover:underline" href={`/compare/${comparison.slugs.join('-vs-')}/`}>{comparison.title}</a>)}
+        {pair ? <>
+          <a class="inline-flex min-h-11 items-center underline font-bold text-teal-900" href="#camera-choice">Check another card or location ↑</a>
+          <a class="inline-flex min-h-11 items-center underline font-bold text-teal-900" href="/plans/front-door/">Blink Outdoor 4 vs Tapo C120 →</a>
+          <a class="inline-flex min-h-11 items-center underline font-bold text-teal-900" href="/category/security-camera/">See all security cameras →</a>
+        </> : relatedComparisons.map((comparison) => <a class="inline-flex min-h-11 items-center rounded-full bg-slate-100 px-4 py-2 font-bold text-blue-700 hover:bg-blue-50 hover:underline" href={`/compare/${comparison.slugs.join('-vs-')}/`}>{comparison.title}</a>)}
       </div>
     </nav>
   </section>
   <style>
-  .c120-filter,.c120-outdoor,.c120-cordless {display:none}
-  :global(#camera-choice:has(#camera-outside:checked, #camera-battery:checked)) ~ :global(#comparison-table) .c120-filter {
+    .comparison-page-links[data-hub-links] {margin-block: .85rem; column-gap:1rem; padding-bottom:.4rem;}
+    @media(max-width:520px) {
+      .comparison-page-links[data-hub-links] {margin-block:.55rem; font-size:.875rem; column-gap:.8rem; row-gap:0; padding-bottom:.25rem;}
+    }
+    .device-pair article[id^="hub-"] {scroll-margin-top:5.125rem; padding:.95rem; line-height:1.45;}
+    .device-pair article[id^="hub-"] .editorial-button {width:100%; justify-content:center;}
+    @media(min-width:920px) {
+      .device-pair article[id^="hub-"] {display:flex; flex-direction:column; position:relative;}
+      .device-pair article[id^="hub-"] img {position:absolute; width:72px; height:72px; top:1rem; right:1rem;}
+      .device-pair article[id^="hub-"] :is(h3,.text-teal-900,.text-xs) {margin-right:5rem;}
+      .device-pair article[id^="hub-"] .text-xs {padding-bottom:.65rem;}
+      .device-pair article[id^="hub-"] .pack-note {margin-top:auto; padding-top:.5rem;}
+    }
+    .device-pair article[id^="hub-"]:is(:target,:focus-visible) {outline:3px solid #00766e; outline-offset:2px;}
+    .hub-check {margin-block:.45rem; color:#12474c; background:#e9f7f5; border-radius:.65rem; padding:.55rem .7rem;}
+    .switch-hub {display:flex; min-height:44px; align-items:center; font-weight:700; color:#00645f; text-decoration:underline; text-underline-offset:3px;}
+    @media(max-width:370px) {
+      .device-pair article[id^="hub-"] {font-size:.88rem; padding:.7rem;}
+      .device-pair article[id^="hub-"] img {width:62px; height:62px;}
+    }
+  .c120-filter,.c120-filter span {display:none}
+  :global(#camera-choice:has(#porch:target:not([hidden]))) ~ :global(#comparison-table) .c120-filter,
+  :global(#camera-choice:has(#camera-outside:checked, #camera-battery:checked, option[data-fits="tapo"]:checked, option[data-fits="neither"]:checked)) ~ :global(#comparison-table) .c120-filter {
     display:block;background:#e3f7f3;color:#103452;padding:.5rem 1rem;border-radius:.65rem;
   }
-  :global(#camera-choice:has(#camera-outside:checked)) ~ :global(#comparison-table) .c120-outdoor,
+  :global(#camera-choice:has(#porch:target:not([hidden])):has(#camera-inside:checked):not(:has(option[data-fits="neither"]:checked))) ~ :global(#comparison-table) .c120-outdoor,
+  :global(#camera-choice:has(#camera-outside:checked):not(:has(option[data-fits="neither"]:checked))) ~ :global(#comparison-table) .c120-outdoor,
+  :global(#camera-choice:has(#camera-inside:checked):has(option[data-fits="tapo"]:checked):not(:has(#porch:target:not([hidden])))) ~ :global(#comparison-table) .c120-large,
+  :global(#camera-choice:not(:has(#camera-battery:checked)):has(option[data-fits="neither"]:checked)) ~ :global(#comparison-table) .c120-oversize,
   :global(#camera-choice:has(#camera-battery:checked)) ~ :global(#comparison-table) .c120-cordless {display:inline}
     .comparison-page-links a { display: inline-flex; min-height: 2.75rem; align-items: center; color: #12304f; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
     .comparison-page-links a:hover { color: #0f766e; }

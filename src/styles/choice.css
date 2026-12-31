@@ -166,3 +166,13 @@ body[data-flow-cart-dock-visible=true] :is(a,button,summary,input,select) { scro
 #public-quiz-code { scroll-margin-block:90px 20px; }
 /* The footer takes over navigation before the end of the page. */
 body[data-flow-cart-dock-visible="true"]:has(> .site-end) { padding-bottom:0; }
+/* Saved items stay reachable without hiding the next recommendation. */
+.flow-cart-dock .flow-cart-dock__review {background:#99f1df; color:#092636; display:inline-flex; align-items:center; justify-content:center}
+.flow-cart-dock .flow-cart-dock__summary span {color:#99f1df}
+@media (max-width:640px) {
+  body .flow-cart-dock:not([hidden]) {flex-flow:row wrap; align-items:center; padding:7px 9px; gap:6px; border-radius:18px; background:#0a2739; bottom:max(.5rem,env(safe-area-inset-bottom))}
+  .flow-cart-dock .flow-cart-dock__summary {flex:1 1 91px; font-size:.8rem; font-weight:630; padding-left:3px}
+  .flow-cart-dock .flow-cart-dock__actions {width:auto; flex-wrap:wrap; gap:6px}
+  .flow-cart-dock :is(.flow-cart-dock__review,.flow-cart-dock__clear) {min-width:0; padding:.5rem .67rem; flex:0 1 auto; font-weight:690; min-height:44px}
+  .flow-cart-dock .flow-cart-dock__clear {color:white}
+}

@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "Aqara Hub M2"
 decisionSummary:
+  quickCheck: "List your Aqara Zigbee accessories. Check which ones the M2 can share with your other platform."
   model: "Aqara Hub M2"
   market: US
   useCase: "Consider it for an existing or planned set of supported Aqara Zigbee accessories. Confirm each accessory and required action before relying on the documented Matter bridge path to another ecosystem."

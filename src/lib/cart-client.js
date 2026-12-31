@@ -1,5 +1,7 @@
 import { canTransferAmazonAsin, completeAmazonSelection, getUniqueItemCount, getCartStore } from './cart-store.js';
+import { restoreDraft, reviewedDraft, saveDraft, restoreSource, copiedPlan, changedPlan } from './transfer-draft.js';
 import { getProductThumbnailSet } from './product-thumbnails.js';
+import { checkModel } from './shopping-guard.ts';
 import { isSearchOnly } from './amazon-options.ts';
 
 import { getLocalProductIllustration, getIllustrationCaption, getIllustrationAlt } from './product-image-policy.js';
@@ -125,10 +127,47 @@ export function setupCartPage() {
   const briefs = new Map(JSON.parse(comparison?.dataset?.briefs || '[]').map(b=>[b.asin,b]));
   const paths = JSON.parse(comparison?.dataset?.paths || '[]');
   const choice = new Map();
-  const valid = i => canTransferAmazonAsin(i.asin) && briefs.has(i.asin) && briefs.get(i.asin).slug === i.slug;
+  const review = document.querySelector('[data-confirm-draft]');
+  const draftStatus = document.querySelector('[data-draft-status]');
+  const changeBox=document.querySelector('[data-draft-change]');
+  const difference=document.querySelector('[data-draft-difference]');
+  const useLatest=document.querySelector('[data-use-plan]');
+  const keepList=document.querySelector('[data-keep-list]');
+  const goToChange=document.querySelector('[data-review-change]');
+  let source;
+  let activeSpace;
+  let pendingReview = false;
+  const replaceChoice = (selection) => {
+    choice.clear();
+    selection?.forEach((qty, asin) => choice.set(asin, qty));
+    pendingReview = choice.size > 0;
+  };
+  const knownModel = i => canTransferAmazonAsin(i.asin) && briefs.has(i.asin) && briefs.get(i.asin).slug === i.slug;
+  const valid = i => knownModel(i) && !checkModel(i.slug).blocked;
   const updateTransfer = (items) => {
     const selected = items.filter(i=> valid(i) && choice.has(i.asin));
     const units = selected.reduce((n,i)=>n+choice.get(i.asin),0);
+    if (!units) {
+      pendingReview = false;
+      source=undefined;
+    }
+    const change=changedPlan(activeSpace,source,items.filter(valid));
+    if(change)pendingReview=true;
+    if(changeBox)changeBox.hidden=!change;
+    if(goToChange)goToChange.hidden=!change;
+    if(useLatest)useLatest.hidden=!change?.selection;
+    if(change && difference){
+      const label=n=>n+(n===1?' unit':' units');
+      const names=selection=>[...selection].map(([asin,count])=>count+' × '+briefs.get(asin).name).join(', ');
+      difference.textContent='Your Amazon list has '+label(units)+' ('+names(choice)+'). '+
+        (change.selection?'The plan now has '+label([...change.selection.values()].reduce((a,b)=>a+b,0))+' ('+names(change.selection)+').':
+          'This plan is no longer available to copy. Review your saved models before continuing.');
+    }
+    const saved = saveDraft(activeSpace, selected.map(({asin,slug}) => ({asin,slug,count:choice.get(asin)})),source);
+    if (draftStatus) draftStatus.textContent = !units ? '' : change?'Choose which quantities to keep.':pendingReview
+      ? 'Check the quantities above before continuing to Amazon.'
+      : saved ? 'Quantities saved for this tab. Your room plans stay separate.' : 'This browser could not save a draft. Check quantities before leaving.';
+    if (review) review.hidden = !pendingReview || !!change;
     if (count) count.textContent = String(units);
     if (total) total.textContent = 'Check on Amazon';
     if (feedback) feedback.textContent = units
@@ -136,7 +175,7 @@ export function setupCartPage() {
       : items.length ? 'Select a model and quantity to continue.' : '';
     if (buy instanceof HTMLAnchorElement) {
       const destination = completeAmazonSelection(selected.map(i=>({asin:i.asin,count:choice.get(i.asin)})));
-      if (destination) {
+      if (destination && !pendingReview) {
         buy.href = destination;
         buy.removeAttribute('aria-disabled');
         buy.removeAttribute('tabindex');
@@ -163,6 +202,11 @@ export function setupCartPage() {
   };
   list?.addEventListener('change',updateChoice);
   const render = (items) => {
+    if (store.getNamespace() !== activeSpace) {
+      activeSpace = store.getNamespace();
+      replaceChoice(restoreDraft(activeSpace, items.filter(valid)));
+      source=choice.size?restoreSource(activeSpace):undefined;
+    }
     if (empty) empty.hidden = items.length > 0;
     const hasSelection = items.some(valid);
     if (transfer) transfer.hidden = !hasSelection;
@@ -172,7 +216,7 @@ export function setupCartPage() {
     for(const key of choice.keys()) if(!items.some(i=>valid(i) && i.asin===key)) choice.delete(key);
     updateTransfer(items);
     if (comparison) {
-      const known=items.filter(valid).map(i=>briefs.get(i.asin));
+      const known=items.filter(knownModel).map(i=>briefs.get(i.asin));
       const pair=paths.find(p=>p.slugs.length===known.length && known.every(b=>p.slugs.includes(b.slug)));
       comparison.hidden = known.length<2;
       comparison.innerHTML = pair ? `<a class="editorial-button" data-fh-track="compare_open" data-cta-position="saved_list" href="${escapeHtml(pair.href)}">Compare saved models →</a>` :
@@ -181,13 +225,18 @@ export function setupCartPage() {
     }
     if (!list) return;
     list.innerHTML = items.map((item) => {
+      const eligibility = checkModel(item.slug);
+      const notice = eligibility.message ? `<div class="shopping-fit-note" data-saved-fit>
+        ${eligibility.blocked ? '<strong>Saved for research · Not selected for checkout</strong> ' : ''}${escapeHtml(eligibility.message)}
+        <button type="button" data-review-limits>Edit preferences</button></div>` : '';
       const productUrl = item.url || `/product/${item.slug}/`;
       return `<article class="flow-cart-page-item" data-image-fallback-scope data-asin="${escapeHtml(item.asin || item.slug)}">
         <a href="${escapeHtml(productUrl)}" class="flow-cart-page-item__image"><img src="${escapeHtml(getLocalProductIllustration(item))}" srcset="${escapeHtml(getProductThumbnailSet(item))}" sizes="88px" alt="${escapeHtml(getIllustrationAlt(item))}" width="88" height="88" loading="lazy" decoding="async" data-fallback-src="/images/product-placeholder.svg"></a>
         <div class="min-w-0">
           <p class="text-xs text-slate-600" data-image-source-caption>${escapeHtml(getIllustrationCaption(item))}</p>
           <a href="${escapeHtml(productUrl)}" class="flow-cart-page-item__name">${escapeHtml(item.name)}</a>
-          <p class="my-2 text-sm text-slate-700">${valid(item) ? escapeHtml(briefs.get(item.asin).pack) : isSearchOnly(item) ? 'Choose a seller before buying. This display stays on your list and won’t transfer to Amazon. <a class="font-bold underline" href="/product/google-nest-hub-2nd-gen/#store-choices">See Nest Hub options →</a>' : 'Model unavailable. Check your saved reference before buying.'}</p>
+          <p class="my-2 text-sm text-slate-700">${knownModel(item) ? escapeHtml(briefs.get(item.asin).pack) : isSearchOnly(item) ? 'Choose a seller before buying. This display stays on your list and won’t transfer to Amazon. <a class="font-bold underline" href="/product/google-nest-hub-2nd-gen/#store-choices">See Nest Hub options →</a>' : 'Model unavailable. Check your saved reference before buying.'}</p>
+          ${notice}
           ${valid(item) ? `<div class="transfer-line"><label><input type="checkbox" data-select-transfer ${choice.has(item.asin)?'checked':''} aria-label="Select ${escapeHtml(item.name)} for Amazon"> Include</label>
           <label>Qty <select aria-label="Quantity for ${escapeHtml(item.name)}" ${choice.has(item.asin)?'':'disabled'}>${Array.from({length:9},(_,i)=>`<option ${choice.get(item.asin)===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>` : ''}
           <div class="flow-cart-page-item__controls mt-3">
@@ -198,6 +247,60 @@ export function setupCartPage() {
     }).join('');
   };
 
+  const confirmChoice = () => {
+    const items=store.getItems();
+    if (store.getNamespace() !== activeSpace || items.filter(i=>valid(i) && choice.has(i.asin)).length!==choice.size) {
+      render(items);
+      return;
+    }
+    pendingReview=false;
+    updateTransfer(items);
+    buy?.focus();
+  };
+  const usePlan = (event) => {
+    const items=store.getItems();
+    const lines=Array.isArray(event.detail)?event.detail:event.detail?.lines;
+    const selection=reviewedDraft(lines,items.filter(valid));
+    if (!selection || activeSpace!==store.getNamespace()) return;
+    event.preventDefault(); // acknowledge only this local custom event
+    source=copiedPlan(event.detail?.key,lines);
+    replaceChoice(selection);
+    render(items);
+    document.dispatchEvent(new Event('flowhome:draft-updated'));
+    list.querySelector('[data-select-transfer]:checked')?.focus();
+  };
+  const onReturn = (event) => {
+    if (!event.persisted) return;
+    pendingReview = choice.size > 0;
+    render(store.getItems());
+  };
+  const onPlanChange=()=>{
+    if(!source)return;
+    const items=store.getItems();
+    render(items);
+    if(!changeBox?.hidden && location.hash==='#my-home')
+      changeBox?.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  function resolveChange(useUpdate){
+    const items=store.getItems();
+    if(activeSpace!==store.getNamespace())return render(items);
+    const change=changedPlan(activeSpace,source,items.filter(valid));
+    if(!change || (useUpdate && !change.selection))return render(items);
+    if(useUpdate)replaceChoice(change.selection);
+    source=useUpdate?change.source:undefined;
+    pendingReview=true;
+    render(items);
+    document.dispatchEvent(new Event('flowhome:draft-updated'));
+    review?.focus();
+  }
+  const applyChange=()=>resolveChange(true);
+  const keepManual=()=>resolveChange(false);
+  document.addEventListener?.('flowhome:plan-copies',onPlanChange);
+  useLatest?.addEventListener('click',applyChange);
+  keepList?.addEventListener('click',keepManual);
+  window.addEventListener('pageshow', onReturn);
+  review?.addEventListener('click',confirmChoice);
+  list?.addEventListener('flowhome:quantities',usePlan);
   const onListClick = (event) => {
     const target = event.target.closest('button');
     const asin = target?.closest('[data-asin]')?.dataset.asin;
@@ -215,7 +318,22 @@ export function setupCartPage() {
   resetSavedList?.addEventListener('click', onReset);
   render(store.initialize());
   const unsubscribe = store.subscribe(render);
+  const recheckLimits = () => {
+    const items = store.getItems();
+    if (items.some(i=>choice.has(i.asin) && !valid(i))) pendingReview = true;
+    render(items);
+  };
+  document.addEventListener?.('flowhome:limits', recheckLimits);
+  document.addEventListener?.('flowhome:offers', recheckLimits);
   const cleanup = () => {
+    document.removeEventListener?.('flowhome:limits', recheckLimits);
+    document.removeEventListener?.('flowhome:offers', recheckLimits);
+    document.removeEventListener?.('flowhome:plan-copies',onPlanChange);
+    useLatest?.removeEventListener('click',applyChange);
+    keepList?.removeEventListener('click',keepManual);
+    window.removeEventListener('pageshow',onReturn);
+    review?.removeEventListener('click',confirmChoice);
+    list?.removeEventListener('flowhome:quantities',usePlan);
     list?.removeEventListener('change', updateChoice);
     list?.removeEventListener('click', onListClick);
     clear?.removeEventListener('click', onClear);

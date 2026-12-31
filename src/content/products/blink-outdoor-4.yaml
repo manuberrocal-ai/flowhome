@@ -33,6 +33,7 @@ identityEvidence:
           url: "https://support.blinkforhome.com/en_US/faq-outdoor4/outdoor4-camera-faq"
           accessedAt: "2026-09-05"
 decisionSummary:
+  quickCheck: "The camera runs on batteries. You’ll also need a Sync Module and Wi-Fi at the mounting spot."
   model: "Blink Outdoor 4"
   market: US
   useCase: "Consider it for outdoor motion monitoring where battery power at the camera is useful and you can accommodate the required Sync Module. Check Wi-Fi at the final mounting position and choose the recording method before buying."

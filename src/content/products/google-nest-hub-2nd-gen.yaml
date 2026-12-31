@@ -15,6 +15,7 @@ priceLastChecked: "2026-06-28"
 priceSource: "manual"
 model: "Google Nest Hub 2nd Gen"
 decisionSummary:
+  quickCheck: "Check that Google Home supports the device and action you want to use on this screen."
   model: "Google Nest Hub 2nd Gen"
   market: US
   useCase: "Consider it when a visible screen would help with a specific Google Home task. Write down the control or linked service you need, then verify that it is currently supported for your account."

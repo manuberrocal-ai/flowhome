@@ -30,7 +30,7 @@ test('draft separates device selection, fit, model saving and room saving withou
   assert.deepEqual(ANALYTICS_EVENT_FIELDS.device_select,['page_type','product_slug','cta_position']);
   for (const key of ['setup_model_select','setup_fit_confirmed','setup_review','setup_addon_add','setup_addon_remove']) assert.deepEqual(ANALYTICS_EVENT_FIELDS[key],['page_type','setup_task','product_slug']);
   assert.deepEqual(ANALYTICS_EVENT_FIELDS.cj_click,['page_type','product_slug','cta_position','setup_task']);
-  assert.equal(draft.variable.length, 34);
+  assert.equal(draft.variable.length, 36);
   assert.deepEqual(draft.customTemplate, input.containerVersion.customTemplate);
   assert.deepEqual(draft.tag.find(tag => tag.tagId === '5'), input.containerVersion.tag[1]);
   const allIds = [...draft.tag.map(tag => tag.tagId), ...draft.trigger.map(trigger => trigger.triggerId), ...draft.variable.map(variable => variable.variableId)];

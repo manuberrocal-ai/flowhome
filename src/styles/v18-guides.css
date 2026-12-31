@@ -1,0 +1,39 @@
+/* One library. Product questions and planning routes keep distinct landmarks. */
+.home-shop .guide-library {margin:clamp(24px,3vw,42px) auto;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(295px,1fr);gap:clamp(22px,3.2vw,54px);align-items:stretch}
+.home-shop .guide-library .buying-guides,.home-shop .guide-library .planning-guides {margin:0;padding:0;min-width:0;width:100%;max-width:none}
+.guide-library .guide-heading h2 {font-size:clamp(1.5rem,2.7vw,2.25rem);line-height:1.15}
+.home-shop .guide-library .guide-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;row-gap:0}
+.home-shop .guide-library .guide-links a {display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px;min-height:98px;padding:10px 0;box-shadow:none;background:transparent;border:0;border-top:1px solid #cfdbd8;border-radius:0;color:#355261;font-size:.89rem;line-height:1.4}
+.home-shop .guide-library .guide-links a > span:first-of-type {grid-area:1/2;min-width:0}
+.home-shop .guide-library .guide-links strong {display:block;font-size:1.04rem;color:#102e40;letter-spacing:-.025em}
+.home-shop .guide-library .guide-links a:hover strong {text-decoration:underline;text-underline-offset:3px}
+.home-shop .guide-library .guide-links a > span[aria-hidden] {position:static;color:#00675e;font-size:1.1rem}
+.home-shop .guide-library .guide-links img {width:56px;height:56px;padding:0;object-fit:contain;mix-blend-mode:multiply}
+.home-shop .guide-library .planning-guides {padding:25px 24px;background:linear-gradient(115deg,#0a2739 8%,#0a2e43f5 54%,#062f42cc),url('/images/editorial/living-room-640.webp') center/cover;border-radius:22px;color:white;align-content:center}
+.guide-library .planning-guides .editorial-heading {margin:0 0 10px;padding:0}
+.home-shop .guide-library .planning-guides #home-start-heading {font-size:clamp(1.38rem,2vw,1.85rem);line-height:1.18;color:white;letter-spacing:-.034em}
+.home-shop .guide-library .planning-guides .editorial-guide-grid {background:none;border:0;display:grid;gap:0;padding:0;box-shadow:none;grid-template-columns:minmax(0,1fr)}
+.home-shop .guide-library .planning-guides .editorial-guide-grid a {display:grid;grid-template-columns:32px 1fr 16px;gap:0 9px;align-items:center;background:none;min-height:70px;padding:11px 0;border:none;border-radius:0;border-top:1px solid #ffffff36;color:white;box-shadow:none}
+.home-shop .guide-library .editorial-guide-grid h3 {font-size:1.03rem;color:white;line-height:1.25;letter-spacing:-.02em;margin:0;grid-column:2}
+.home-shop .guide-library .planning-guides .editorial-guide-grid h3::after {content:none}
+.home-shop .guide-library .editorial-guide-grid a:hover h3 {color:#9cf4df}
+.home-shop .guide-library .editorial-guide-grid p {font-size:.82rem;color:#d9ebe9;line-height:1.3;margin:3px 0 0;grid-column:2}
+.home-shop .guide-library .editorial-guide-grid .guide-symbol {grid-column:1;grid-row:1/3;background:transparent;color:#98f2de;padding:0;width:28px;height:28px}
+.home-shop .guide-library .guide-symbol svg {width:26px;height:26px}
+.home-shop .guide-library .editorial-guide-grid a span:last-child {display:none}
+.guide-library .editorial-guide-grid a::after {content:"↗";color:#98f2de;grid-area:1/3/3/4}
+.home-shop .guide-library .planning-guides a:focus-visible {outline:3px solid #98f2de;outline-offset:2px}
+@media(max-width:960px){
+  .home-shop .guide-library {grid-template-columns:minmax(0,1fr);gap:16px}
+  .home-shop .guide-library .planning-guides {padding:18px 20px}
+  .home-shop .guide-library .planning-guides .editorial-guide-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+}
+@media(max-width:660px){
+  .home-shop .guide-library .guide-links {grid-template-columns:minmax(0,1fr)}
+  .home-shop .guide-library .guide-links a {grid-template-columns:46px 1fr auto;grid-template-rows:auto;min-height:65px;padding:7px 0}
+  .home-shop .guide-library .guide-links img {width:44px;height:44px}
+  .home-shop .guide-library .planning-guides .editorial-guide-grid {grid-template-columns:1fr;gap:0}
+  .home-shop .guide-library .planning-guides .editorial-guide-grid a {padding:7px 0;min-height:49px}
+  .home-shop .guide-library .editorial-guide-grid p {display:none}
+  .home-shop .guide-library .editorial-guide-grid h3 {grid-row:1/3}
+}

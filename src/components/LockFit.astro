@@ -1,0 +1,53 @@
+<div class="lock-fit" data-lock-fit hidden>
+  <div class="lock-views" role="group" aria-label="Side of the door">
+    <button type="button" data-lock-view="outside" aria-pressed="true">Outside</button>
+    <button type="button" data-lock-view="inside" aria-pressed="false">Inside</button>
+  </div>
+  <div class="lock-diagram">
+    <svg width="118" height="103" viewBox="0 0 118 103" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="door-panel" x2="1" y2="1"><stop stop-color="#204961"/><stop offset="1" stop-color="#0b223a"/></linearGradient>
+        <linearGradient id="door-metal" x2=".95" y2=".35"><stop stop-color="#f7f5eb"/><stop offset=".46" stop-color="#8ba2ac"/><stop offset="1" stop-color="#e5f0eb"/></linearGradient>
+      </defs>
+      <rect width="118" height="103" rx="11" fill="url(#door-panel)"/>
+      <path d="M8 103V0m11 103V9h21v94M106 0v103" stroke="#638090" opacity=".5" stroke-width="2"/>
+      <circle cx="76" cy="85" r="12" fill="url(#door-metal)"/>
+      <rect x="34" y="81" width="47" height="8" rx="4" fill="url(#door-metal)"/>
+      <g class="outside retained">
+        <circle cx="76" cy="40" r="20" stroke="#92f3d7" stroke-width="2" stroke-dasharray="4 4"/>
+        <circle cx="76" cy="40" r="15" fill="url(#door-metal)"/>
+        <circle cx="76" cy="40" r="9" stroke="#445769" fill="#e6ecea"/>
+        <path d="M76 35v10" stroke="#172c3c" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g class="outside replace">
+        <rect x="59" y="12" width="34" height="54" rx="10" fill="url(#door-metal)"/>
+        <rect x="62" y="15" width="28" height="48" rx="8" fill="#0c1b24"/>
+        {Array.from({length:12},(_,i)=><circle cx={68+(i%3)*8} cy={26+Math.floor(i/3)*9} r="1.65" fill="#afeede"/>)}
+      </g>
+      <g class="inside">
+        <rect x="56" y="8" width="40" height="59" rx="11" fill="#81e2d4" opacity=".24"/>
+        <rect class="housing" x="59" y="11" width="34" height="52" rx="9" fill="#293b40" stroke="#aeeae6"/>
+        <circle cx="76" cy="42" r="16" fill="url(#door-metal)" stroke="#f1ffff" stroke-width="1.5"/>
+        <path d="M67 42h18" stroke="#314751" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div aria-live="polite"><strong data-side-title></strong><p data-side-note></p><small>Installation illustration</small></div>
+  </div>
+</div>
+<style>
+.lock-fit:not([hidden]){display:grid;gap:12px;padding:14px;border-radius:16px;background:#eef5f4;margin-top:14px}
+.lock-views{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.lock-views button{min-height:44px;border-radius:10px;color:#14394e;font-weight:680;font-size:.91rem;background:white;cursor:pointer;border:1px solid #c5d8da}
+.lock-views [aria-pressed=true]{background:#123954;color:#fff;border-color:#123954}
+.lock-diagram{display:grid;gap:15px;grid-template-columns:minmax(65px,28%) 1fr;align-items:center}
+.lock-diagram svg{width:100%;height:auto;max-width:128px}
+.lock-diagram strong{font-size:1.03rem;line-height:1.2;color:#0e3046}
+.lock-diagram p{font-size:.91rem;color:#28485a;line-height:1.4;margin-top:5px}
+.lock-diagram small{display:block;font-size:.74rem;color:#46616c;margin-top:5px}
+[data-side=inside] .outside,[data-side=outside] .inside,[data-retrofit] .replace,
+.lock-fit:not([data-retrofit]) .retained,[data-august] .housing{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .lock-diagram g{transform-origin:76px 42px;animation:side-in .22s ease-out}
+  @keyframes side-in{from{opacity:.2;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+}
+</style>

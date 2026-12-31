@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
+import {cardComparisons} from '../src/lib/card-compare.ts';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../src/lib/seo.ts';
 import { getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM } from '../src/lib/editorial.ts';
 import { hubChoice, hubChoices, hubGuideSlug } from '../src/lib/hub-picker.ts';
@@ -22,6 +23,10 @@ async function preparePage(kind, props, collections = {}) {
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
   const keys = ['Astro', 'getCollection', 'generateBreadcrumbSchema', 'generateItemListSchema', 'getEditorialMetadata', 'getEvidenceLevel', 'EDITORIAL_TEAM'];
   const values = [{ props }, async (name) => collections[name] ?? [], generateBreadcrumbSchema, generateItemListSchema, getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM];
+  if (kind === 'category') {
+    keys.push('cardComparisons');
+    values.push(cardComparisons);
+  }
   if (kind === 'guide') {
     keys.push('hubChoice', 'hubGuideSlug','rentalFit','rentalGuideSlug');
     values.push(hubChoice, hubGuideSlug,rentalFit,rentalGuideSlug);

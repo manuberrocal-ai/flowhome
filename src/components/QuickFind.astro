@@ -1,0 +1,89 @@
+---
+import {c120Path} from '../lib/c120';
+---
+<dialog id="find-device" aria-labelledby="find-device-title">
+  <div class="find-head">
+    <h2 id="find-device-title">Find the right device</h2>
+    <button type="button" aria-label="Close search" data-close>×</button>
+  </div>
+  <form action="/search/">
+    <input type="search" aria-label="Model, task or assistant" enterkeyhint="search" required maxlength="120" placeholder="Try “outdoor camera”" autocomplete="off"/>
+    <button type="submit">Search</button>
+  </form>
+  <p>Compare by task</p>
+  <nav aria-label="Quick comparisons">
+    <a href={c120Path}>Indoor or outdoor camera <span>→</span></a>
+    <a href="/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/">Robot vacuum for my floors <span>→</span></a>
+    <a href="/compare/smart-plug-vs-smart-bulb/">Plug or bulb for a lamp <span>→</span></a>
+  </nav>
+</dialog>
+<script>
+  const modal=document.querySelector<HTMLDialogElement>('#find-device')!;
+  const field=modal.querySelector('input')!;
+  const results=document.querySelector<HTMLInputElement>('#site-search');
+  const transfer='flowhome:find-once';
+  function openSearch(){
+    if(results){results.focus();results.select();return;}
+    modal.showModal();
+    field.focus();
+  }
+  for(const link of document.querySelectorAll<HTMLAnchorElement>('.site-header a[aria-label="Search FlowHome"]')){
+    if(!results)link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!modal.showModal)return;
+      e.preventDefault();
+      openSearch();
+    });
+  }
+  modal.querySelector('[data-close]')!.addEventListener('click',()=>modal.close());
+  modal.addEventListener('click',e=>{
+    if(e.target===modal && !modal.matches(':hover'))modal.close();
+  });
+  modal.querySelector('form')!.addEventListener('submit',e=>{
+    e.preventDefault();
+    const term=field.value.trim();
+    if(!term)return field.focus();
+    // A one-time transfer in the same tab keeps free text out of URLs and referrers.
+    try{
+      sessionStorage.setItem(transfer,JSON.stringify({term,at:Date.now()}));
+      modal.close();
+      location.assign('/search/#find');
+    }catch{
+      modal.close();
+      location.assign('/search/#site-search');
+    }
+  });
+  window.addEventListener('pageshow',()=>{
+    if(modal.open)modal.close();
+    field.value='';
+    if(!results)return;
+    if(location.hash==='#site-search')results.focus();
+    if(location.hash!=='#find')return;
+    history.replaceState(history.state,'',location.pathname);
+    try{
+      const raw=sessionStorage.getItem(transfer);
+      sessionStorage.removeItem(transfer);
+      const data=raw && JSON.parse(raw);
+      if(typeof data?.term==='string' && Date.now()-data.at>=0 && Date.now()-data.at<60000){
+        results.value=data.term.slice(0,120);
+        results.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    }catch{/* The search field also works independently. */}
+    results.focus({preventScroll:true});
+  });
+</script>
+<style>
+  dialog{position:fixed;inset:0;margin:clamp(18px,10vh,96px) auto auto;background:#fffefa;color:#0b283f;border-radius:20px;padding:clamp(16px,3vw,28px);width:min(552px,94vw);max-height:82dvh;box-shadow:0 20px 60px #00132661}
+  dialog::backdrop{background:#011b34a8;backdrop-filter:blur(4px)}
+  .find-head,form,nav a{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  h2{font-size:clamp(1.25rem,4vw,1.78rem);font-weight:780;line-height:1.1;letter-spacing:-.04em}
+  button{min-height:44px;min-width:44px;font-weight:750;cursor:pointer;border-radius:12px}
+  .find-head button{font-size:24px;background:#e5f1f3}
+  form{margin:20px 0}
+  input{min-width:0;flex:1;border:1px solid #7194a1;border-radius:12px;padding:12px;font-size:16px;background:white;color:#0b283f}
+  form button{background:#0d475f;color:white;min-height:49px;padding:0 14px}
+  p{margin-bottom:6px;font-weight:750;font-size:.83rem;color:#456275}
+  nav a{border-top:1px solid #d6e3e8;min-height:48px;color:#065e5a;font-weight:680;padding:7px 0}
+  nav a:hover{text-decoration:underline}
+  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:find-in .2s ease-out}@keyframes find-in{from{transform:translateY(-8px);opacity:.3}}}
+</style>

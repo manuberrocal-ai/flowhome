@@ -57,6 +57,7 @@ compatibilityNotes:
   - "This catalog entry now identifies kit 562918, UPC 046677562915: two E26 white-and-color bulbs and a Hue Bridge. The previous Amazon destination was a Bridge-only listing, not this kit. Confirm the exact seller package before buying; the unit and firmware have not been inspected."
   - "The historical commercial observations have not been verified for this corrected destination. Bulb and Bridge connectivity describe different components; do not transfer Bridge Pro specifications or assume that each bulb has Wi-Fi or native Matter."
 decisionSummary:
+  quickCheck: "Check for two E26 sockets and room for the Hue Bridge."
   model: "562918 (2 E26 color bulbs + Hue Bridge)"
   market: US
   useCase: "Consider kit 562918 for two suitable E26 fixtures and a plan for Bridge-connected color lighting. Confirm that the seller package includes both bulbs and the Bridge; the kit name alone does not resolve contents or generation."

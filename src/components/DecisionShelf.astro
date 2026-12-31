@@ -1,0 +1,226 @@
+---
+import { getCollection } from 'astro:content';
+import { c120Models, c120Path } from '../lib/c120';
+import { getProductImage, getProductImageAlt } from '../lib/product-art';
+import { thumbnailPath } from '../lib/product-thumbnails.js';
+import { Image } from 'astro:assets';
+import camera from '../assets/covers/camera.png';
+const lamp = '/images/editorial/living-room-640.webp';
+import floor from '../assets/covers/floor.png';
+import { homeNeeds, powerChoices } from '../lib/catalog-needs';
+import RoomIcon from './RoomIcon.astro';
+
+// Always use the catalog's own taxonomy, permitted artwork and model slugs.
+const products = (await getCollection('products')).map(p => p.data);
+function model(slug: string) {
+  const item = products.find(p => p.slug === slug);
+  if (!item) throw new Error('Missing home selection ' + slug);
+  return item;
+}
+const scenes={
+  porch:{art:camera,icon:'camera'},lighting:{art:lamp,icon:'lighting'},floors:{art:floor,icon:'cleaning'},
+  blinds:{art:'/images/editorial/bedroom-640.webp',icon:'blinds'},
+  entry:{art:'/images/editorial/entryway-640.webp',icon:'lock'},
+  climate:{art:'/images/editorial/entryway-640.webp',icon:'thermometer'}
+};
+const topics = [
+  ['Cameras', 'eufy-security-indoor-cam-c120'],
+  ['Lighting', 'philips-hue-white-color-starter-kit'],
+  ['Robot vacuums', 'irobot-roomba-j7-plus'],
+  ['Smart locks', 'yale-assure-lock-2-wifi'],
+  ['Blinds', 'switchbot-blind-tilt'],
+  ['Speakers', 'echo-dot-5th-gen'],
+].map(([name,slug]) => ({ name, product: model(slug) }));
+const cameras = [c120Models.tapo,c120Models.eufy].map(camera=>({
+  product: model(camera.slug), label:camera.label, location:camera===c120Models.tapo?'Indoor & outdoor':'Indoor only'
+}));
+const options = [
+  { question: 'Do you need a screen?', names: 'Echo Dot vs. Echo Show 8', product: model('echo-show-8-3rd-gen'), link:'/compare/echo-dot-5th-gen-vs-echo-show-8-3rd-gen/' },
+  { question: 'Can you keep your deadbolt?', names: 'August, Schlage & Yale', product: model('august-wifi-smart-lock'), link:'/compare/august-wifi-smart-lock-vs-schlage-encode-smart-wifi-deadbolt-vs-yale-assure-lock-2-wifi/' }
+];
+import type { ComparisonOption } from '../lib/match-comparison';
+function tile(slug:string,title:string,note:string) {
+  const product=model(slug);
+  return { slug,title,note,alt:getProductImageAlt(product),image:thumbnailPath(getProductImage(product),480) };
+}
+function matchup(topic:string,key:string,question:string,answer:string,action:string,href:string,
+    a:ReturnType<typeof tile>,b:ReturnType<typeof tile>,third?:string):ComparisonOption {
+  return {topic,key,question,answer,action,href,cards:[a,b],matches:[a.slug,b.slug,...(third?[model(third).slug]:[])]};
+}
+const choices = [
+  matchup('C120 cameras','cameras','Which C120 can go outside?','Only the Tapo. Its power adapter still needs an indoor outlet.','Compare both cameras',c120Path,
+    tile(c120Models.tapo.slug,'Tapo C120','Indoor & outdoor'),tile(c120Models.eufy.slug,'eufy C120','Indoor only')),
+  matchup('Smart speakers','voice','Do you need a screen?','For timers and music, start with the Dot. For video calls, look at the Show.','Compare both Echo models',options[0].link,
+    tile('echo-dot-5th-gen','Echo Dot','Voice control'),tile('echo-show-8-3rd-gen','Echo Show 8','Built-in screen')),
+  matchup('Robot vacuums','floors','Where will the dock go?','Both need a permanent spot near an outlet. Check the clearance before you pick a vacuum.','Compare both vacuums','/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/',
+    tile('roborock-q5-plus','Roborock Q5+','Auto-Empty Dock'),tile('irobot-roomba-j7-plus','Roomba j7+','Clean Base')),
+  matchup('Smart locks','locks','Keep your deadbolt?','August uses your existing deadbolt. Check door fit before replacing the whole lock with a keypad model.','Compare all three locks',options[1].link,
+    tile('august-wifi-smart-lock','August Wi-Fi','Retrofit'),tile('schlage-encode-smart-wifi-deadbolt','Schlage Encode','Full replacement'),'yale-assure-lock-2-wifi'),
+  matchup('Lamp controls','lamps','Dim the lamp or just switch it?','Use a plug for on and off. For color or dimming, check that the bulb fits your lamp.','Compare plug and bulb','/compare/smart-plug-vs-smart-bulb/',
+    tile('tp-link-kasa-smart-plug-mini','Kasa Mini','Keep your bulb'),tile('wyze-bulb-color','Wyze Bulb','Change the light')),
+  matchup('Color lighting','color','A lamp or a line of light?','For a fixture, check the bulb base. For a strip, measure the surface and distance to an outlet.','Compare three lights','/compare/philips-hue-white-color-starter-kit-vs-govee-rgbic-led-strip-lights-vs-wyze-bulb-color/',
+    tile('philips-hue-white-color-starter-kit','Hue starter kit','Bulbs and bridge'),tile('govee-rgbic-led-strip-lights','Govee RGBIC','Light strip'),'wyze-bulb-color'),
+  matchup('Thermostats','climate','Is your wiring ready?','Check your HVAC system and C-wire with the manufacturer before choosing either thermostat.','Compare thermostats','/compare/amazon-smart-thermostat-vs-ecobee-smart-thermostat-premium/',
+    tile('amazon-smart-thermostat','Amazon','Smart Thermostat'),tile('ecobee-smart-thermostat-premium','ecobee','Smart Thermostat Premium')),
+  matchup('Outdoor cameras','outdoor','Where will you mount it?','Check Wi-Fi at the mounting spot. Then compare what each camera can record without a subscription.','Compare outdoor cameras','/compare/blink-outdoor-4-vs-arlo-essential-outdoor-camera/',
+    tile('blink-outdoor-4','Blink','Outdoor 4'),tile('arlo-essential-outdoor-camera','Arlo','Essential Outdoor')),
+  matchup('Smart hubs','hubs','Which devices do you have?','Start with the model numbers you already own. Check each one against the hub’s compatibility list.','Compare all three hubs','/compare/aqara-hub-m2-vs-switchbot-hub-2-vs-aeotec-smartthings-hub/',
+    tile('aqara-hub-m2','Aqara','Hub M2'),tile('switchbot-hub-2','SwitchBot','Hub 2'),'aeotec-smartthings-hub')
+];
+---
+<div class="decision-shelf" data-decision-shelf>
+  <nav class="family-index" aria-labelledby="category-title">
+    <div class="decision-title">
+      <h2 id="category-title">What do you want to do?</h2>
+      <a href="/products/">All devices <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="path-toggle" role="group" aria-label="Browse devices" hidden>
+      <button type="button" data-shelf-mode="tasks" aria-pressed="true" aria-controls="home-tasks">By need</button>
+      <button type="button" data-shelf-mode="devices" aria-pressed="false" aria-controls="home-devices">By device</button>
+    </div>
+    <div id="home-tasks" tabindex="-1">
+      <div class="scene-grid">
+        {homeNeeds.map(({key,label})=>{
+          const {art,icon}=scenes[key];
+          return <a class="scene-tile" href={'/products/#need-'+key} data-task-path={key}>
+            {typeof art==='string'?<img src={art} alt="" width="640" height="427" loading="lazy" />:
+              <Image src={art} width={396} format="webp" quality={81} loading="lazy" alt=""/>}
+            {key==='climate' && <span class="scene-dial" aria-hidden="true">72°</span>}
+            <RoomIcon name={icon}/><strong>{label}</strong>
+          </a>
+        })}
+      </div>
+      <div id="home-power" hidden tabindex="-1">
+        <p>How will you power the camera?</p>
+        {powerChoices.map(c=><a data-power-link={c.key} href="/products/#need-porch">
+          <RoomIcon name={c.key==='outlet'?'cable':c.key==='battery'?'battery':'camera'}/>{c.label}
+        </a>)}
+      </div>
+    </div>
+    <ul id="home-devices">
+      {topics.map(({name,product})=>(
+        <li><a href={'/category/'+product.category+'/'}>
+          <img src={thumbnailPath(getProductImage(product),240)} alt="" width="112" height="98" loading="lazy" decoding="async" />
+          <span>{name}</span>
+        </a></li>
+      ))}
+    </ul>
+  </nav>
+  <section class="decision-feature" data-choice-set={JSON.stringify(choices)} aria-labelledby="compare-today">
+    <div class="decision-title">
+      <h2 id="compare-today">Compare devices</h2>
+      <a href="/compare/" data-fh-track="compare_open" data-cta-position="home_compare_all">All comparisons <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="choice-bar" hidden>
+      <label>Topic <select data-choice>{choices.map(choice=><option value={choice.key}>{choice.topic}</option>)}</select></label>
+      <span data-choice-hint role="status"></span>
+      <button type="button" data-choice-reset hidden>Reset</button>
+    </div>
+    <div class="decision-columns">
+      <aside class="resume-decision" hidden>
+        <span>Continue your setup</span>
+        <strong></strong>
+        <p></p>
+        <a data-resume-task data-fh-track="device_select" data-cta-position="resume_task"></a>
+        <a data-task-guide></a>
+      </aside>
+      <article class="decision-pair">
+        <div class="pair-copy" aria-live="polite" aria-atomic="true">
+          <h3>Which C120 can go outside?</h3>
+          <p>Only the Tapo. Its power adapter still needs an indoor outlet.</p>
+          <a href={c120Path} data-fh-track="compare_open" data-cta-position="home_compare_cameras">Compare both cameras <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="pair-models">
+          {cameras.map(({product,label,location})=>(
+            <a href={'/product/'+product.slug+'/'} data-fh-track="device_select" data-cta-position="home_camera_pair" data-product-slug={product.slug}>
+              <img src={thumbnailPath(getProductImage(product),480)} alt={getProductImageAlt(product)} width="182" height="182" loading="lazy" decoding="async"/>
+              <strong>{label}</strong><span>{location}</span>
+            </a>
+          ))}
+        </div>
+      </article>
+      <div class="decision-more">
+        {options.map(({product,link,question,names})=>(
+          <a href={link} data-fh-track="compare_open" data-cta-position="home_compare_more">
+            <img src={thumbnailPath(getProductImage(product),240)} alt="" width="96" height="96" loading="lazy" decoding="async" />
+            <span><strong>{question}</strong>{names}</span><span aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="decision-source">
+      <span>Product illustrations. We compare published specifications. <a href="#why-flowhome">How we choose</a></span>
+      <a href="#buying-guides"><RoomIcon name="compare"/> Buying guides</a>
+    </div>
+  </section>
+</div>
+<script>
+  import { enableComparisons } from '../lib/comparison-choice';
+  document.querySelectorAll<HTMLElement>('[data-choice-set]').forEach(enableComparisons);
+</script>
+<style>
+  .choice-bar:not([hidden]) { display:flex; gap:6px 18px; align-items:center; flex-wrap:wrap; margin:12px 0 -4px; color:#365361; font-size:.91rem; }
+  .choice-bar label { display:flex; gap:12px; align-items:center; color:#0a2739; font-weight:660; }
+  .choice-bar select { cursor:pointer; padding:0 12px; color:#07564f; font:inherit; background:#e6f5f1; border:1px solid #abccc8; min-height:44px; border-radius:11px; }
+  .choice-bar button { min-height:44px; font:inherit; font-weight:650; color:#00675e; text-decoration:underline; text-underline-offset:4px; cursor:pointer; border:0; padding:0 4px; background:none; }
+  .choice-bar :is(button,select):focus-visible { outline:3px solid #008475; outline-offset:3px; }
+  .choice-bar span:empty { display:none; }
+  @media(max-width:560px){
+    .choice-bar:not([hidden]) { font-size:.87rem; gap:4px 10px; }
+    .choice-bar label { gap:7px; }
+    .choice-bar select { padding:0 7px; }
+    .choice-bar span { width:100%; }
+  }
+</style>
+
+<script>
+  const nav=document.querySelector<HTMLElement>('.family-index');
+  if(nav){
+    const toggle=nav.querySelector<HTMLElement>('.path-toggle')!;
+    const tasks=nav.querySelector<HTMLElement>('#home-tasks')!;
+    const devices=nav.querySelector<HTMLElement>('#home-devices')!;
+    const heading=nav.querySelector<HTMLElement>('#category-title')!;
+    const buttons=toggle.querySelectorAll<HTMLButtonElement>('button');
+    const power=nav.querySelector<HTMLElement>('#home-power')!;
+    const porch=nav.querySelector<HTMLAnchorElement>('[data-task-path="porch"]')!;
+    devices.hidden=true;
+    toggle.hidden=false;
+    buttons.forEach(btn=>btn.addEventListener('click',()=>{
+      devices.hidden=btn.dataset.shelfMode!=='devices';
+      tasks.hidden=!devices.hidden;
+      heading.textContent=devices.hidden?'What do you want to do?':'Browse by category';
+      buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+    }));
+    nav.querySelectorAll<HTMLAnchorElement>('[data-power-link]').forEach(a=>{
+      a.href='/products/?need=porch&power='+a.dataset.powerLink+'#catalog-results';
+    });
+    porch.setAttribute('aria-controls',power.id);
+    porch.setAttribute('aria-expanded','false');
+    document.querySelector<HTMLElement>('[data-story-power]')?.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
+      e.preventDefault();
+      if(tasks.hidden)buttons[0].click();
+      power.hidden=false;
+      porch.setAttribute('aria-expanded','true');
+      power.focus({preventScroll:true});
+      power.scrollIntoView({block:'center'});
+    });
+    porch.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.button!==0)return;
+      e.preventDefault();
+      power.hidden=!power.hidden;
+      porch.setAttribute('aria-expanded',String(!power.hidden));
+      if(!power.hidden){
+        if(e.detail===0)power.querySelector('a')?.focus({preventScroll:true});
+        power.scrollIntoView({block:'nearest'});
+      }
+    });
+    power.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){
+        power.hidden=true;
+        porch.setAttribute('aria-expanded','false');
+        porch.focus();
+      }
+    });
+  }
+</script>
