@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {serializeSitemapEntry} from '../scripts/config/sitemap-updates.mjs';
+import {serializeSitemapEntry, watchVideoEntry} from '../scripts/config/sitemap-updates.mjs';
+
+test('video entries reuse each canonical watch page without creating duplicate URLs', () => {
+  for (const [id,seconds] of [['meross-msg100',22],['tapo-eufy-c120',16]]) {
+    const url = 'https://flowhome.dev/watch/' + id + '/';
+    const file = 'https://flowhome.dev/video/' + id;
+    const v = {'@type':'VideoObject',url,contentUrl:file+'.mp4',thumbnailUrl:file+'.jpg',
+      duration:'PT'+seconds+'S',name:'Guide',description:'Choose a model & check fit.'};
+    const html = data => '<script type="application/ld+json">'+JSON.stringify(data)+'</script>';
+    assert.deepEqual(watchVideoEntry(url,html({'@type':'WebPage'})+html(v)),{
+      title:v.name,description:v.description,content_loc:v.contentUrl,thumbnail_loc:v.thumbnailUrl,duration:seconds,
+    });
+    for (const bad of ['',html(v)+html(v),...[
+      {url:url+'?other=1'},{contentUrl:'https://example.com/a.mp4'},{thumbnailUrl:file+'.mp4'},
+      {description:''},{name:' '},{duration:'PT0S'},{duration:'PT28801S'},{duration:'16'},
+    ].map(change=>html({...v,...change}))]) assert.throws(()=>watchVideoEntry(url,bad));
+    for (const variant of [url+'?utm_source=youtube',url+'#film',url.replace('flowhome.dev','example.com')]) {
+      const item={url:variant};
+      assert.equal(serializeSitemapEntry(item),item);
+    }
+  }
+});
 
 const routes = [
   '/best/best-smart-security-basics/',
