@@ -17,15 +17,16 @@ test('hub excerpts keep documentary scope and date only the substantive Aeotec u
     assert.match(data.description, /^Document-based /);
     for (const term of expected) assert.ok(data.description.includes(term), `${slug}: ${term}`);
     assert.equal(data.pubDate, '2026-07-15');
-    assert.equal(data.updatedDate, slug==='aeotec-smartthings-hub'?'2026-12-30':'2026-09-06');
+    assert.equal(data.updatedDate, slug==='aeotec-smartthings-hub'?'2027-01-01':'2026-09-06');
     if(slug==='aeotec-smartthings-hub'){
-      for(const id of ['6000287531','6000281309']){
+      for(const id of ['6000287531','6000281309','6000247809']){
         assert.ok(data.sources.some(s=>s.url.startsWith('https://aeotec.freshdesk.com/support/solutions/articles/'+id+'-')&&
           s.accessedAt===data.updatedDate&&text.split('---')[2].includes(s.url)));
       }
       assert.match(text,/908\.4 MHz Z-Wave radio/);
       assert.match(text,/GP-AEOHUBV4US.*lacks that radio/);
       assert.match(text,/Water Sensor 8.*Hub 2 cannot/);
+      assert.match(text,/Replace Hub.*same SmartThings Location.*factory resets the old hub/);
     }
     assert.equal(data.humanReviewedDate, undefined);
     assert.equal(data.reviewedBy, undefined);

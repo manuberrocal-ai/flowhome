@@ -27,9 +27,11 @@ test('the guide directory and the hub guide carry the date of their new setup pa
   }
 });
 
-test('only the new model checker warrants a review sitemap date', () => {
+test('migration and installation guidance update only the two affected pages', () => {
   const root = 'https://flowhome.dev/review/';
-  assert.equal(serializeSitemapEntry({url:root+'aeotec-smartthings-hub-review/'}).lastmod,'2026-12-31');
+  assert.equal(serializeSitemapEntry({url:root+'aeotec-smartthings-hub-review/'}).lastmod,'2027-01-01');
+  assert.equal(serializeSitemapEntry({url:'https://flowhome.dev/product/meross-smart-garage-door-opener/'}).lastmod,'2027-01-01');
+  assert.equal(serializeSitemapEntry({url:'https://flowhome.dev/product/aeotec-smartthings-hub/'}).lastmod,'2026-12-30');
   assert.equal(serializeSitemapEntry({url:root+'aqara-hub-m2-review/'}).lastmod,undefined);
 });
 

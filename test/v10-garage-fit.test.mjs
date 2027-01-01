@@ -13,6 +13,18 @@ const products=readdirSync(folder).filter(f=>f.endsWith('.yaml'))
 const model=products.find(p=>p.slug===garage.slug);
 const now=new Date('2026-12-28T06:00:00Z');
 const state={goal:'security',installation:'advanced',ecosystem:'open',extra:'open',budget:'open'};
+test('MSG100 owners can find the official setup and troubleshooting guides without using a store link',()=>{
+  const page=readFileSync(new URL('../src/pages/product/[slug].astro',import.meta.url),'utf8');
+  const guide=readFileSync(new URL('../src/components/GarageGuide.astro',import.meta.url),'utf8');
+  assert.match(page,/data-cta-position="profile_first"[\s\S]*?forGarage && <a class="choose-compare" href="#garage-setup"[\s\S]*?forGarage && <a class="choose-compare" href="#msg100-install"/);
+  assert.equal(guide.match(/id="msg100-install"/g)?.length,1);
+  assert.match(guide,/href="#garage-check"/);
+  assert.match(guide,/href=\{garage.install\}/);
+  assert.match(guide,/href=\{garage.statusHelp\}/);
+  assert.equal(garage.install,'https://www.meross.com/en-gc/support/fAQ/679.html');
+  assert.equal(garage.statusHelp,'https://www.meross.com/en-gc/support/FAQ/406.html');
+  assert.match(guide,/Never bridge unidentified terminals/);
+});
 test('MSG100 title, manufacturer checks and seller link are bound to one catalog record',()=>{
   assert.deepEqual(products.filter(isGarageKit),[model]);
   assert.equal(model.affiliateUrl,'https://www.amazon.com/dp/B084Z5QZR2?tag=flowhomedev-20');

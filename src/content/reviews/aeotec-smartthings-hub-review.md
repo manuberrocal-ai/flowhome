@@ -2,7 +2,7 @@
 title: "Aeotec GP-AEOHUBV3US Review for SmartThings"
 description: "Document-based guide to US regional Z-Wave support. For SmartThings, look for the Aeotec GP-AEOHUBV3US, not Smart Home Hub 2. Check the model before you buy."
 pubDate: 2026-07-15
-updatedDate: 2026-12-30
+updatedDate: 2027-01-01
 buyingNotes:
   benefit: "Connect supported US Z-Wave and Zigbee devices to SmartThings."
   tradeoff: "Check each device in the app. You may already have a suitable hub."
@@ -12,12 +12,15 @@ tags: ["smart home", "review", "smart-hub", "Matter", "Zigbee"]
 featured: false
 qualityScore: 8
 sources:
+  - label: "Aeotec SmartThings hub migration requirements and reset warning"
+    url: "https://aeotec.freshdesk.com/support/solutions/articles/6000247809-migrate-your-old-hub-to-smart-home-hub"
+    accessedAt: "2027-01-01"
   - label: "Aeotec Smart Home Hub 2 model numbers and radios"
     url: "https://aeotec.freshdesk.com/support/solutions/articles/6000287531-smart-home-hub-2-technical-specification"
-    accessedAt: "2026-12-30"
+    accessedAt: "2027-01-01"
   - label: "Aeotec Water Sensor 8 and SmartThings hubs with Z-Wave"
     url: "https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings"
-    accessedAt: "2026-12-30"
+    accessedAt: "2027-01-01"
   - label: "Aeotec Smart Home Hub initial setup and registration"
     url: "https://aeotec.freshdesk.com/support/solutions/articles/6000240326-how-to-setup-smart-home-hub"
     accessedAt: "2026-09-05"
@@ -36,9 +39,15 @@ sources:
 
 If you use SmartThings and want to connect a US Z-Wave device, look for **GP-AEOHUBV3US** on the box. The [US V3 specifications](https://aeotec.freshdesk.com/support/solutions/articles/6000240466-smart-home-hub-technical-specifications) list a 908.4 MHz Z-Wave radio. Aeotec's newer [Smart Home Hub 2](https://aeotec.freshdesk.com/support/solutions/articles/6000287531-smart-home-hub-2-technical-specification) carries the US model number **GP-AEOHUBV4US** and lacks that radio.
 
-Take the [Aeotec Water Sensor 8](https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings). It needs a Z-Wave radio to pair directly with a SmartThings hub. Even if both boxes say SmartThings, the Hub 2 cannot make that connection. If your existing hub already supports the sensor and the alerts you need, keep it.
-
 This review is based on manufacturer documentation, not a physical evaluation. We haven't checked the seller's current package, price, ratings or individual accessory pairings.
+
+## Can I keep my Z-Wave sensors when I replace my SmartThings hub?
+
+**If the replacement has no Z-Wave radio, those sensors will stay offline after migration.** Check the model printed on the box before you order. If your current hub already handles the alerts you need, you may be able to keep it.
+
+For example, the [Aeotec Water Sensor 8](https://aeotec.freshdesk.com/support/solutions/articles/6000281309-water-sensor-8-with-smartthings) can pair directly with a compatible Z-Wave hub such as the US V3. Hub 2 cannot pair with it directly. For a new pairing, Aeotec recommends installing its Water Sensor 8 Edge driver first to get the full set of controls in SmartThings.
+
+Before you use **Replace Hub**, check both models and firmware against [Aeotec’s migration guide](https://aeotec.freshdesk.com/support/solutions/articles/6000247809-migrate-your-old-hub-to-smart-home-hub). Both hubs must be in the same SmartThings Location, with no devices connected to the new hub. **The transfer factory resets the old hub.** Afterward, test each alert and routine you rely on.
 
 ## Key specifications and features
 

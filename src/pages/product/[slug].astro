@@ -178,7 +178,8 @@ const verifiedNotices = verifiedCompatibility.notices;
             <a class="choose-compare" href={alternative.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
               data-fh-amazon-cta data-cta-position="model_options" data-product-slug={data.slug} data-category={data.category}>Search Amazon for {data.model} ↗</a>
           </details>}
-          {forGarage && <a class="choose-compare" href="#garage-setup">See all 3 setup checks ↓</a>}
+          {forGarage && <a class="choose-compare" href="#garage-setup">Before you buy · 3 fit checks ↓</a>}
+          {forGarage && <a class="choose-compare" href="#msg100-install">Already own it? See setup steps ↓</a>}
           {data.category==='smart-thermostat' && <a class="choose-compare" href="/calculator/">Estimate savings with your bill →</a>}
           <a class="choose-compare" data-compare-return hidden={forGarage || showPair} href={'/compare/#pick-'+data.slug} data-fh-track="compare_open" data-cta-position="product_choose">{wandSource ? 'Do I need a hub?' : 'Compare another model'}</a>
           {canShowNest && <a class="choose-compare" href="#nest-view">Tapo on a Nest Hub · live view limits ↓</a>}
