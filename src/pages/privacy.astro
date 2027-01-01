@@ -10,6 +10,8 @@ const analyticsCopy = analyticsPrivacyCopy(publicConfig.analyticsEnabled);
     <h1 class="mt-2 text-4xl font-black text-slate-950">Your privacy choices</h1>
     <div class="prose prose-slate mt-6 max-w-none">
       <p data-analytics-privacy-status>{analyticsCopy.status} FlowHome works without optional analytics, and you can change or revoke your saved choice at any time.</p>
+      <h2>Catalog updates</h2>
+      <p>When the shortlist is enabled, your browser requests a public file from GitHub to check for current product recommendations. GitHub receives your IP address and browser information. We send no cookies, search terms, saved items or referring page with this request.</p>
       <h2>Essential local storage</h2>
       <p>This browser stores your saved devices and privacy choice. The room configurator remembers preview settings on this device. Use Reset preview to clear them without removing saved products. {publicConfig.authEnabled ? 'Signing in also stores your session on this device.' : 'Sign-in and account sync are unavailable here.'}</p>
       <p>To let you resume a search, this tab remembers catalog filters, short search terms and model choices for up to an hour. Use Clear recent activity on the home page to remove that search and comparison. Your saved room plans stay separate.</p>

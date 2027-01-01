@@ -248,6 +248,16 @@ export async function runCommerceCycle({ project = ROOT, now = new Date(), netwo
       market, switchBotCJ, cjAccount:state.cjAccount??null, watch, nextScheduledCheck:nextRefresh(state.lastNetworkAt,config,now).toISOString(),
       summary: { catalogRecords: catalog.length, distinctResearchModels:research.length, discoveryRecords: state.discoveries.length, eligibleFeatured: evaluated.filter(r => r.state === 'featured').length, currentListings: evaluated.filter(r => r.view).length },
       limits: ['Search spikes are not purchasing intent.', 'Manufacturer/certification feeds do not grant commerce rights.', 'Store totals are not attributed to individual products.', 'Amazon identity checks never establish price or stock.'] };
+    if (project===ROOT && fetchDue && fetcher===fetchSource && process.env.FLOWHOME_SCOUT_DISABLED!=='true') {
+      try {
+        const {runScout}=await import('./discovery/us-scout.mjs');
+        report.scout=await runScout({project,now,report,state,products:catalog,config});
+        if(report.scout.partial)errors.push({source:'opportunities',reason:'partial_discovery'});
+      } catch {
+        errors.push({source:'opportunities',reason:'selection_unavailable'});
+      }
+    }
+
     await atomic(join(directory, 'report.json'), report);
     await atomic(join(directory,'v8.html'),commercialBoard(report,kpis,amazon));
     state = { ...state, lastRunAt: now.toISOString(), inputHash, outcomes };
