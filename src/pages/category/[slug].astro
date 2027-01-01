@@ -8,6 +8,8 @@ import RoomShortcut from '../../components/RoomShortcut.astro';
 import CardCompare from '../../components/CardCompare.astro';
 import { cardComparisons } from '../../lib/card-compare';
 import CategoryPaths from '../../components/CategoryPaths.astro';
+import BuyingVideoPrompt from '../../components/BuyingVideoPrompt.astro';
+import { isGarageKit } from '../../lib/garage-fit';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../../lib/seo';
 import { serializeJsonLd } from '../../lib/json-ld.js';
 
@@ -48,6 +50,7 @@ const itemListSchema = generateItemListSchema(products.map((product) => product.
     {single && <div class="brief">
       <h2>Is {products[0].data.name} right for you?</h2>
       <p><strong>One model in this guide.</strong> {single.use}</p>
+      {isGarageKit(products[0].data) && <BuyingVideoPrompt id="meross-msg100" question="Where is the model number on my garage door opener?" />}
       <RoomShortcut slug={products[0].data.slug} name={products[0].data.name} />
       <details><summary class="py-3 cursor-pointer font-bold">When to skip it</summary><p>{single.skip || single.cost}</p></details>
     </div>}

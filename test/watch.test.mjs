@@ -4,6 +4,19 @@ import { readFile, stat } from 'node:fs/promises';
 import { requiredSchemaTypes, videoIssues } from '../scripts/qa/seo-audit.mjs';
 
 const path = '/watch/example/';
+test('secondary video links keep the camera and garage checks and follow the first purchase option', async () => {
+  const read = file => readFile(new URL('../src/' + file, import.meta.url), 'utf8');
+  const prompt = await read('components/BuyingVideoPrompt.astro');
+  assert.match(prompt, /<a class="video-prompt" href=\{watchPath\(id\)\}/);
+  assert.match(prompt, /\{\s*seconds\s*\}\s*=\s*buyingVideos\[id\]/);
+  assert.doesNotMatch(prompt, /<video|<script|utm_|amazon\.com/);
+  const product = await read('pages/product/[slug].astro');
+  assert.match(product, /data-cta-position="profile_first"[\s\S]*?showPair && <BuyingVideoPrompt id="tapo-eufy-c120"/);
+  const category = await read('pages/category/[slug].astro');
+  assert.match(category, /<ProductCard[\s\S]*?isGarageKit\(products\[0\]\.data\) && <BuyingVideoPrompt id="meross-msg100"/);
+  const guide = await read('pages/best/[slug].astro');
+  assert.match(guide, /href=\{garagePath\}[\s\S]*?isSecurityGuide && products\.some\(p=>p\.data\.catalogActive && isGarageKit\(p\.data\)\) &&\s+<BuyingVideoPrompt id="meross-msg100"/);
+});
 const html = '<video controls src="/video/test.mp4" poster="/video/test.jpg"></video>';
 const files = new Set(['/video/test.mp4', '/video/test.jpg']);
 const video = {

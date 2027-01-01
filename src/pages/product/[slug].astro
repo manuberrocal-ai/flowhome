@@ -34,6 +34,7 @@ import { hubChoice, hubGuidePath } from '../../lib/hub-picker';
 import GarageGuide from '../../components/GarageGuide.astro';
 import {c120Model,c120Models,c120Path,c120Pair,isNestDisplay} from '../../lib/c120';
 import C120Nest from '../../components/C120Nest.astro';
+import BuyingVideoPrompt from '../../components/BuyingVideoPrompt.astro';
 
 export async function getStaticPaths() {
   const products = await getCollection('products');
@@ -193,6 +194,9 @@ const verifiedNotices = verifiedCompatibility.notices;
       </header>
     </section>
     <div class="model-research">
+      {showPair && <BuyingVideoPrompt id="tapo-eufy-c120" question={tapo
+        ? 'Where does the Tapo C120 power adapter go?'
+        : 'Which C120 can go on a porch?'} />}
       <RoomLink slug={data.slug} />
       {forGarage && <GarageGuide/>}
       {canShowNest && <C120Nest camera={tapo ? data : undefined}/>}
