@@ -74,7 +74,7 @@ test('real ingestion through scoring to a new card uses the approved program and
 const rev='0'.repeat(40),tree='1'.repeat(40),commit='2'.repeat(40);
 const env={GITHUB_TOKEN:'fixture',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'manuberrocal-ai/flowhome',
   GITHUB_SHA:rev,FLOWHOME_ONLINE:'true',SNAPSHOT:Buffer.from(JSON.stringify(project())).toString('base64')};
-function repo({initial=false,move=false,bad=false}={}){
+function repo({initial=false,move=false,bad=false,changed=false}={}){
   const calls=[];let checks=0;
   const ref='refs/heads/catalog-data';
   const send=async(url,options)=>{
@@ -83,7 +83,12 @@ function repo({initial=false,move=false,bad=false}={}){
     calls.push({path,method:options.method,body});
     if(path==='ref/heads/main')return Response.json({object:{sha:move&&checks++?tree:rev}});
     if(path==='ref/heads/catalog-data')return initial?new Response(null,{status:404}):Response.json({ref,object:{sha:rev}});
-    if(path.startsWith('trees/'))return Response.json({sha:tree,tree:[{path:bad?'different':'us.json',type:'blob'}]});
+    if(path==='commits/'+commit)return Response.json({sha:commit,tree:{sha:tree}});
+    if(path.startsWith('trees/'))return Response.json({sha:path.slice(6),tree:[{path:bad?'different':'us.json',type:'blob',sha:'3'.repeat(40)}]});
+    if(path==='blobs/'+'3'.repeat(40)){
+      const saved=calls.find(c=>c.path==='trees').body.tree[0].content;
+      return Response.json({encoding:'base64',content:Buffer.from(changed?'{}':saved).toString('base64')});
+    }
     if(path==='trees')return Response.json({sha:tree});
     if(path==='commits')return Response.json({sha:commit});
     if(path==='refs/heads/catalog-data'||path==='refs')return Response.json({ref,object:{sha:commit}});
@@ -111,6 +116,12 @@ test('publication fails closed on stale builds, excess fields, disabled controls
     const mock=repo(setup);await assert.rejects(releaseSnapshot(env,now,mock.send));
     assert.equal(mock.calls.some(c=>c.path.startsWith('refs')),false);
   }
+});
+test('the post-write check resolves the commit tree and verifies the exact stored JSON',async()=>{
+  const mock=repo({changed:true});
+  await assert.rejects(releaseSnapshot(env,now,mock.send),/unexpected_public_content/);
+  assert.ok(mock.calls.some(c=>c.path==='trees/'+tree));
+  assert.ok(!mock.calls.some(c=>c.path==='trees/'+commit));
 });
 test('zero eligible products actively replaces stale recommendations with an empty file',async()=>{
   const mock=repo(),empty=project({row:{stage:'explore'}});

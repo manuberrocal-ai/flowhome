@@ -43,8 +43,17 @@ export async function releaseSnapshot(env,now,send=fetch){
   const ref=prior?await api('refs/heads/'+branch,'PATCH',{sha:commit.sha,force:false}):
     await api('refs','POST',{ref:'refs/heads/'+branch,sha:commit.sha});
   if(ref.ref!=='refs/heads/'+branch||ref.object?.sha!==commit.sha)throw Error('write_not_confirmed');
-  const verify=await api('trees/'+commit.sha);
-  if(verify.sha!==tree.sha||verify.tree?.length!==1||verify.tree[0].path!==filename)throw Error('unexpected_public_tree');
+  // The trees endpoint echoes the requested identifier even when it is a commit.
+  // Resolve the commit first and verify the actual file bytes under its tree ID.
+  const recorded=await api('commits/'+commit.sha);
+  if(recorded.sha!==commit.sha||recorded.tree?.sha!==tree.sha)throw Error('unexpected_public_commit');
+  const verify=await api('trees/'+tree.sha);
+  const file=verify.tree?.[0];
+  if(verify.sha!==tree.sha||verify.truncated||verify.tree?.length!==1||file.path!==filename||
+     file.type!=='blob'||!sha(file.sha))throw Error('unexpected_public_tree');
+  const blob=await api('blobs/'+file.sha);
+  if(blob.encoding!=='base64'||Buffer.from(blob.content,'base64').toString('utf8')!==raw+'\n')
+    throw Error('unexpected_public_content');
   return clean.items.length;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
