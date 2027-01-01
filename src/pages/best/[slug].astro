@@ -13,6 +13,7 @@ import RentalGuide from '../../components/RentalGuide.astro';
 import {rentalFit,rentalGuideSlug} from '../../lib/rental-fit';
 import { hubGuideSlug, hubChoice } from '../../lib/hub-picker';
 import {isGarageKit,garagePath} from '../../lib/garage-fit';
+import BuyingVideoPrompt from '../../components/BuyingVideoPrompt.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import GuideModels from '../../components/GuideModels.astro';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../../lib/seo';
@@ -133,6 +134,8 @@ const publicationLabel = publicationDate?.toLocaleDateString('en-US', { year: 'n
       })}
     </div>
   </section> : <section data-guide-catalog class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{gridProducts.map((product) => <ProductCard product={product} />)}</section>}
+  {isSecurityGuide && products.some(p=>p.data.catalogActive && isGarageKit(p.data)) &&
+    <BuyingVideoPrompt id="meross-msg100" question="Does my garage opener need an accessory for the Meross MSG100?" />}
   {list.data.buyingConsiderations?.length && <section class="mt-10" aria-labelledby="buying-considerations">
     <h2 id="buying-considerations" class="scroll-mt-24 text-2xl font-black text-slate-950">Buying considerations</h2>
     <ul class="mt-4 grid gap-4 md:grid-cols-3">
