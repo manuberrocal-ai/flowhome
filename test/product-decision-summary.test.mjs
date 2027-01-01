@@ -20,7 +20,7 @@ test('short buying checks use the reviewed US model and preserve the full decisi
     values.add(decision.quickCheck);
     assert.doesNotMatch(decision.quickCheck, /\$|in stock|cheapest|guaranteed|tested by us|works with all/i);
     const url = 'https://flowhome.dev/product/' + product.slug + '/';
-    assert.equal(serializeSitemapEntry({url}).lastmod, '2026-12-30');
+    assert.equal(serializeSitemapEntry({url}).lastmod, product.slug === 'meross-smart-garage-door-opener' ? '2027-01-01' : '2026-12-30');
     assert.equal(getProductDecision({...product, model:'unmatched'}), null);
     for (const quickCheck of [null, ' ', 'x'.repeat(121)]) {
       assert.equal(getProductDecision({...product, decisionSummary:{...decision, quickCheck}}), null);

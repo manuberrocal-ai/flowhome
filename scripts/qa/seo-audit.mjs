@@ -145,10 +145,28 @@ export function inspectPageMetadata(html, route) {
 }
 
 export function requiredSchemaTypes(route, { hasProducts = false, hasReviewProduct = false, hasProductOffer = false } = {}) {
+  if (/^\/watch\/[^/]+\/$/.test(route)) return ['VideoObject'];
   if (/^\/(?:category|best)\/[^/]+\/$/.test(route)) return ['BreadcrumbList', ...(hasProducts ? ['ItemList'] : [])];
   if (/^\/product\/[^/]+\/$/.test(route)) return ['BreadcrumbList', hasProductOffer ? 'Product' : 'ItemPage'];
   if (/^\/review\/[^/]+\/$/.test(route)) return ['BreadcrumbList', ...(hasReviewProduct ? ['Product', 'Review'] : [])];
   return [];
+}
+
+export function videoIssues(route, node, markup, targets) {
+  const errors = [];
+  const videos = [...markup.matchAll(/<video\b[^>]*>/gi)];
+  const player = attributes(videos[0]?.[0] || '');
+  if (videos.length !== 1 || !player.has('controls') || player.has('autoplay')) errors.push('Expected one user-controlled video.');
+  if (!route.startsWith('/watch/') || node.url !== SITE + route || !node.name?.trim() || !node.description?.trim()) errors.push('Invalid video page identity.');
+  for (const [key, field, pattern] of [['src','contentUrl',/^\/video\/[\w-]+\.mp4$/],['poster','thumbnailUrl',/^\/video\/[\w-]+\.jpg$/]]) {
+    const path = player.get(key);
+    if (!pattern.test(path) || !targets.has(path) || node[field] !== SITE + path) errors.push('Video ' + field + ' must match a published local asset.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(node.uploadDate) || !Number.isFinite(Date.parse(node.uploadDate)) ||
+      new Date(node.uploadDate).toISOString().slice(0,10) !== node.uploadDate || !/^PT[1-9]\d*S$/.test(node.duration)) {
+    errors.push('Invalid video date or duration.');
+  }
+  return errors;
 }
 
 function schemaNodes(schema) {
@@ -237,12 +255,13 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
     return undefined;
   }
 
-  function validateSchema(route, schema, text) {
-    const allowed = new Set(['Organization', 'WebSite', 'BreadcrumbList', 'ItemList', 'ItemPage', 'Product', 'Offer', 'Review', 'Article', 'HowTo', 'FAQPage', 'Question', 'Answer', 'HowToStep', 'ListItem']);
+  function validateSchema(route, schema, text, markup) {
+    const allowed = new Set(['Organization', 'WebSite', 'BreadcrumbList', 'ItemList', 'ItemPage', 'Product', 'Offer', 'Review', 'Article', 'HowTo', 'FAQPage', 'Question', 'Answer', 'HowToStep', 'ListItem', 'VideoObject']);
     const visible = value => typeof value === 'string' && !!value.trim() && text.includes(value.replace(/\s+/g, ' ').trim());
     const validate = (node, parent) => {
       if (!node || typeof node !== 'object') return;
       const type = node['@type'];
+      if (type === 'VideoObject') for (const issue of videoIssues(route, node, markup, targets)) addError(route, issue);
       if (!allowed.has(type)) addError(route, `Unsupported JSON-LD type: ${String(type)}.`);
       if (type === 'Organization' && node.sameAs) addError(route, 'Organization sameAs requires verified public profiles and must be omitted when unverified.');
       if (type === 'ItemPage') {
@@ -386,7 +405,7 @@ export async function auditBuild({ dist = DIST, reportPath, redirectsPath = join
             if (node.review?.['@type'] === 'Review') page.schemas.push('Review');
           }
         }
-        validateSchema(route, schema, text);
+        validateSchema(route, schema, text, markup);
       } catch (error) { addError(route, `Invalid JSON-LD: ${error.message}`); }
     }
     page.schemas = [...new Set(page.schemas)].sort();

@@ -25,8 +25,9 @@ test('draft separates device selection, fit, model saving and room saving withou
   const before = structuredClone(input);
   const draft = createGtmDraft(input).containerVersion;
   assert.deepEqual(input, before);
-  assert.equal(draft.tag.length, 27);
-  assert.equal(draft.trigger.length, 25);
+  assert.equal(draft.tag.length, 29);
+  assert.equal(draft.trigger.length, 27);
+  for (const event of ['guide_play','guide_end']) assert.deepEqual(ANALYTICS_EVENT_FIELDS[event], ['page_type']);
   assert.deepEqual(ANALYTICS_EVENT_FIELDS.device_select,['page_type','product_slug','cta_position']);
   for (const key of ['setup_model_select','setup_fit_confirmed','setup_review','setup_addon_add','setup_addon_remove']) assert.deepEqual(ANALYTICS_EVENT_FIELDS[key],['page_type','setup_task','product_slug']);
   assert.deepEqual(ANALYTICS_EVENT_FIELDS.cj_click,['page_type','product_slug','cta_position','setup_task']);

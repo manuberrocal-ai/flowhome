@@ -1,5 +1,6 @@
 ---
 import {garage} from '../lib/garage-fit';
+import WatchLink from './WatchLink.astro';
 const steps=[
   ['Motor','Read the motor label','Look up the brand and full model number of your existing garage door opener. A handheld remote can have a different number. Resolve any accessory requirement before ordering.','Meross motor lookup',garage.checker],
   ['Wi-Fi','Check signal and power','Check for 2.4 GHz Wi-Fi at the opener and a power source for the controller. A strong signal in the house can fade inside the garage.','Controller requirements',garage.kit],
@@ -7,7 +8,8 @@ const steps=[
 ];
 ---
 <section class="garage-plan" id="garage-setup" aria-labelledby="garage-title" data-part="1">
-  <h2 id="garage-title">Meross MSG100 setup checks</h2>
+  <h2 id="garage-title">Meross garage door opener setup for the MSG100</h2>
+  <WatchLink id="meross-msg100" />
   <div class="garage-body">
     <figure>
       <div class="cutaway">
@@ -60,6 +62,18 @@ const steps=[
       </details>)}
     </div>
   </div>
+  <section class="owner" id="msg100-install" tabindex="-1" aria-labelledby="msg100-owner-title">
+    <h3 id="msg100-owner-title">Already have your MSG100?</h3>
+    <ol>
+      <li>Check the kit contents and <a href="#garage-check">confirm your opener model</a> before mounting anything.</li>
+      <li>Use the Meross app to pair the controller with your home’s 2.4 GHz Wi-Fi.</li>
+      <li>Follow the kit instructions to position and align the door sensor. Check that the app matches the actual door position before using remote control.</li>
+    </ol>
+    <div class="help">
+      <a href={garage.install} target="_blank" rel="noopener noreferrer">Watch the Meross installation videos ↗</a>
+      <a href={garage.statusHelp} target="_blank" rel="noopener noreferrer">App showing the wrong door status? ↗</a>
+    </div>
+  </section>
   <p class="safety">If the wiring is unclear, stop and ask a qualified installer. Never bridge unidentified terminals. Check the opener’s safety instructions before enabling remote operation.</p>
   <p class="kit"><strong>Using Apple Home?</strong> Confirm the HomeKit logo on the exact package. The MSG100 family name alone doesn’t confirm the version. <a href={garage.homeKit} rel="noopener noreferrer" target="_blank">Meross HomeKit guide ↗</a></p>
 </section>
@@ -109,6 +123,13 @@ const steps=[
   summary::after{content:'+';margin-left:auto;font-size:1.2rem}
   details[open] summary::after{content:'−'}
   .safety,.kit{font-size:.9rem;margin-top:14px}
+  .owner{margin-top:22px;padding-top:18px;border-top:1px solid #ccdee5;scroll-margin-top:96px;font-size:.95rem}
+  .owner h3{font-size:1.18rem;font-weight:800;color:#092d49}
+  .owner ol{list-style:decimal;padding-left:1.3rem;margin:10px 0}
+  .owner li+li{margin-top:8px}
+  .owner li::marker{color:#00645e;font-weight:700}
+  .owner li a{display:inline}
+  .help{display:flex;flex-wrap:wrap;gap:2px 24px}
   .safety{background:#fff5df;color:#603d0a;border-left:3px solid #d89835;padding:12px 15px;border-radius:0 9px 9px 0}
   a{display:inline-flex;align-items:center;min-height:44px;font-weight:730;color:#00645e;text-decoration:underline;text-underline-offset:3px}
   :is(summary,a):focus-visible{outline:3px solid #125787;outline-offset:2px}

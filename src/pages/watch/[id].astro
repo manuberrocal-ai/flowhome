@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SEOMetadata from '../../components/SEOMetadata.astro';
+import { buyingVideos, watchPath, type BuyingVideo } from '../../lib/buying-videos';
+
+export function getStaticPaths() {
+  return Object.keys(buyingVideos).map(id => ({ params: { id }, props: { id } }));
+}
+interface Props { id: BuyingVideo }
+const { id } = Astro.props;
+const film = buyingVideos[id];
+const file = '/video/' + id;
+const poster = file + '.jpg';
+const src = file + '.mp4';
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(watchPath(id));
+const event = film.other ? 'compare_open' : 'device_select';
+const prefix = film.other ? 'c120' : 'msg100';
+const clock = (n: number) => '0:' + String(n).padStart(2, '0');
+const transcript = film.chapters.map(item => item.text).join(' ');
+const schema = {
+  '@context': 'https://schema.org', '@type': 'VideoObject',
+  '@id': canonical + '#film', url: canonical, name: film.name + ' — ' + film.question,
+  description: film.description, thumbnailUrl: absolute(poster),
+  contentUrl: absolute(src), uploadDate: film.original, duration: 'PT' + film.seconds + 'S',
+  inLanguage: 'en-US', transcript, publisher: { '@type': 'Organization', name: 'FlowHome', url: absolute('/') },
+};
+---
+<BaseLayout title={film.title} description={film.description} canonicalURL={canonical}
+  shareCard={{path:poster,alt:film.posterAlt}} preloadImage={poster} hasPageAffiliateDisclosure>
+  <SEOMetadata schema={schema} />
+  <article class="film">
+    <header>
+      <p>{film.name}<span>Video guide · {clock(film.seconds)}</span></p>
+      <h1>{film.question}</h1>
+    </header>
+    <div class="feature">
+      <div class="screen">
+        <div class="player">
+          <video id="film" width="1920" height="1080" poster={poster} src={src} controls
+            preload="none" playsinline aria-label={film.name + ' video guide'} aria-describedby="sound">
+            <a href={src}>Open the MP4 video</a>
+          </video>
+          <div class="bar" hidden>
+            <button class="play" aria-controls="film">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2 16 9 4 16z" fill="currentColor"/></svg>
+              <span>Play guide</span>
+            </button>
+            <a href="#read-guide">Read instead ↓</a>
+          </div>
+        </div>
+        <p id="playback-error" hidden>Video unavailable. <a href="#read-guide">Read the illustrated guide below</a></p>
+      </div>
+      <section class="decision" aria-label="Before you buy">
+        <h2>{film.heading}</h2>
+        <p>{film.answer}</p>
+        <a class="action" href={film.href} data-fh-track={event} data-cta-position={prefix+'_video'}
+          data-product-slug={film.slug} data-second-slug={film.other}>{film.action}<span aria-hidden="true">→</span></a>
+        <a class="other" href={film.alternativeHref} data-fh-track="device_select"
+          data-product-slug={film.other ? 'blink-outdoor-4' : film.slug} data-cta-position={prefix+'_video_alt'}>{film.alternative}</a>
+        <small>FlowHome may earn a commission if you buy through a retailer link on our site.</small>
+      </section>
+    </div>
+    <section class="chapters" aria-labelledby="sections">
+      <h2 id="sections">In this video</h2>
+      <div class="strip">
+        {film.chapters.map((item,i) =>
+          <a class="scene" href={'#chapter-'+i} data-at={item.at} aria-controls="film">
+            <img src={file+'-'+i+'.webp'} width="320" height="180" alt="" loading="lazy" />
+            <span><time datetime={'PT'+item.at+'S'}>{clock(item.at)}</time>{item.label}</span>
+          </a>)}
+      </div>
+    </section>
+    <section class="reading" id="read-guide" aria-labelledby="guide-heading">
+      <div>
+        <h2 id="guide-heading">Read the video guide</h2>
+        <p id="sound">Product illustrations, on-screen text and sound effects. No narration.</p>
+        {film.chapters.map((item,i) => <div class="excerpt" id={'chapter-'+i} tabindex="-1">
+          <span aria-hidden="true">{clock(item.at)}</span><p>{item.text}</p>
+        </div>)}
+      </div>
+      <aside aria-label="Evidence">
+        <h2>Manufacturer sources</h2>
+        <p>We used US product documentation for this guide. We haven’t tested the hardware ourselves.</p>
+        {film.sources.map(([label,href])=><a href={href}>{label}<span aria-hidden="true"> ↗</span></a>)}
+        <small>Original video published <time datetime={film.original}>{new Date(film.original).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}</time>. Shortened for this page.</small>
+      </aside>
+    </section>
+  </article>
+</BaseLayout>
+<script>
+  import { trackEvent } from '../../lib/analytics';
+  const player = document.querySelector<HTMLVideoElement>('#film');
+  if (player) {
+    const cuts = Array.from(document.querySelectorAll<HTMLAnchorElement>('.scene[data-at]'));
+    const message = document.querySelector<HTMLElement>('#playback-error')!;
+    function highlight(time: number) {
+      for (const [index,cut] of cuts.entries()) {
+        if (time >= Number(cut.dataset.at) && time < Number(cuts[index+1]?.dataset.at ?? Infinity)) {
+          cut.setAttribute('aria-current','time');
+        } else cut.removeAttribute('aria-current');
+      }
+    }
+    const start = document.querySelector<HTMLButtonElement>('.play')!;
+    const bar = document.querySelector<HTMLElement>('.bar')!;
+    const showState = () => {
+      start.querySelector('span')!.textContent = player.ended ? 'Replay' : player.paused ? 'Play guide' : 'Pause';
+      start.querySelector('path')!.setAttribute('d',player.paused ? 'M4 2 16 9 4 16z' : 'M3 2h4v14H3zm8 0h4v14h-4z');
+    };
+    const nativePlayer = () => {
+      start.classList.remove('initial');
+      player.controls = true;
+    };
+    const unavailable = () => { nativePlayer(); message.hidden = false; };
+    function begin() {
+      if (!player) return;
+      nativePlayer();
+      player.play().catch(error => {
+        if (error.name !== 'AbortError') unavailable();
+      });
+    }
+    start.addEventListener('click', () => {
+      if (player.paused) begin();
+      else player.pause();
+    });
+    player.addEventListener('play', showState);
+    player.addEventListener('pause', showState);
+    bar.hidden = false;
+    player.addEventListener('error',unavailable);
+    if (player.error) unavailable();
+    else if (player.paused && !player.currentTime) {
+      start.classList.add('initial');
+      player.controls = false;
+    } else showState();
+    for (const cut of cuts) {
+      cut.addEventListener('click', e => {
+        if (!message.hidden || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        player.currentTime = Number(cut.dataset.at);
+        begin();
+        player.scrollIntoView({ block: 'nearest' });
+      });
+    }
+    player.addEventListener('timeupdate', () => highlight(player.currentTime));
+    player.addEventListener('playing', () => {
+      nativePlayer();
+      message.hidden = true;
+      trackEvent('guide_play', {page_type:'watch', dedupe_key:'watch-play'});
+    });
+    player.addEventListener('ended', () => {
+      showState();
+      trackEvent('guide_end', {page_type:'watch', dedupe_key:'watch-end'});
+    });
+  }
+</script>
+<style>
+  .film {--ink:#102f48;--teal:#00665c;--line:#c8d9db;color:var(--ink);max-width:1180px;margin:0 auto;line-height:1.55}
+  header p {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-weight:750;color:var(--teal);font-size:.95rem}
+  header span {font-size:.85rem;color:#495f6c;font-weight:500;border-left:1px solid #a2b6b7;padding-left:12px}
+  h1,h2 {color:var(--ink);font-family:Georgia,'Times New Roman',serif;text-wrap:balance}
+  h1 {font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.06;letter-spacing:-.035em;margin:.42rem 0 1.4rem}
+  h2 {font-size:clamp(1.42rem,2vw,1.75rem);line-height:1.16;letter-spacing:-.02em;font-weight:700}
+  .feature,.reading {display:grid;grid-template-columns:minmax(0,2.1fr) minmax(292px,1fr);gap:clamp(22px,3vw,44px);align-items:start}
+  video {display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0c2438;border-radius:14px;box-shadow:0 14px 28px -16px #12345288;scroll-margin:90px 0 12px}
+  .player {position:relative;border-radius:14px;background:#0b273e;box-shadow:0 14px 28px -16px #12345288}
+  .player:has(.bar:not([hidden])) video {border-radius:14px 14px 0 0;box-shadow:none}
+  .bar:not([hidden]) {display:flex;align-items:center;justify-content:space-between;padding:6px 12px;gap:6px;border-top:1px solid #335069}
+  .play,.bar a {display:flex;align-items:center;justify-content:center;min-height:44px;font-size:clamp(.84rem,2vw,1rem);font-weight:700}
+  .bar a {color:white;position:relative;padding-inline:4px}
+  .play {cursor:pointer;gap:6px;background:#89f2dc;color:#05253b;border-radius:32px;padding-inline:14px}
+  .play.initial::before {content:'';position:absolute;inset:0 0 56px 0}
+  .play:hover {background:white}
+  .bar :is(button,a):focus-visible {outline:3px solid white;outline-offset:2px}
+  .decision {align-self:center;border-top:4px solid var(--teal);padding:clamp(16px,2.2vw,30px) 0 0}
+  .decision h2 {font-size:clamp(1.6rem,2.5vw,2.05rem)}
+  .decision p,.reading aside p {margin:.72rem 0 1rem;color:#354e61}
+  a {color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+  .action {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:12px 18px;background:var(--teal);color:white;border-radius:9px;text-decoration:none}
+  .action span {font-size:1.35rem;line-height:1}
+  .action:hover {background:#00483f}
+  .other,.reading aside a {display:flex;gap:.3rem;align-items:center;min-height:44px;font-size:.93rem;padding-block:6px}
+  small,#sound {display:block;color:#4c6170;line-height:1.5;font-size:.84rem;margin-top:.55rem}
+  .chapters,.reading {margin-top:clamp(26px,3.4vw,46px)}
+  .strip {display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .scene {background:#f0f6f5;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:12px;padding:9px;border:1px solid var(--line);border-radius:10px;line-height:1.25}
+  .scene img {width:36%;border-radius:5px;aspect-ratio:16/9;height:auto;flex:none}
+  .scene time {display:block;color:var(--teal);font-size:.85rem;font-variant-numeric:tabular-nums;margin-bottom:4px}
+  .scene:hover,.scene[aria-current] {background:#e0f4f0;border-color:var(--teal);box-shadow:inset 0 -3px var(--teal)}
+  .reading {border-top:1px solid var(--line);padding-block:28px}
+  .reading,#chapter-0,#chapter-1,#chapter-2 {scroll-margin-top:100px}
+  .excerpt {display:flex;gap:18px;margin-top:20px;max-width:72ch}
+  .excerpt span {font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums}
+  .excerpt:target {background:#e0f4f0}
+  .reading aside a {border-top:1px solid var(--line)}
+  :is(a,video):focus-visible {outline:3px solid #0775ad;outline-offset:4px}
+  @media(max-width:900px) {
+    .feature,.reading {grid-template-columns:1fr;gap:22px}
+    .decision {border:0;padding:0}
+    .decision h2 {font-size:1.55rem}
+    .decision p {margin:8px 0 12px}
+    .scene {flex-direction:column;align-items:start;gap:8px;font-size:.9rem}
+    .scene img {width:100%}
+  }
+  @media(max-width:570px) {
+    header p {gap:8px;font-size:.84rem}
+    header span {font-size:.78rem;padding-left:8px}
+    h1 {margin-bottom:16px}
+    .strip {grid-template-columns:1fr;gap:9px}
+    .scene {flex-direction:row;align-items:center;gap:14px;font-size:1rem}
+    .scene img {width:32%}
+    .excerpt {gap:12px}
+    .reading {padding-top:20px}
+  }
+</style>
