@@ -9,11 +9,24 @@ import { citedAmazonAsin } from '../src/lib/editorial.ts';
 const asin='B012345678';
 const slug='test-model';
 const base='https://www.amazon.com/dp/'+asin;
-const cta='<a data-product-slug="test-model" data-fh-amazon-cta data-cta-position="buy" href="'+base+'?tag=flowhomedev-20" target="_blank" rel="nofollow sponsored noopener noreferrer">View</a>';
-const cart='<a data-cart-page-buy aria-disabled="true" data-fh-amazon-cta data-cta-position="cart_transfer" target="_blank" rel="nofollow sponsored noopener noreferrer">Cart</a>';
+const cta='<a data-product-slug="test-model" data-fh-amazon-cta data-cta-position="buy" href="'+base+'?tag=flowhomedev-20" target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">View</a>';
+const cart='<a data-cart-page-buy aria-disabled="true" data-fh-amazon-cta data-cta-position="cart_transfer" target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">Cart</a>';
 const source='<a href="'+base+'" rel="noopener noreferrer">Reference</a>';
 const citation='<span data-amazon-reference="'+asin+'">Listing (ASIN '+asin+')</span>';
 const audit=html=>auditPage(html,'index.html',new Map([[slug,asin]]));
+test('Amazon actions identify the site without sending the visitor path or query',()=>{
+  for(const html of [cta,cart]){
+    const path=html===cart?'cart/index.html':'index.html';
+    const check=input=>auditPage(input,path,new Map([[slug,asin]]));
+    assert.doesNotThrow(()=>check(html));
+    assert.throws(()=>check(html.replace('noopener','noopener noreferrer')),/CTA rel/);
+    assert.throws(()=>check(html.replace(' referrerpolicy="strict-origin"','')),/referrerpolicy/);
+    assert.throws(()=>check(html.replace('referrerpolicy=', 'data-referrerpolicy=')),/referrerpolicy/);
+    for(const other of ['unsafe-url','no-referrer','origin-when-cross-origin']){
+      assert.throws(()=>check(html.replace('strict-origin',other)),/referrerpolicy/);
+    }
+  }
+});
 test('Editorial references keep the ASIN of the cited listing, never the current replacement',()=>{
   for (const url of [base, base+'?tag=flowhomedev-20', base.replace('/dp/', '/title/dp/'),
     base.replace('www.amazon.com/dp/','amazon.com/gp/product/'),base.toLowerCase()+'/ref=abc']) {

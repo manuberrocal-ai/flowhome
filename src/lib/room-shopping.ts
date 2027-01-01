@@ -245,7 +245,6 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
     });
     const shop=make('a');
     shop.target='_blank';
-    shop.rel='nofollow sponsored noopener noreferrer';
     shop.className='extra-store';
     shop.hidden=true;
     tile.append(info,shop,button);
@@ -310,6 +309,9 @@ export function roomShopping(root:HTMLElement,state:Setup,rows:HTMLElement[],
         shop.dataset.productSlug=slug;
         shop.dataset.ctaPosition='home_room';
         shop.toggleAttribute('data-fh-amazon-cta',!cj);
+        shop.rel=cj?'nofollow sponsored noopener noreferrer':'nofollow sponsored noopener';
+        if(cj)shop.removeAttribute('referrerpolicy');
+        else shop.referrerPolicy='strict-origin';
         if(cj){shop.dataset.fhTrack='retailer_click';shop.dataset.shop='switchbot';}
         else {delete shop.dataset.fhTrack;delete shop.dataset.shop;}
       } else shop.removeAttribute('href');

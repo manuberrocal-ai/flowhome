@@ -83,7 +83,7 @@ test('only a verified Tapo gets a direct, disclosed purchase option next to the 
   const nest=read('components/C120Nest.astro');
   assert.match(nest,/c120Model\(camera\) === c120Models\.tapo/);
   assert.match(nest,/href=\{offer\.affiliateUrl\}/);
-  assert.match(nest,/rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(nest,/rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
   assert.match(nest,/aria-describedby="nest-commission"/);
   assert.match(nest,/may earn a commission/);
   assert.match(nest,/data-cta-position="c120_nest"/);

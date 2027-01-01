@@ -91,7 +91,7 @@ const fields = [
             <a href={'/product/'+p.slug+'/'}>Model details →</a>
           </nav>
           <p class="pack-note" data-package>{packageNote(p)}</p>
-          <a class="buy" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+          <a class="buy" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin"
             data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category}
             data-cta-position="calculator_thermostat" aria-describedby="commission"
             aria-label={'Check price on Amazon for '+p.name}>Check price on Amazon ↗</a>

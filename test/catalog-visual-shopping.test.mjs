@@ -37,7 +37,7 @@ test('commerce cards show complete names and only render financial numbers throu
   assert.match(card, /data-image-source-caption>\{getProductImageSourceLabel\(data\)\}/);
   assert.match(card, /<h2[^>]*product-card-title[^>]*>/);
   assert.doesNotMatch(card.match(/<h2[^>]*>/)?.[0] ?? '', /line-clamp|truncate/);
-  assert.match(card, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(card, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
   assert.match(card, /data-fh-amazon-cta/);
 });
 

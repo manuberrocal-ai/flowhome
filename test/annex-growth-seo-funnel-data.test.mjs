@@ -132,7 +132,7 @@ test('FUN1 - Acquisition events flow through a central dispatcher, no direct win
 test('FUN2 - Sticky CTA opens Amazon directly and intrusive exit intent remains disabled', () => {
   const sticky = read('src/components/StickyCTA.astro');
   assert.match(sticky, /data-fh-amazon-cta/);
-  assert.match(sticky, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(sticky, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
   const exit = read('src/components/ExitIntentPopup.astro');
   const base = read('src/layouts/BaseLayout.astro');
   assert.doesNotMatch(exit, /fixed|mouseleave|sessionStorage|premium-action/);
@@ -185,7 +185,7 @@ test('DATA5 - Quiz serializes ONLY catalog-active products, queues one deduped c
   assert.doesNotMatch(quiz, /trackEvent\(['"]quiz_complete/);
   assert.match(quizAnalytics, /queuedCompletionKeys\.has\(key\) \|\| stored\.has\(key\)\) return false;/);
   assert.match(quizAnalytics, /queueEvent\('quiz_complete', \{ \.\.\.parameters, dedupe_key: key \}\)\.status !== 'queued'\) return false;/);
-  assert.match(quiz, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(quiz, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
 });
 
 test('DATA6 - Privacy page declares affiliate disclosure and accounts for GTM/clarity consent', () => {

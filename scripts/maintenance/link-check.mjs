@@ -6,7 +6,7 @@ import { getDealStatus } from '../../src/lib/deal-state.ts';
 import { formatCommerceDate } from '../../src/lib/commerce-data.ts';
 import {approvedDestination,isSearchOnly,modelSearchAllowed,nestReference} from '../../src/lib/amazon-options.ts';
 
-export const REQUIRED_REL = 'nofollow sponsored noopener noreferrer';
+export const REQUIRED_REL = 'nofollow sponsored noopener';
 const PROJECT_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const AMAZON_HOSTS = new Set(['amazon.com', 'www.amazon.com']);
 const ASIN_PATTERN = /^[A-Z0-9]{10}$/;
@@ -57,6 +57,7 @@ export function validateCtaContract(cta, path = 'unknown') {
   const problems = [];
   if (cta.target !== '_blank') problems.push(issue(path, 'CTA target must be _blank'));
   if (cta.rel !== REQUIRED_REL) problems.push(issue(path, `CTA rel must exactly be ${REQUIRED_REL}`));
+  if (cta.referrerPolicy !== 'strict-origin') problems.push(issue(path, 'Amazon CTA referrerpolicy must be strict-origin'));
   if (!cta.amazonCta) problems.push(issue(path, 'CTA is missing data-fh-amazon-cta'));
   if (!cta.placement || !/^[a-z0-9_]{2,80}$/i.test(cta.placement)) problems.push(issue(path, 'CTA needs a safe data-cta-position'));
   if (cta.elementType !== 'a') problems.push(issue(path, 'Retailer CTA must be a direct anchor, not a button'));
@@ -87,7 +88,7 @@ export function scanSourceCtas(source, path = 'source:unknown') {
   const knownDynamic = /\b(?:affiliateUrl|amazonUrl|buildAmazonCartUrl)\b/;
   return [...source.matchAll(/<(a|button)\b[^>]*>/gi)].filter((match) => candidate.test(match[0])).map((match) => {
     const opening = match[0];
-    const attribute = (name) => opening.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1] || '';
+    const attribute = (name) => opening.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] || '';
     const literalHref = opening.match(/\bhref\s*=\s*(["'])(.*?)\1/i)?.[2] || '';
     const expressionHref = opening.match(/\bhref\s*=\s*\{([^}]+)\}/i)?.[1]?.trim() || '';
     const dynamicHref = expressionHref || (literalHref.includes('${') ? literalHref : '');
@@ -101,7 +102,7 @@ export function scanSourceCtas(source, path = 'source:unknown') {
             ? 'unknown'
             : 'missing';
     const href = literalHref.replaceAll('&amp;', '&') || expressionHref || (hrefKind === 'dynamic' ? 'data-cart-page-buy' : '');
-    return { path, elementType: match[1].toLowerCase(), href, hrefKind, target: attribute('target'), rel: attribute('rel'), placement: attribute('data-cta-position'), amazonCta: /\bdata-fh-amazon-cta\b/.test(opening), productSlug:attribute('data-product-slug') };
+    return { path, elementType: match[1].toLowerCase(), href, hrefKind, target: attribute('target'), rel: attribute('rel'), referrerPolicy: attribute('referrerpolicy'), placement: attribute('data-cta-position'), amazonCta: /\bdata-fh-amazon-cta\b/.test(opening), productSlug:attribute('data-product-slug') };
   });
 }
 

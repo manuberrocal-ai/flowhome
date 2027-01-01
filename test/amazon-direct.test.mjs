@@ -34,7 +34,7 @@ test('keeps product Amazon links tagged and direct', async () => {
   assert.ok(links.length > 0);
   for (const link of links) {
     assert.match(link, /target="_blank"/, 'Amazon CTA must open directly in a new tab');
-    assert.match(link, /rel="nofollow sponsored noopener noreferrer"/, 'Amazon CTA must carry affiliate and opener protections');
+    assert.match(link, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/, 'Amazon CTA must carry affiliate and opener protections');
     assert.doesNotMatch(link, /preventDefault|onclick\s*=/i, 'Amazon CTA must not be intercepted');
     const urls = link.match(/https:\/\/[^\s"'<>]+/gi) ?? [];
     for (const url of urls) assert.match(url, amazonUrl, `invalid Amazon URL: ${url}`);

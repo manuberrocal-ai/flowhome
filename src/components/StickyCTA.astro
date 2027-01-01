@@ -13,6 +13,6 @@ const commerce = getCommerceData(data);
       <div class="truncate font-bold text-slate-950">{data.name}</div>
       <div class="pack-note" data-package>{packageNote(data)}</div><div class="text-sm font-black text-slate-700">{commerce.displayPrice !== undefined ? `$${commerce.displayPrice} - Amazon` : isSearchOnly(data)?'Check model and seller':'Check price on Amazon'}</div>
     </div>
-    <a href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" class="premium-action inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl px-4 py-3 text-sm font-black text-white" aria-label={isSearchOnly(data)?'Search Amazon for '+data.name:`Check ${data.name} price on Amazon`} data-fh-amazon-cta data-product-slug={data.slug} data-category={data.category} data-discount={commerce.displayDiscountPct} data-cta-position="sticky_mobile"><span class="amazon-cta-label">{isSearchOnly(data)?'Search Amazon':'Amazon'}</span></a>
+    <a href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" class="premium-action inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl px-4 py-3 text-sm font-black text-white" aria-label={isSearchOnly(data)?'Search Amazon for '+data.name:`Check ${data.name} price on Amazon`} data-fh-amazon-cta data-product-slug={data.slug} data-category={data.category} data-discount={commerce.displayDiscountPct} data-cta-position="sticky_mobile"><span class="amazon-cta-label">{isSearchOnly(data)?'Search Amazon':'Amazon'}</span></a>
   </div>
 </div>

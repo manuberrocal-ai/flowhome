@@ -59,7 +59,7 @@ const groups=options.map(o=>({...o,items:products.filter(p=>rentalFit(p)?.kind==
                 </div>
                 {dock && <><p class="result" data-gap-result hidden></p><p>{dock.check} {p.slug==='roborock-q5-plus' && 'Use a secure physical barrier near drops.'}</p></>}
                 <p class="pack-note" data-package>{packageNote(p)}</p>
-                {link && <a class="editorial-button" href={p.affiliateUrl} aria-label={'Check price on Amazon for '+p.name} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="rental_guide">Check price on Amazon ↗</a>}
+                {link && <a class="editorial-button" href={p.affiliateUrl} aria-label={'Check price on Amazon for '+p.name} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="rental_guide">Check price on Amazon ↗</a>}
                 <a class="editorial-link" href={'/product/'+p.slug+'/#installation-checks'}>Check setup &amp; package →</a>
                 <small>{getProductImageSourceLabel(p)}</small>
               </article>;

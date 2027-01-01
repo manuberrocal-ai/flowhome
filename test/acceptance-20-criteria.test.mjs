@@ -54,9 +54,9 @@ test('C3 - Amazon CTAs are direct (no AuthGuardModal, no fhRequireAuth, no data-
   assert.ok(!/fhRequireAuth/.test(base), 'window.fhRequireAuth removed');
   const productCard = read(src('components/ProductCard.astro'));
   assert.ok(!/data-fh-amazon-link/.test(productCard), 'no data-fh-amazon-link on product cards');
-  assert.match(productCard, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(productCard, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
   const quiz = read(src('pages/quiz.astro'));
-  assert.match(quiz, /rel="nofollow sponsored noopener noreferrer"/);
+  assert.match(quiz, /rel="nofollow sponsored noopener" referrerpolicy="strict-origin"/);
 });
 
 test('C3b - Amazon Associates tag flowhomedev-20 present on every Amazon href across product YAMLs', () => {

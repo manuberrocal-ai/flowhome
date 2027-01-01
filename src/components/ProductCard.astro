@@ -135,7 +135,7 @@ const stars = Array.from({ length: 5 }, (_, index) => {
         {!compact && <a
           href={data.affiliateUrl}
           target="_blank"
-           rel="nofollow sponsored noopener noreferrer"
+           rel="nofollow sponsored noopener" referrerpolicy="strict-origin"
            data-asin={data.asin}
            data-product-slug={slug}
            data-category={data.category}

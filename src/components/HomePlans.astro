@@ -149,17 +149,21 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
         if(!blocked && model && destination) {
           const a=document.createElement('a');
           a.href=destination;
-          a.rel='nofollow sponsored noopener noreferrer';
           a.target='_blank';
           a.className='store-action';
           a.textContent=profile && isSearchOnly(profile) && group==='Amazon'?'Search Amazon ↗':
             (count>1?'Select '+count+' at ':offer?'Check at ':'Check price on ')+group+' ↗';
           a.setAttribute('aria-label',a.textContent+' · '+model.name+(extra?' · Optional':''));
           if(offer||group==='SwitchBot') {
+            a.rel='nofollow sponsored noopener noreferrer';
             a.dataset.fhTrack='retailer_click';
             a.dataset.shop=group==='SwitchBot'?'switchbot':'retailer';
           }
-          else a.dataset.fhAmazonCta='';
+          else {
+            a.rel='nofollow sponsored noopener';
+            a.referrerPolicy='strict-origin';
+            a.dataset.fhAmazonCta='';
+          }
           a.dataset.productSlug=model.slug;
           if(model.slug==='switchbot-hub-2' && isWandBridge(plan,slugs))a.dataset.wandBridge='';
           a.dataset.ctaPosition='saved_room';
@@ -266,7 +270,8 @@ const catalog=(await getCollection('products')).filter(p=>p.data.catalogActive &
       if(cartHref){
         const transfer=document.createElement('a');
         transfer.href=cartHref;
-        transfer.rel='nofollow sponsored noopener noreferrer';
+        transfer.rel='nofollow sponsored noopener';
+        transfer.referrerPolicy='strict-origin';
         transfer.target='_blank';
         transfer.className='store-action room-transfer';
         transfer.textContent='Open Amazon cart · '+quotes.length+' units ↗';

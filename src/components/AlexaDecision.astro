@@ -24,7 +24,7 @@ const choices = [
       <p class="choice-check"><strong>Before you buy.</strong> {check}</p>
       <p class="choice-skip"><strong>When to skip it.</strong> {skip}</p>
       <a class="decision-link" href={`/product/${product.slug}/#installation-checks`}>Check this model’s setup &amp; sources</a>
-      <p class="pack-note" data-package>{packageNote(product)}</p><a class="decision-buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-asin={product.asin} data-product-slug={product.slug} data-category={product.category} data-cta-position="alexa_guide_decision" aria-label={`Check ${product.name} on Amazon`}>Check {product.name} on Amazon <span aria-hidden="true">↗</span></a>
+      <p class="pack-note" data-package>{packageNote(product)}</p><a class="decision-buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" data-fh-amazon-cta data-asin={product.asin} data-product-slug={product.slug} data-category={product.category} data-cta-position="alexa_guide_decision" aria-label={`Check ${product.name} on Amazon`}>Check {product.name} on Amazon <span aria-hidden="true">↗</span></a>
       <p class="choice-price">We may earn a commission on purchases.</p>
       <a class="decision-link" href="#alexa-start">Change my choice ↑</a>
     </article>)}
