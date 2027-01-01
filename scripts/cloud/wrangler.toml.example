@@ -3,12 +3,17 @@ main = "worker.mjs"
 compatibility_date = "2026-06-28"
 workers_dev = false
 preview_urls = false
-routes = [{ pattern = "flowhome.dev/api/catalog/offers", zone_name = "flowhome.dev" }]
+routes = [{ pattern = "flowhome.dev/api/catalog/offers", zone_name = "flowhome.dev" }, { pattern = "flowhome.dev/api/catalog/picks", zone_name = "flowhome.dev" }]
 
 [vars]
+US_PICKS_ENABLED = "false"
 US_OFFERS_ENABLED = "false"
 WEBSITE_ID = ""
 
 [[kv_namespaces]]
 binding = "US_OFFERS"
 id = "REPLACE_WITH_DEDICATED_NAMESPACE_ID"
+
+[[kv_namespaces]]
+binding = "US_PICKS"
+id = "REPLACE_WITH_SEPARATE_PICKS_NAMESPACE_ID"

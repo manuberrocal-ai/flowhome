@@ -217,6 +217,11 @@ export function evaluateCatalog(state, config, now = new Date()) {
     const featured = p.role === 'primary' && reasons.length === 0 && score>0 && Number.isFinite(score);
     evaluations.push({ key, slug: p.slug, state: featured ? 'featured' : p.role === 'accessory' ? 'complement' : 'listed', reasons, assumptions,
       dailyNetUSD, demandFactor, salesScore:signal, retainedOrdersPerDay:kept===null ? null : kept/performance.days,
+      // Never fetch an Amazon URL. Only approved Amazon US data can supply this seller's SKU.
+      ...(source.kind==='merchant-json'&&source.program==='amazon-us'&&offer.store==='Amazon US'&&
+        p.stores[offer.store].sourceId===source.id&&/^B[A-Z0-9]{9}$/.test(offer.sku)&&rate!==null
+        ? {affiliateAsin:offer.sku}:{}),
+      commissionValidUntil: rate===null?null:offer.commissionValidUntil,
       grossCommissionUSD: gross, netCommissionPerOrderUSD: netOrder, expectedNetPer100ClicksUSD: expected, observedNetPer100ClicksUSD, score, trend, growth,
       performance, priorPerformance, demand, priorDemand,
       view: { slug: p.slug, name: p.name, brand: p.brand, model: p.model,

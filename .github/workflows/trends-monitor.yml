@@ -1,17 +1,74 @@
 name: Trends Monitor
 on:
   schedule:
-    - cron: '0 14 * * 1'
+    - cron: '7 13 * * *'
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: us-catalog-research
+  cancel-in-progress: false
 jobs:
   trends:
+    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_SCOUT_ENABLED == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
+    outputs:
+      snapshot: ${{ steps.select.outputs.snapshot }}
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run discover:products
-      - run: echo "Trends API integration is placeholder until a free/approved provider key is available."
+      - name: Obtain short-lived Search Console read access
+        if: vars.FLOWHOME_SEARCH_ENABLED == 'true'
+        id: search
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.FLOWHOME_SEARCH_PROVIDER }}
+          service_account: ${{ vars.FLOWHOME_SEARCH_READER }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          access_token_scopes: https://www.googleapis.com/auth/webmasters.readonly
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Read only aggregated Search Console pages
+        if: vars.FLOWHOME_SEARCH_ENABLED == 'true'
+        env:
+          FLOWHOME_SEARCH_ACCESS: ${{ steps.search.outputs.access_token }}
+          FLOWHOME_SEARCH_DOMAIN: ${{ vars.FLOWHOME_SEARCH_DOMAIN }}
+        run: node scripts/discovery/us-search.mjs
+      - run: npm ci --ignore-scripts
+      - name: Validate the online catalog
+        run: node --test test/us-scout.test.mjs test/online-catalog.test.mjs
+      - id: select
+        run: node scripts/discovery/cloud-run.mjs
+  publish:
+    needs: trends
+    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_ONLINE == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Replace only catalog-data/us.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SNAPSHOT: ${{ needs.trends.outputs.snapshot }}
+          FLOWHOME_ONLINE: ${{ vars.FLOWHOME_ONLINE }}
+          FLOWHOME_DAILY_KILL_SWITCH: ${{ vars.FLOWHOME_DAILY_KILL_SWITCH }}
+        run: node scripts/cloud/release-snapshot.mjs

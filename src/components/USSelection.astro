@@ -1,0 +1,126 @@
+<section class="us-selection" data-us-picks hidden aria-labelledby="us-selection-title">
+  <div class="intro">
+    <p>FlowHome shortlist</p>
+    <h2 id="us-selection-title">Worth a closer look</h2>
+    <span>Check what fits your home before you buy.</span>
+  </div>
+  <div class="devices" data-pick-list></div>
+</section>
+<script>
+  import {buildAffiliateUrl} from '../lib/amazon';
+  const section = document.querySelector<HTMLElement>('[data-us-picks]');
+  const list = section?.querySelector<HTMLElement>('[data-pick-list]');
+  const reset = document.querySelector<HTMLButtonElement>('#catalog-reset');
+  const hosted = location.origin === 'https://flowhome.dev' && import.meta.env.PUBLIC_US_PICKS_ENABLED === 'true';
+  const enabled = hosted ||
+    (['localhost','127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('preview') === 'shortlist');
+  if (enabled && section && list && reset) {
+    const box = section, target = list, filters = reset;
+    let timer = 0;
+    const cards: {link: HTMLAnchorElement, until: number}[] = [];
+    function refresh() {
+      window.clearTimeout(timer);
+      const now = Date.now();
+      const live = cards.filter(c => c.until > now);
+      for (const card of cards) if (card.until <= now) card.link.remove();
+      box.dataset.ready = String(live.length > 0);
+      box.hidden = !filters.disabled || !live.length;
+      if (live.length) timer = window.setTimeout(refresh, Math.min(...live.map(x => x.until)) - now + 1);
+    }
+    async function show() {
+      const endpoint = hosted ? 'https://raw.githubusercontent.com/manuberrocal-ai/flowhome/catalog-data/us.json' : '/api/catalog/picks';
+      const response = await fetch(endpoint, {
+        referrerPolicy: 'no-referrer',
+        credentials: 'omit', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(4500)
+      });
+      if (!response.ok || Number(response.headers.get('content-length')) > 8192) return;
+      const body = await response.text();
+      if (body.length > 8192) return;
+      const data = JSON.parse(body);
+      const start = Date.parse(data?.asOf), now = Date.now();
+      if (data?.version !== 1 || !Number.isFinite(start) || start > now || start + 86400000 <= now ||
+          !Array.isArray(data.items) || data.items.length > 3) return;
+      const seen = new Set();
+      const asins = new Set([...document.querySelectorAll<HTMLElement>('[data-catalog-item]')].map(c => c.dataset.asin));
+      for (const item of data.items) {
+        const slug = item?.slug, until = Date.parse(item?.expiresAt);
+        if (typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 120 ||
+            seen.has(slug) || !Number.isFinite(until) || until <= now || until > start + 86400000) continue;
+        const path = '/product/' + slug + '/';
+        const card = document.querySelector<HTMLElement>('[data-catalog-item][data-slug="'+slug+'"]');
+        if (item.addition) {
+          const {brand, model, asin} = item.addition;
+          const plain = (s: unknown) => typeof s === 'string' && s.length >= 2 && s.length <= 96 &&
+            /^[\p{L}\p{N} .,'()+&®™_–-]+$/u.test(s);
+          if (card || !plain(brand) || !plain(model) || typeof asin !== 'string' || !/^B[A-Z0-9]{9}$/.test(asin) ||
+              asins.has(asin) || !buildAffiliateUrl(asin)) continue;
+          const link = document.createElement('a');
+          link.href = buildAffiliateUrl(asin);
+          link.target = '_blank'; link.rel = 'nofollow sponsored noopener'; link.referrerPolicy = 'strict-origin';
+          link.dataset.asin = asin; link.dataset.productSlug = slug;
+          link.dataset.ctaPosition = 'catalog_shortlist'; link.dataset.fhAmazonCta = '';
+          const copy = document.createElement('div'), name = document.createElement('strong');
+          name.textContent = brand + ' ' + model;
+          const action = document.createElement('b'), note = document.createElement('span');
+          action.textContent = 'Check price and availability on Amazon ↗';
+          note.textContent = 'As an Amazon Associate we earn from qualifying purchases.';
+          copy.append(name, action, note); link.append(copy);
+          asins.add(asin); seen.add(slug); cards.push({link,until});
+          continue;
+        }
+        const title = card?.dataset.name;
+        if (!title || !card?.querySelector('a[href="'+path+'"]')) continue;
+        seen.add(slug);
+        const link = document.createElement('a');
+        link.href = path;
+        const original = card.querySelector('img');
+        if (original?.src && new URL(original.src).origin === location.origin) {
+          const image = new Image(82,82);
+          image.alt = ''; image.loading = 'lazy'; image.src = original.src;
+          link.append(image);
+        }
+        const body = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = title;
+        body.append(name);
+        const benefit = card.querySelector('.catalog-benefit')?.textContent?.trim();
+        if (benefit) {
+          const reason = document.createElement('span');
+          reason.textContent = benefit;
+          body.append(reason);
+        }
+        const action = document.createElement('b');
+        action.textContent = 'Check fit and buying options →';
+        body.append(action);
+        link.append(body);
+        cards.push({link, until});
+      }
+      if (!cards.length) return;
+      target.replaceChildren(...cards.map(c => c.link));
+      refresh();
+      window.addEventListener('pageshow', refresh);
+      document.addEventListener('visibilitychange', refresh);
+    }
+    void show().catch(() => { box.hidden = true; });
+  }
+</script>
+<style>
+  .us-selection[hidden] { display:none; }
+  .us-selection { display:grid; gap:1.25rem; margin-block:2rem; padding:clamp(1rem,3vw,2rem);
+    background:linear-gradient(116deg,#124767,#081e37 83%); box-shadow:0 10px 28px #0e315522;
+    color:white; border-radius:1.35rem; border-top:4px solid #4ed7c8; }
+  .intro p { font-size:.75rem; font-weight:850; letter-spacing:.13em; color:#8beadd; text-transform:uppercase; }
+  .intro h2 { font-size:clamp(1.45rem,3vw,2rem); font-weight:800; line-height:1.12; margin:.35rem 0 .65rem; color:white; }
+  .intro span { color:#e2f1fc; line-height:1.5; }
+  .devices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.9rem; }
+  .devices :global(a) { display:flex; align-items:center; gap:.95rem; border-radius:1rem; min-height:7rem;
+    background:#f6fbff; padding:1rem; color:#102e46; transition:background-color .18s; }
+  .devices :global(a:hover) { background:#e3fbf5; }
+  .devices :global(a:focus-visible) { outline:3px solid #63ebdb; outline-offset:4px; }
+  .devices :global(img) { width:clamp(3.6rem,12vw,5.5rem); aspect-ratio:1; object-fit:contain; flex-shrink:0; }
+  .devices :global(strong) { display:block; line-height:1.25; font-size:1.05rem; }
+  .devices :global(span) { display:block; font-size:.91rem; margin-top:.25rem; color:#334c60; }
+  .devices :global(b) { display:block; font-size:.9rem; margin-top:.55rem; color:#00675e; }
+  @media (min-width:48rem) { .us-selection:has(.devices > :global(a:only-child)) { grid-template-columns:2fr 3fr; align-items:center; } }
+  @media (max-width:26rem) { .devices :global(a) { padding:.85rem; gap:.65rem; } }
+</style>

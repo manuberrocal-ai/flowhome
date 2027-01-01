@@ -41,6 +41,7 @@ jobs:
       PUBLIC_GTM_ID: ${{ vars.PUBLIC_GTM_ID }}
       PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
       PUBLIC_US_OFFERS_PID: ${{ vars.PUBLIC_US_OFFERS_PID }}
+      PUBLIC_US_PICKS_ENABLED: ${{ vars.PUBLIC_US_PICKS_ENABLED || 'false' }}
       PUBLIC_SWITCHBOT_TRACKING_HOSTS: ${{ vars.PUBLIC_US_OFFERS_PID && vars.PUBLIC_SWITCHBOT_TRACKING_HOSTS || '' }}
       RELEASE_SOURCE_SHA: ${{ github.sha }}
       RELEASE_ROLLBACK_DEPLOYMENT_ID: ${{ inputs.rollback_deployment_id }}

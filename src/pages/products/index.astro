@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import USSelection from '../../components/USSelection.astro';
 import SearchPaths from '../../components/SearchPaths.astro';
 import WindowPaths from './_WindowPaths.astro';
 import {documentedRole} from '../../lib/buying-fit';
@@ -147,6 +148,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     <CardCompare models={compareModels} />
     <button type="button" id="catalog-more" hidden class="editorial-button mt-5">Show more devices</button>
   </section>
+  <USSelection />
   <SearchPaths />
   <section class="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-6" aria-labelledby="research-paths" data-catalog-robot-research>
     <p class="text-sm font-bold uppercase tracking-wide text-blue-700">Start with a focused path</p>
@@ -452,6 +454,8 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
         }
         reset.disabled = !needKey && !stock.checked && !search.value && !category.value && !installation.value && !extras.some(el=>el.value);
         clearTimeout(quiet);
+        const shortlist = document.querySelector<HTMLElement>('[data-us-picks]');
+        if (shortlist) shortlist.hidden = !reset.disabled || shortlist.dataset.ready !== 'true';
         if(!visible && !reset.disabled) quiet=window.setTimeout(()=>trackEvent('search_empty',{page_type:'products'}),650);
         if (robotResearch) {
           robotResearch.hidden = !reset.disabled && category.value !== 'robot-vacuum'
