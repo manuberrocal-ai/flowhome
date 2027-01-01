@@ -14,7 +14,7 @@ test('profile metadata describes the documentary page without promising a tested
   assert.ok(profile.includes("product.slug === 'aeotec-smartthings-hub'"));
   assert.ok(profile.includes('Aeotec SmartThings Hub GP-AEOHUBV3US | FlowHome'));
   assert.ok(profile.includes('Pairing a US Z-Wave device with SmartThings?'));
-  assert.ok(profile.includes('const productMeta = cameraPage ?? (forWyze ? wyzeGuide : forGarage ? garage : usHub);'));
+  assert.ok(profile.includes('const productMeta = cameraPage ?? (forWyze ? wyzeGuide : forGarage ? garage : usHub) ?? productSnippet(product);'));
   assert.ok(profile.includes('title={productMeta?.title ?? `${product.name} - Specs & Setup | FlowHome`}'));
   assert.ok(profile.includes('description={productMeta?.description ?? `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`}'));
   assert.doesNotMatch(profile, /Review, Price & Specs/);

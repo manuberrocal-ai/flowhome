@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import ts from 'typescript';
+import {categorySnippet} from '../src/lib/search-snippets.ts';
 import {cardComparisons} from '../src/lib/card-compare.ts';
 import { generateBreadcrumbSchema, generateItemListSchema } from '../src/lib/seo.ts';
 import { getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM } from '../src/lib/editorial.ts';
@@ -24,8 +25,8 @@ async function preparePage(kind, props, collections = {}) {
   const keys = ['Astro', 'getCollection', 'generateBreadcrumbSchema', 'generateItemListSchema', 'getEditorialMetadata', 'getEvidenceLevel', 'EDITORIAL_TEAM'];
   const values = [{ props }, async (name) => collections[name] ?? [], generateBreadcrumbSchema, generateItemListSchema, getEditorialMetadata, getEvidenceLevel, EDITORIAL_TEAM];
   if (kind === 'category') {
-    keys.push('cardComparisons');
-    values.push(cardComparisons);
+    keys.push('cardComparisons','categorySnippet');
+    values.push(cardComparisons,categorySnippet);
   }
   if (kind === 'guide') {
     keys.push('hubChoice', 'hubGuideSlug','rentalFit','rentalGuideSlug');
@@ -33,7 +34,7 @@ async function preparePage(kind, props, collections = {}) {
   }
   const returned = kind === 'guide'
     ? '{ canonicalURL, breadcrumbItems, breadcrumbSchema, itemListSchema, selected, editorial, evidenceLabel, publicationDate, publicationLabel }'
-    : '{ canonicalURL, breadcrumbItems, breadcrumbSchema, itemListSchema, products }';
+    : '{ canonicalURL, breadcrumbItems, breadcrumbSchema, itemListSchema, products, snippet }';
   return new AsyncFunction(...keys, `${script}\nreturn ${returned};`)(...values);
 }
 
@@ -94,6 +95,7 @@ test('structured guide references preserve documentation access dates without cr
 test('category structured list contains only rendered active category products', async () => {
   const result = await preparePage('category', { category: { data: { slug: 'smart-hub', name: 'Smart hubs' } } }, { products: [product('alpha'), product('beta', { ownerRating: 5 }), product('inactive', { catalogActive: false }), product('other', { category: 'smart-lock' })] });
   assert.equal(result.canonicalURL, 'https://flowhome.dev/category/smart-hub/');
+  assert.match(result.snippet.title, /Matter or Zigbee/);
   assert.deepEqual(result.breadcrumbItems.map((item) => item.href), ['/', '/products/', undefined]);
   assert.deepEqual(result.breadcrumbSchema.itemListElement.map((item) => item.item), result.breadcrumbItems.map((item) => item.url));
   assert.deepEqual(result.itemListSchema.itemListElement.map((item) => item.name), ['Product alpha', 'Product beta']);
