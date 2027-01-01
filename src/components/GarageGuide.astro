@@ -1,5 +1,6 @@
 ---
 import {garage} from '../lib/garage-fit';
+import WatchLink from './WatchLink.astro';
 const steps=[
   ['Motor','Read the motor label','Look up the brand and full model number of your existing garage door opener. A handheld remote can have a different number. Resolve any accessory requirement before ordering.','Meross motor lookup',garage.checker],
   ['Wi-Fi','Check signal and power','Check for 2.4 GHz Wi-Fi at the opener and a power source for the controller. A strong signal in the house can fade inside the garage.','Controller requirements',garage.kit],
@@ -8,6 +9,7 @@ const steps=[
 ---
 <section class="garage-plan" id="garage-setup" aria-labelledby="garage-title" data-part="1">
   <h2 id="garage-title">Meross MSG100 setup checks</h2>
+  <WatchLink id="meross-msg100" />
   <div class="garage-body">
     <figure>
       <div class="cutaway">

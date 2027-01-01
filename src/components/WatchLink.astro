@@ -1,0 +1,19 @@
+---
+import { buyingVideos, watchPath, type BuyingVideo } from '../lib/buying-videos';
+interface Props { id: BuyingVideo }
+const { id } = Astro.props;
+const film = buyingVideos[id];
+---
+<a class="watch-link" href={watchPath(id)}>
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none">
+    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M10 7.5 17 12l-7 4.5z" fill="currentColor"/>
+  </svg>
+  Watch the {film.name} guide ({film.seconds}s)
+</a>
+<style>
+  .watch-link {display:flex;align-items:center;gap:8px;width:fit-content;min-height:44px;line-height:1.4;color:#00665c;font-size:.95rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+  .watch-link svg {flex:none}
+  .watch-link:hover {color:#00483f}
+  .watch-link:focus-visible {outline:3px solid #00665c;outline-offset:3px}
+</style>

@@ -1,6 +1,8 @@
 /** Shared allowlist for the browser sanitizer and the reviewed GTM draft builder. */
 export const ANALYTICS_EVENT_FIELDS = Object.freeze(Object.fromEntries(Object.entries({
   page_view: ['page_type'],
+  guide_play: ['page_type'],
+  guide_end: ['page_type'],
   device_select: ['page_type','product_slug','cta_position'],
   setup_start: ['page_type'],
   setup_task_select: ['page_type','setup_task'],

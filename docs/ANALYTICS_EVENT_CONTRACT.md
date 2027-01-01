@@ -13,6 +13,7 @@ After acceptance, before `gtm.js`, the runtime queues Google's arguments-object 
 | Event | Allowlisted event-specific fields |
 | --- | --- |
 | `page_view` | `page_type` |
+| `guide_play`, `guide_end` | `page_type` only. First actual playback and first natural ended event per document with consent. Seeking to the last chapter can trigger an end without full viewing. |
 | `device_select` | `page_type`, `product_slug`, `cta_position` |
 | `setup_start`, `search_empty`, `quiz_expand` | `page_type` |
 | `quiz_no_match` | `page_type`, `result_count` |

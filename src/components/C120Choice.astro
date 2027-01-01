@@ -2,6 +2,7 @@
 import {c120Sources as sources, c120Pair, c120Cards} from '../lib/c120';
 import {getProductImage, getProductImageAlt} from '../lib/product-art';
 import {getProductThumbnailSet} from '../lib/product-thumbnails.js';
+import WatchLink from './WatchLink.astro';
 
 interface Props {
   pair: NonNullable<ReturnType<typeof c120Pair<any>>>;
@@ -72,6 +73,7 @@ const uses = [
     </div>
   </div>
   <div class="evidence">
+    <WatchLink id="tapo-eufy-c120" />
     <p>Cards are sold separately. The selector checks capacity only. Check the exact US hardware version, card speed and package before you buy.</p>
     <details id="camera-recording">
       <summary>Which card should I buy for 24/7 recording?</summary>
