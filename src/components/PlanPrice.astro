@@ -12,7 +12,7 @@ const eligible = planOffer(model) === choice;
 ---
 {eligible && <div class="price" data-plan-price={choice} hidden={choice==='wand'}>
   <p class="pack-note" data-package>{packageNote(model)}</p>
-  <a href={model.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+  <a href={model.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin"
     data-fh-amazon-cta data-asin={model.asin} data-product-slug={model.slug}
     data-category={model.category} data-cta-position="plan_price"
     aria-label={'Check price on Amazon for '+model.name}>Check price on Amazon <span aria-hidden="true">↗</span></a>

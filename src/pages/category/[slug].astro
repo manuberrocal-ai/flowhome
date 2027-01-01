@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import {buyingBrief} from '../../lib/buying-fit';
+import { categorySnippet } from '../../lib/search-snippets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -24,6 +25,7 @@ const products = (await getCollection('products'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name, 'en') || a.id.localeCompare(b.id, 'en'));
 const [guides, reviews] = await Promise.all([getCollection('best-of'), getCollection('reviews')]);
 const compareModels = cardComparisons(products.map(p=>p.data));
+const snippet = categorySnippet(category.data.slug);
 const single = products.length === 1 ? buyingBrief(products[0].data) : null;
 const relevantGuides = guides.filter((guide) => guide.data.category === category.data.slug);
 const relevantReviews = reviews.filter((review) => review.data.category === category.data.slug);
@@ -36,7 +38,7 @@ const breadcrumbItems = [
 const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, url }) => ({ name, url })));
 const itemListSchema = generateItemListSchema(products.map((product) => product.data), canonicalURL);
 ---
-<BaseLayout title={category.data.name + ' | FlowHome'} description={category.data.description} canonicalURL={canonicalURL}>
+<BaseLayout title={snippet?.title ?? category.data.name + ' | FlowHome'} description={snippet?.description ?? category.data.description} canonicalURL={canonicalURL}>
   <script type="application/ld+json" set:html={serializeJsonLd(breadcrumbSchema)} />
   {products.length > 0 && <script type="application/ld+json" set:html={serializeJsonLd(itemListSchema)} />}
   <Breadcrumbs items={breadcrumbItems.map(({ name, href }) => ({ name, href }))} />

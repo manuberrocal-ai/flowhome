@@ -62,7 +62,7 @@ const options = choices.map(item=>({...item, product:products.find(p=>lampFit(p)
             </div>
             <p>{check}</p><p>{need}</p>
             <p class="pack-note" data-package>{packageNote(p)}</p>
-            <a class="editorial-button" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="lamp_decision">Check price on Amazon ↗</a>
+            <a class="editorial-button" href={p.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" data-fh-amazon-cta data-product-slug={p.slug} data-asin={p.asin} data-category={p.category} data-cta-position="lamp_decision">Check price on Amazon ↗</a>
             <small>We may earn a commission. {getProductImageSourceLabel(p)}</small>
             <a class="editorial-link" href={'/product/'+p.slug+'/#installation-checks'}>Check setup requirements →</a>
           </> : <h2 id={'title-'+id}>We don’t have a verified model for this setup right now.</h2>}

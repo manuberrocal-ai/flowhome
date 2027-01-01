@@ -58,5 +58,5 @@ test('home distinguishes research from physical testing and retains evaluation a
   assert.ok(home.includes("href: '/best/best-alexa-smart-home-devices/'"));
   const card = await readFile(new URL('../src/components/ProductCard.astro', import.meta.url), 'utf8');
   assert.match(card, /getCommerceData/);
-  assert.match(card, /nofollow sponsored noopener noreferrer/);
+  assert.match(card, /nofollow sponsored noopener" referrerpolicy="strict-origin/);
 });

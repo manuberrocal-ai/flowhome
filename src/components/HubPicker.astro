@@ -50,7 +50,7 @@ const sensorPath = p1SetupPath((await getCollection('products')).map(p => p.data
         <p class="check">{choice.check}</p>
         <p class="pack" data-package>{packageNote(product)}</p>
         <div data-local-offer data-offer-model={product.model} data-offer-brand={product.brand} hidden></div>
-        <a class="buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+        <a class="buy" href={product.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin"
           data-fh-amazon-cta data-asin={product.asin} data-product-slug={product.slug} data-category={product.category}
           data-cta-position="hub_guide_decision" aria-label={'Check price on Amazon for '+product.name}>
           Check price on Amazon <span aria-hidden="true">↗</span>

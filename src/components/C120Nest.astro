@@ -21,7 +21,7 @@ const offer = camera && c120Model(camera) === c120Models.tapo ? camera : undefin
   {offer && <p class="notice" id="nest-commission">FlowHome may earn a commission if you buy through this link.</p>}
   <nav aria-label="Tapo and Nest Hub setup">
     {offer ? <>
-      <a class="editorial-button" href={offer.affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer"
+      <a class="editorial-button" href={offer.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin"
         aria-describedby="nest-commission" data-fh-amazon-cta data-cta-position="c120_nest"
         data-product-slug={offer.slug} data-category={offer.category}>Check Tapo C120 price on Amazon ↗</a>
       <a class="guide other-offers" href="#store-choices">Compare stores ↑</a>

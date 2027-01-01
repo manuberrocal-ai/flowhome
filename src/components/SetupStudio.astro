@@ -146,7 +146,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
           {rows.filter(({id})=>id==='camera'||id==='tapo').map(({id,model})=>
             <a data-camera-buy={id} hidden href={model.affiliateUrl} data-fh-amazon-cta data-asin={model.asin}
               data-product-slug={model.slug} data-category={model.category} data-cta-position="home_camera_kit"
-              target="_blank" rel="nofollow sponsored noopener noreferrer">
+              target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">
               Check {id==='camera'?'Blink Outdoor 4':'Tapo C120'} on Amazon ↗
             </a>)}
           <a data-camera-guide target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
@@ -203,7 +203,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
               <div data-backup-store hidden>
                 <a href={model.affiliateUrl} data-fh-amazon-cta data-asin={model.asin} data-product-slug={model.slug}
                    data-category={model.category} data-cta-position="home_room" target="_blank"
-                   rel="nofollow sponsored noopener noreferrer">{isSearchOnly(model)?'Search Amazon':'Check price on Amazon'} ↗</a>
+                   rel="nofollow sponsored noopener" referrerpolicy="strict-origin">{isSearchOnly(model)?'Search Amazon':'Check price on Amazon'} ↗</a>
                 <small>FlowHome may earn a commission. {isSearchOnly(model)?'Check the 7-inch 2nd gen, US adapter and warranty.':'Check quantity and package at the store.'}</small>
               </div>}
           </div>)}

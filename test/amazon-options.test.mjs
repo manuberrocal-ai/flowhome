@@ -16,7 +16,7 @@ const products=readProducts(), nest=products.find(p=>p.slug==='google-nest-hub-2
 const retired='https://www.amazon.com/dp/B08R8N3Q7C?tag=flowhomedev-20';
 const expected='https://www.amazon.com/s?k=Google%20Nest%20Hub%202nd%20Gen%207%20inch%20smart%20display&tag=flowhomedev-20';
 const index=new Map(products.map(p=>[p.slug,p.asin]));
-const anchor=(p,url,placement)=>'<a data-product-slug="'+p.slug+'" data-fh-amazon-cta data-cta-position="'+placement+'" href="'+url.replaceAll('&','&amp;')+'" target="_blank" rel="nofollow sponsored noopener noreferrer">Search Amazon</a>';
+const anchor=(p,url,placement)=>'<a data-product-slug="'+p.slug+'" data-fh-amazon-cta data-cta-position="'+placement+'" href="'+url.replaceAll('&','&amp;')+'" target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">Search Amazon</a>';
 
 test('Only the documented display can replace its listing with a tagged seller search',()=>{
   assert.equal(nest.affiliateUrl,expected);

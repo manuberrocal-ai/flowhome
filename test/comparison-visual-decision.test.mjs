@@ -40,7 +40,7 @@ test('every editorial comparison starts with sourced decisions and setup, preser
       assert.ok(tables[0].includes(`/product/${product.slug}/#installation-checks`));
       const header = tables[0].slice(0, tables[0].indexOf('</thead>'));
       assert.ok(header.includes(`Check on Amazon: ${product.name.replaceAll('&', '&amp;')}`), product.name);
-      assert.ok(header.includes('nofollow sponsored noopener noreferrer'));
+      assert.ok(header.includes('nofollow sponsored noopener" referrerpolicy="strict-origin'));
     }
     assert.match(tables[1], /Catalog: (?:Yes|No) \(unverified\)|Not verified/);
   }

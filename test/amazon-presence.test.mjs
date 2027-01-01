@@ -11,7 +11,7 @@ const products=[
 const [meross,thermostat]=products;
 const href=p=>'https://www.amazon.com/dp/'+p.asin+'?tag='+active;
 const button=p=>'<a data-fh-amazon-cta data-cta-position="buy" data-product-slug="'+p.slug+'" data-asin="'+p.asin+
-  '" href="'+href(p)+'" rel="nofollow sponsored noopener noreferrer" target="_blank">Check price</a>';
+  '" href="'+href(p)+'" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" target="_blank">Check price</a>';
 const quiz=(rows=[meross,thermostat])=>'<script id="quiz-catalog" type="application/json">'+
   JSON.stringify(rows.map(p=>({...p,amazonUrl:href(p),affiliateUrl:href(p)})))+'</script>';
 const paths=['/','/product/'+meross.slug+'/','/product/'+thermostat.slug+'/','/quiz/'];

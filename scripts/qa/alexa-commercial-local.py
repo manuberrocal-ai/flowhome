@@ -53,7 +53,8 @@ for route in [GUIDE, COMPARE]:
         assert url.scheme == 'https' and url.hostname == 'www.amazon.com'
         assert url.path == '/dp/' + asin and parse_qs(url.query) == {'tag': ['flowhomedev-20']}
         assert 'affiliateUrl: "' + link['href'] + '"' in source and 'asin: ' + asin in source
-        assert {'nofollow', 'sponsored', 'noopener', 'noreferrer'} <= set(link['rel'].split())
+        assert {'nofollow', 'sponsored', 'noopener'} == set(link['rel'].split())
+        assert link.get('referrerpolicy') == 'strict-origin'
         assert 'data-discount' not in link, 'No invented discount on decision CTA'
         checked.append({'route': route, 'slug': slug, 'asin': asin, 'destination': link['href']})
     for tag, attrs in page.elements:

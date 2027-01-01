@@ -95,7 +95,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
             {hub && <p class="hub-check">{hub.check}</p>}
             <details><summary class="cursor-pointer py-3 font-bold">When to skip it</summary>{b.skip}<p>{b.cost}</p></details>
             <p class="pack-note" data-package>{b.pack}</p>
-            <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener noreferrer" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="comparison_choice">Check price on Amazon ↗</a>
+            <a class="editorial-button" href={product.affiliateUrl} rel="nofollow sponsored noopener" referrerpolicy="strict-origin" target="_blank" data-fh-amazon-cta data-product-slug={product.slug} data-category={product.category} data-cta-position="comparison_choice">Check price on Amazon ↗</a>
             {hub && <a class="switch-hub" href="#hub-options">↑ Choose another device</a>}
           </article>
         })}
