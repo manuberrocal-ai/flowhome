@@ -21,7 +21,7 @@ const route=categoryPaths(slug);
   </div>
   {route ? <nav aria-labelledby="category-question">
     <h2 id="category-question">{route.question}</h2>
-    {slug==='security-camera' && <div class="short-answer">Choose battery power if a cable can’t reach an indoor outlet. Check Wi-Fi at the mounting point.</div>}
+    {route.answer && <div class="short-answer">{route.answer}</div>}
     {route.choices.map(([icon,label,detail,url])=>
       <a href={url} class="route">
         <RoomIcon name={icon} />
