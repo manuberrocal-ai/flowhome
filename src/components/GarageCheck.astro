@@ -31,7 +31,8 @@ import { garage } from '../lib/garage-fit';
   </label>
 </div>
 <script>
-  import {motorAdvice} from '../lib/garage-fit';
+  import {garage,motorAdvice} from '../lib/garage-fit';
+  import {readFit,writeFit} from '../lib/fit-memory';
   const check=document.querySelector<HTMLElement>('#garage-check');
   if(check){
     const details=check.querySelector<HTMLDetailsElement>('[data-motor-result]')!;
@@ -41,7 +42,7 @@ import { garage } from '../lib/garage-fit';
     const options=details.querySelectorAll<HTMLInputElement>('input[type="radio"]');
     const confirmation=check.querySelector<HTMLInputElement>('[data-accessory-check]')!;
     const prompt=check.querySelector<HTMLLabelElement>('.accessory-confirm')!;
-    // Only an explicit acknowledgement in this visit can lift an accessory hold.
+    // Only an explicit acknowledgement can lift an accessory hold.
     // Changing or clearing the motor result invalidates the previous answer.
     confirmation.checked=false;
     function refresh(){
@@ -59,15 +60,27 @@ import { garage } from '../lib/garage-fit';
       }else link.removeAttribute('href');
     }
     details.hidden=false;
-    confirmation.addEventListener('change',refresh);
-    details.addEventListener('change',refresh);
+    function restore(){
+      const state=readFit(garage.slug);
+      for(const item of options)item.checked=item.value===(state==='confirmed'?'accessory':state);
+      confirmation.checked=state==='confirmed';
+      if(state)details.open=true;
+      refresh();
+    }
+    check.addEventListener('change',()=>{
+      refresh();
+      const value=Array.from(options).find(item=>item.checked)?.value??'';
+      writeFit(garage.slug,confirmation.checked?'confirmed':value);
+    });
     clear.addEventListener('click',()=>{
       for(const item of options)item.checked=false;
+      writeFit(garage.slug,'');
       refresh();
       details.querySelector('summary')!.focus();
     });
-    window.addEventListener('pageshow',refresh);
-    refresh();
+    document.addEventListener('flowhome:fit',restore);
+    window.addEventListener('pageshow',restore);
+    restore();
   }
 </script>
 <style>

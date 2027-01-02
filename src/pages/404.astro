@@ -7,9 +7,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <p class="mt-4 text-slate-600">We couldn’t find that page. Pick up where you left off or search for a device.</p>
     <a href="/" class="premium-action mt-6 inline-flex rounded-xl px-5 py-3 font-black text-white">Back home</a> <a class="ml-3 underline" href="/search/">Find a device or guide</a>
     <p><a id="resume-selection" hidden href="/products/" class="mt-4 font-bold underline text-teal-900">Return to your results →</a></p>
+    <p><a id="recover-list" class="inline-flex min-h-11 items-center font-bold text-teal-900 underline" href="/cart/" hidden>Review saved devices →</a></p>
     <script>
+      import {getCartStore} from '../lib/cart-store.js';
       import {readCatalog,catalogUrl} from '../lib/catalog-return';
       function resume(){
+        document.querySelector<HTMLAnchorElement>('#recover-list')!.hidden=!getCartStore().getItems().length;
         const previous=readCatalog();
         const link=document.querySelector<HTMLAnchorElement>('#resume-selection')!;
         link.hidden=!previous;

@@ -1,0 +1,40 @@
+<aside hidden data-resume-setup aria-label="Saved setup">
+  <div><b>Saved on this browser</b><span></span></div>
+  <a>Resume setup →</a>
+  <button type="button">Forget setup</button>
+  <small role="status"></small>
+</aside>
+<script>
+  import {getCartStore} from '../lib/cart-store.js';
+  import {savedSetup,rememberSetup} from '../lib/saved-setup';
+  const box=document.querySelector<HTMLElement>('[data-resume-setup]');
+  if(box){
+    const store=getCartStore();
+    const refresh=()=>{
+      const saved=savedSetup(store.getNamespace());
+      box.hidden=!saved;
+      if(!saved)return;
+      box.querySelector('a')!.href=saved.href;
+      box.querySelector('span')!.textContent=saved.label;
+    };
+    box.querySelector('button')!.addEventListener('click',()=>{
+      if(!rememberSetup(store.getNamespace()))box.querySelector('small')!.textContent='Could not remove the saved setup. Check browser storage.';
+      else {
+        const heading=document.querySelector<HTMLElement>('main h1');
+        if(heading){heading.tabIndex=-1;heading.focus();}
+      }
+    });
+    document.addEventListener('flowhome:setup',refresh);
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',refresh);
+    store.subscribe(refresh);
+    refresh();
+  }
+</script>
+<style>
+  aside:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:min(94%,72rem);margin:8px auto;padding:10px 16px;background:#e3f5f0;color:#10384b;border-radius:12px;font-size:.9rem}
+  div{margin-right:auto}span{display:block;overflow-wrap:anywhere}
+  a,button{display:inline-flex;align-items:center;min-height:44px;font-weight:730;color:#005d55;text-decoration:underline;cursor:pointer}
+  button{color:#415a68;font-weight:550}
+  small:empty{display:none}
+</style>

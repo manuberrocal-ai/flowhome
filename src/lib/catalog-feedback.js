@@ -41,9 +41,36 @@ export function showPricePaths(list, pending, feedback) {
   }
 }
 
+// These are routes to investigate, never unverified catalog matches.
+export function decisionPath(query){
+  const q=normalizeCatalogText(query);
+  if(/^(?:lift ?master|chamberlain)(?: garage door opener)?$/.test(q))
+    return ['The brand alone can’t confirm a fit. Find the model on your opener.','Check my garage motor','/product/meross-smart-garage-door-opener/#garage-check'];
+  if(/garage/.test(q) && /home ?kit/.test(q))
+    return ['Only the HomeKit version supports Apple Home. Check the logo on the box.','Check the US kit','/product/meross-smart-garage-door-opener/#garage-setup'];
+  if(/vacuum/.test(q) && /\b(?:pet|pets|hair|fur|mop|mopping)\b/.test(q))
+    return ['We haven’t verified pet hair pickup. Compare dock space, navigation and whether you need a mop.','Compare vacuum setups','/best/best-robot-vacuums-for-smart-homes/#floor-check'];
+  if(/thermostat/.test(q) && /\bc ?wire\b/.test(q))
+    return ['Confirm wiring and power requirements for your HVAC system before choosing a model.','Review thermostat requirements','/compare/amazon-smart-thermostat-vs-ecobee-smart-thermostat-premium/'];
+  if(/\b(?:renters?|rental|apartment)\b/.test(q))
+    return [/lock/.test(q)?'Check whether you can replace the deadbolt or need to keep it. Ask your landlord first.':'Check whether you can drill and where an outlet is available.','Explore removable setups','/best/best-smart-home-devices-for-renters/'];
+  if(q==='echo pop')return ['Echo Pop isn’t in this catalog. Echo Dot is a different model.','Explore Echo Dot instead','/product/echo-dot-5th-gen/'];
+}
 export function showSuggestions(container, products, query, choose) {
   if (!container) return;
   container.replaceChildren();
+  const path=decisionPath(query);
+  if(path){
+    const advice=document.createElement('p');
+    advice.className='w-full text-sm text-slate-800';
+    advice.textContent=path[0];
+    const link=document.createElement('a');
+    link.className='inline-flex min-h-11 items-center font-bold text-teal-900 underline';
+    link.href=path[2];
+    link.textContent=path[1];
+    container.append(advice,link);
+    return;
+  }
   const suggestions = recoveryQueries(products, query);
   if (/\bwireless\b/.test(normalizeCatalogText(query)) && suggestions.some(term=>term.endsWith('camera'))) {
     const prompt=document.createElement('p');

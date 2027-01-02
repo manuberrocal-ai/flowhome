@@ -47,7 +47,8 @@ import ThermostatSavings from '../components/ThermostatSavings.astro';
         ? `Estimated monthly savings: $${estimate.monthly.toFixed(2)}. Estimated annual savings: $${estimate.annual.toFixed(2)}. Simple payback period: ${estimate.payback.toFixed(1)} months.`
         : estimate.status === 'invalid' ? 'Enter valid non-negative numbers and no more than 24 hours per day. Use realistic values for your device.'
           : 'Enter a wattage, saved runtime, and electricity rate above zero to estimate savings.';
-      resultBox.textContent = message;
+      resultBox.textContent = message + (estimate.status==='estimated' && estimate.payback>12
+        ? ' Savings alone would take more than a year to cover this cost. Would you still buy it for convenience?' : '');
       if (estimate.status === 'estimated') trackEvent('calculator_used', { device_type: 'manual', estimated_savings: estimate.monthly, page_type: 'calculator' });
     });
   </script>

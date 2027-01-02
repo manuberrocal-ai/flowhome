@@ -1,5 +1,7 @@
 import { getCartStore } from './cart-store.js';
 import { checkModel, currentLimits } from './shopping-guard.ts';
+import { fitHold, watchFitStorage, wandSlug } from './fit-memory.ts';
+import { garage } from './garage-fit.ts';
 import type { Limits } from './shopping-limits.ts';
 
 // Keep the original seller URL, disclosure, tracking and expiration logic
@@ -9,6 +11,7 @@ const message = '[data-limit-message]';
 
 export function bindShoppingActions() {
   const store=getCartStore();
+  watchFitStorage();
   const getLinks=()=>document.querySelectorAll<HTMLAnchorElement>(merchant);
   let returnTo: HTMLElement | undefined;
   let savedAsin: string | undefined;
@@ -37,21 +40,28 @@ export function bindShoppingActions() {
   function update(link:HTMLAnchorElement,limits?:Limits) {
     const next=link.nextElementSibling;
     const existing=next?.matches(message)?next:null;
-    const active=!!limits && !!link.getAttribute('href') && !link.hidden;
+    const hold=fitHold(link.dataset.productSlug!);
+    const active=!!(limits || hold) && !!link.getAttribute('href') && !link.hidden;
     const fit=active?checkModel(link.dataset.productSlug!,limits,!!link.closest('[data-wand-bridge]')):undefined;
     const held=!!fit?.blocked;
     link.toggleAttribute('data-fit-held',held);
     // The quiz and the studio already explain pending prices in context.
     const pending=!held && limits?.cap && active && !link.closest('#quiz-results,#studio')
       ? fit?.message || (link.hasAttribute('data-fh-amazon-cta') ? 'Check this listing against $'+limits.cap+'.' : '') : '';
-    const note=held?fit!.message:pending;
+    const note=hold && (location.pathname===hold.path.split('#')[0])?'':held?fit!.message:pending;
     if(!note){existing?.remove();return;}
     if(existing?.getAttribute('data-limit-message')===note)return;
     const warning=document.createElement('span');
     warning.dataset.limitMessage=note;
     warning.className=held?'shopping-fit-note':'shopping-price-note';
     warning.textContent=note;
-    if(held && !link.closest('#quiz-results')){
+    if(hold){
+      const finish=document.createElement('a');
+      finish.href=hold.path;
+      finish.textContent=hold.action;
+      finish.className='underline';
+      warning.append(' ',finish);
+    }else if(held && !link.closest('#quiz-results')){
       const edit=document.createElement('button');
       edit.type='button';
       edit.dataset.reviewLimits='';
@@ -64,8 +74,9 @@ export function bindShoppingActions() {
   let active=false;
   function refresh() {
     const limits=currentLimits();
-    if(!active && !limits)return;
-    active=!!limits;
+    const needed=!!(limits||fitHold(garage.slug)||fitHold(wandSlug));
+    if(!active && !needed)return;
+    active=needed;
     // Studio controls are reused when a seller link becomes an internal
     // specification link. Re-enable it as soon as its merchant role is gone.
     for(const old of document.querySelectorAll('a[data-fit-held]')){
@@ -87,7 +98,7 @@ export function bindShoppingActions() {
     const link=event.target.closest<HTMLAnchorElement>(merchant);
     if(!link)return;
     const limits=currentLimits();
-    if(!limits || !checkModel(link.dataset.productSlug!,limits,!!link.closest('[data-wand-bridge]')).blocked)return;
+    if(!checkModel(link.dataset.productSlug!,limits,!!link.closest('[data-wand-bridge]')).blocked)return;
     event.preventDefault();
     event.stopImmediatePropagation();
     update(link,limits);
@@ -97,6 +108,7 @@ export function bindShoppingActions() {
   // click on a newly inserted merchant link before the observer has run.
   for(const name of ['click','auxclick','contextmenu'])window.addEventListener(name,intercept,true);
   document.addEventListener('flowhome:limits',refresh);
+  document.addEventListener('flowhome:fit',refresh);
   document.addEventListener('flowhome:offers',refresh);
   window.addEventListener('pageshow',refresh);
   store.subscribe(refresh);

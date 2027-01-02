@@ -1,6 +1,7 @@
 import { getCartStore } from './cart-store.js';
 import { offerFor, type Offer } from './local-offers.ts';
 import { checkLimits, editLimits, readLimits, type Limits } from './shopping-limits.ts';
+import { fitHold } from './fit-memory.ts';
 import type { Setup } from './setup-plan.ts';
 
 export type ModelContext = { slug: string; systems?: string; effort?: string; brand?: string; model?: string };
@@ -43,6 +44,10 @@ export function isWandBridge(task:Task,slugs:string[]) {
     slugs.includes('switchbot-blind-tilt') && slugs.includes('switchbot-hub-2');
 }
 export function checkTask(task:Task,items:TaskItem[],limits?:Limits) {
+  for (const item of items) {
+    const hold=fitHold(item.slug);
+    if(hold)return {blocked:true,message:hold.message};
+  }
   const anchor=isWandBridge(task,items.map(item=>item.slug))?items.find(item=>item.slug==='switchbot-blind-tilt'):undefined;
   const linked=items.map(item=>anchor && item.slug==='switchbot-hub-2' ? {...item,systems:anchor.systems}:item);
   const results=[];
@@ -74,6 +79,8 @@ export function currentLimits() {
   return readLimits(getCartStore().getNamespace());
 }
 export function checkModel(slug: string, limits=currentLimits(), wandBridge=false):Result {
+  const hold=fitHold(slug);
+  if(hold)return {blocked:true,message:hold.message};
   if (!limits) return pass;
   const row = models().get(slug) ?? {slug};
   const item=wandBridge && slug==='switchbot-hub-2' ? {...row,systems:models().get('switchbot-blind-tilt')?.systems}:row;

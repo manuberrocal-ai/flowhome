@@ -1,0 +1,22 @@
+<fieldset id="floor-check">
+  <legend>Do you also need mopping?</legend>
+  <div>
+    <label><input type="radio" name="floors" value="vacuum" />Vacuum only</label>
+    <label><input type="radio" name="floors" value="mop" />I need both</label>
+  </div>
+  <p class="floor-info" role="status">The original Q5+ and j7+ only vacuum. Check the exact model and dock.</p>
+  <p class="floor-skip"><strong>Skip both models.</strong> Neither mops. Check for a separate mopping system in the exact model you choose. Similar names can mean different hardware.</p>
+  <p class="floor-ok">For laser mapping, consider Q5+. For camera-based obstacle detection, consider j7+. Measure the dock space near an outlet first.</p>
+</fieldset>
+<style>
+  #floor-check{scroll-margin-top:100px;max-width:42rem;background:#ebf7f4;color:#15384c;border-radius:12px;padding:14px;margin:20px 0 10px}
+  legend{font-weight:740;background:#ebf7f4;border-radius:8px;padding:4px 8px}
+  div{display:flex;gap:10px;flex-wrap:wrap}
+  label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:.95rem;cursor:pointer;background:white;border:1px solid #81b0ad;padding:7px 12px;border-radius:9px}
+  label:has(:checked){background:#00665c;color:white}
+  input{accent-color:#00594e;width:17px;height:17px}
+  p{margin-top:10px;line-height:1.46;color:#173950;font-size:.95rem}
+  .floor-skip,.floor-ok,fieldset:has(:checked) .floor-info{display:none}
+  fieldset:has([value=mop]:checked) .floor-skip,fieldset:has([value=vacuum]:checked) .floor-ok{display:block}
+  :global(main:has(#floor-check input[value=mop]:checked) :is([data-guide-verdict],[data-quick-verdict],a[data-fh-amazon-cta],a[data-fh-cj-cta],a[href*="/product/irobot-roomba-j7-plus/"],a[href*="/product/roborock-q5-plus/"],[data-flow-cart-add])){display:none!important}
+</style>

@@ -55,7 +55,7 @@ const uses = [
       <span hidden data-power-reminder>You chose battery power</span>
       <h2>Neither C120 runs on batteries.</h2>
       <p>Blink Outdoor 4 uses batteries and needs a compatible Sync Module. Check the kit and recording options.</p>
-      <a class="editorial-button" href="/product/blink-outdoor-4/" data-fh-track="compare_open" data-cta-position="c120_battery">Check Blink Outdoor 4 →</a>
+      <a class="editorial-button" href="/product/blink-outdoor-4/" data-fh-track="device_select" data-product-slug="blink-outdoor-4" data-cta-position="c120_battery">Check Blink Outdoor 4 →</a>
       <a class="details-link studio" href="/#studio-model-outdoor">Plan a battery setup →</a>
     </section>
     <div class="choices">
@@ -72,7 +72,12 @@ const uses = [
       </article>)}
     </div>
   </div>
-  <div class="evidence">
+  <div class="battery-next evidence">
+    <strong>Before you order the battery kit</strong>
+    <p>Check which Sync Module is included. Already have one? Confirm it supports Outdoor 4. Decide how to save clips and check whether your choice needs extra storage or a subscription.</p>
+    <a class="details-link" href="/plans/front-door/#camera-power">Compare recording options</a>
+  </div>
+  <div class="evidence wired-evidence">
     <WatchLink id="tapo-eufy-c120" />
     <p>Cards are sold separately. The selector checks capacity only. Check the exact US hardware version, card speed and package before you buy.</p>
     <details id="camera-recording">
@@ -94,6 +99,8 @@ const uses = [
   </div>
 </div>
 <style>
+  .picker .battery-next,.picker:has(#camera-battery:checked) .wired-evidence{display:none}
+  .picker:has(#camera-battery:checked) .battery-next{display:block}
   /* The next tap must hit a stationary radio when returning from the porch link. */
   :global(html:has(#camera-choice:target, #porch:target)) {scroll-behavior:auto}
   .picker {max-width:64rem;margin-inline:auto;background:#f6fbfc;border:1px solid #c5d8df;border-radius:1.1rem;box-shadow:0 10px 30px #09284416;scroll-margin-top:90px;overflow:hidden;color:#12304e}

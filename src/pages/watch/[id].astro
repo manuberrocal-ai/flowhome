@@ -80,6 +80,8 @@ const schema = {
         </div>)}
       </div>
       <aside aria-label="Evidence">
+        <a class="action return-action" href={film.href} data-fh-track={event} data-cta-position={prefix+'_video_read'}
+          data-product-slug={film.slug} data-second-slug={film.other}>{film.other ? 'Choose my camera power' : 'Check my garage motor'} →</a>
         <h2>Manufacturer sources</h2>
         <p>We used US product documentation for this guide. We haven’t tested the hardware ourselves.</p>
         {film.sources.map(([label,href])=><a href={href}>{label}<span aria-hidden="true"> ↗</span></a>)}
@@ -172,6 +174,7 @@ const schema = {
   .play:hover {background:white}
   .bar :is(button,a):focus-visible {outline:3px solid white;outline-offset:2px}
   .decision {align-self:center;border-top:4px solid var(--teal);padding:clamp(16px,2.2vw,30px) 0 0}
+  .reading aside .return-action{display:inline-flex;min-height:46px;padding:12px 15px;align-items:center;color:#fff;background:#00665c;border-radius:10px;margin:0 0 1.25rem;font-size:1rem;font-weight:700;text-decoration:none}
   .decision h2 {font-size:clamp(1.6rem,2.5vw,2.05rem)}
   .decision p,.reading aside p {margin:.72rem 0 1rem;color:#354e61}
   a {color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-weight:700}

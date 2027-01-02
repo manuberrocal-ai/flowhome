@@ -63,6 +63,26 @@ const needs = [
 <BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy.">
   <RecentSetup />
   <FeatureStories />
+  <nav aria-label="Quick setup checks" class="quick-setup">
+    <a href="/plans/front-door/" data-fh-track="compare_open" data-cta-position="home_porch_check">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11l3 3v8H4zM7 15v5h10M8 9h3"/><circle cx="15" cy="10" r="1"/></svg>
+      Watch my porch
+    </a>
+    <a href="/product/meross-smart-garage-door-opener/#garage-check" data-fh-track="device_select" data-product-slug="meross-smart-garage-door-opener" data-cta-position="home_garage_check">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12M7 20V10h10v10M7 14h10M7 17h10"/></svg>
+      Check my garage
+    </a>
+  </nav>
+  <style>
+    .quick-setup{display:none}
+    @media(max-width:760px){
+      .quick-setup{display:flex;background:#e1f5f0;border-bottom:1px solid #a9d4ce}
+      .quick-setup a{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:4px;color:#00544f;font-size:clamp(.77rem,3.6vw,.96rem);font-weight:740}
+      .quick-setup a+a{border-left:1px solid #a9d4ce}
+      .quick-setup svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
+      .quick-setup a:focus-visible{outline:3px solid #00665c;outline-offset:-4px}
+    }
+  </style>
   <div class="home-shop" data-v18 data-v19 data-v20 data-v21 data-v22>
   <DecisionShelf />
   <ClimatePath products={products} />

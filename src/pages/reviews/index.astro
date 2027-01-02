@@ -27,6 +27,15 @@ const categories = [...new Set(reviews.map(r=>r.data.category))].sort();
       <option value="">All categories</option>
       {categories.map(category=><option value={category}>{getCategoryLabel(category)} ({reviews.filter(r=>r.data.category===category).length})</option>)}
     </select>
+    <label for="review-task" class="font-bold">Or choose a task</label>
+    <select id="review-task" class="min-h-11 max-w-full rounded-lg border border-slate-400 bg-white px-3 text-base">
+      <option value="">All tasks</option>
+      <option value="security-camera video-doorbell smart-lock">Watch the door</option>
+      <option value="smart-lighting smart-plug">Control a lamp</option>
+      <option value="smart-hub smart-speaker smart-display">Connect my devices</option>
+      <option value="robot-vacuum">Clean the floors</option>
+      <option value="smart-thermostat">Manage heating and cooling</option>
+    </select>
     <span role="status"></span>
   </div>
   <section class="mt-6 grid gap-6 md:grid-cols-2">
@@ -77,17 +86,20 @@ const categories = [...new Set(reviews.map(r=>r.data.category))].sort();
 <script>
   const panel=document.querySelector<HTMLElement>('.review-filter')!;
   const category=panel.querySelector('select')!;
+  const task=panel.querySelector<HTMLSelectElement>('#review-task')!;
   const items=document.querySelectorAll<HTMLElement>('[data-review-category]');
   function showReviews(){
     let count=0;
     for(const item of items){
-      item.hidden=!!category.value && category.value!==item.dataset.reviewCategory;
+      item.hidden=task.value ? !task.value.split(' ').includes(item.dataset.reviewCategory||'')
+        : !!category.value && category.value!==item.dataset.reviewCategory;
       if(!item.hidden)count++;
     }
     panel.querySelector('[role=status]')!.textContent=count+(count===1?' review':' reviews');
   }
   panel.hidden=false;
-  category.addEventListener('change',showReviews);
+  category.addEventListener('change',()=>{task.value='';showReviews()});
+  task.addEventListener('change',()=>{category.value='';showReviews()});
   window.addEventListener('pageshow',showReviews);
   showReviews();
 </script>

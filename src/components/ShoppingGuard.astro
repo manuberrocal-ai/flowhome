@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import ResumeSetup from './ResumeSetup.astro';
 import ShoppingLimits from './ShoppingLimits.astro';
 import { documentedRole } from '../lib/buying-fit';
 import { getInstallationEvidence } from '../lib/product-installation';
@@ -9,6 +10,7 @@ const ownBar=path.startsWith('/product/') || path==='/cart' || path==='/quiz';
 const evidence=(await getCollection('products')).filter(({data})=>data.catalogActive)
   .map(({data:p})=>[p.slug,documentedRole(p)?.systems,getInstallationEvidence(p)?.assessment,p.brand,p.model]);
 ---
+{['','/quiz','/cart','/account','/products','/search'].includes(path) && <ResumeSetup />}
 <span data-shopping-evidence={JSON.stringify(evidence)} hidden></span>
 {!ownBar && <ShoppingLimits scope="browse" />}
 <script>
@@ -27,6 +29,8 @@ const evidence=(await getCollection('products')).filter(({data})=>data.catalogAc
     color:#703806; overflow-wrap:anywhere
   }
   .shopping-fit-note strong{display:block}
+  .shopping-fit-note a[href]{display:flex;align-items:center;min-height:44px;color:#00564e;font-weight:750;text-underline-offset:3px}
+  .shopping-fit-note a[href]:focus-visible{outline:3px solid #065b8d;outline-offset:1px}
   .shopping-fit-note [data-review-limits],#my-home .shopping-fit-note [data-review-limits]{
     display:inline-flex; align-items:center; padding:0 3px; min-height:44px; background:transparent; color:#005652;
     font-weight:750; cursor:pointer; text-decoration:underline; text-underline-offset:3px

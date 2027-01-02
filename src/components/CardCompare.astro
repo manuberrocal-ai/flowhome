@@ -39,7 +39,8 @@ const staticPairs=[...models.values()].filter(model=>model.choices[0].href.start
         <tr>{[0,1].map(()=> <td><a data-compare-profile>View details <span aria-hidden="true">→</span></a></td>)}</tr>
       </tfoot>
     </table>
-    <p class="comparison-caption">Illustrations of US models. Check each profile for setup requirements and sources.</p>
+    <p hidden data-vacuum-brief class="comparison-caption"><strong>Need a mop?</strong> Skip both. These original models only vacuum.</p>
+  <p class="comparison-caption">Illustrations of US models. Check each profile for setup requirements and sources.</p>
     <a data-compare-full class="comparison-guide"></a>
   </div>
 </dialog>}
@@ -68,6 +69,8 @@ const staticPairs=[...models.values()].filter(model=>model.choices[0].href.start
       const link=first.choices.find(option=>option.slug===slug);
       const second=index.get(slug);
       if(!link || !second || !choicesFor(first).includes(link))return false;
+      modal!.querySelector<HTMLElement>('[data-vacuum-brief]')!.hidden=
+        ![first,second].every(item=>['roborock-q5-plus','irobot-roomba-j7-plus'].includes(item.slug));
       [first,second].forEach((item,i)=>{
         const image=top[i].querySelector('img')!;
         image.src=item.image;
