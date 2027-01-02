@@ -44,6 +44,6 @@ export function savedSetup(namespace:string,now=Date.now()){
       if(k==='budget')return ['Up to $'+readBudgetCode(value)];
       return [value[0].toUpperCase()+value.slice(1).replaceAll('-',' ')];
     });
-    return {href:'/quiz/?'+params+'&resume=1#quiz-results',label:label.join(' · ')||'Saved quiz choices'};
+    return {cap:readBudgetCode(params.get('budget')??''),href:'/quiz/?'+params+'&resume=1#quiz-results',label:label.join(' · ')||'Saved quiz choices'};
   }catch{return;}
 }

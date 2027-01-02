@@ -265,7 +265,9 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     const remember=requiredElement<HTMLButtonElement>('#remember-setup');
     const rememberNote=requiredElement<HTMLElement>('#setup-note');
     remember.addEventListener('click',()=>{
-      rememberNote.textContent=rememberSetup(store.getNamespace(),answerParams())
+      const saved=rememberSetup(store.getNamespace(),answerParams());
+      if(saved)trackEvent('fit_decision',{page_type:'quiz',cta_position:'quiz_saved_setup'});
+      rememberNote.textContent=saved
         ?'Saved for 30 days. Resume it from your list.':'Could not save. Check your browser storage.';
     });
     const cameraPower=requiredElement<HTMLSelectElement>('#camera-power');
@@ -479,7 +481,12 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         if (!product) return;
         const existed = store.hasItem(product.slug);
         store.toggle({ asin: product.asin, slug: product.slug, name: product.name, image: product.image, url: `/product/${product.slug}/` });
-        if (!existed && store.hasItem(product.slug)) trackEvent('list_add',{product_slug:product.slug,category:product.category,page_type:'quiz',cta_position:button.dataset.pending?'quiz_price_check':'quiz_result'});
+        if (!existed && store.hasItem(product.slug)) {
+          // Saving is also a handoff, even when a shopper opens the list directly.
+          limitError.hidden=saveLimits(store.getNamespace(),quizLimits());
+          document.dispatchEvent(new Event('flowhome:limits'));
+          trackEvent('list_add',{product_slug:product.slug,category:product.category,page_type:'quiz',cta_position:button.dataset.pending?'quiz_price_check':'quiz_result'});
+        }
         (cards.isConnected===false?results:cards).querySelector<HTMLButtonElement>(`[data-slug="${CSS.escape(product.slug)}"]`)?.focus({preventScroll:true});
       }));
     }

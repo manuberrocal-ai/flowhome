@@ -346,6 +346,9 @@ const navItems = [
 </script>
 
 <style is:global>
+  @media (max-width:767px) and (max-height:720px) {
+    .site-header > div:first-child {padding-block:5px}
+  }
   .site-header [aria-current="page"] { text-decoration: underline; text-underline-offset: .3em; }
   .header-saved-list { white-space: nowrap; }
   @media (max-width: 404px) {

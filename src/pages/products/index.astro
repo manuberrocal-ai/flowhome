@@ -30,7 +30,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     <div class="catalog-heading">
       <div>
         <h1><span class="catalog-title-prefix">Smart home </span><span>devices</span></h1>
-        <p class="catalog-description">Search <span data-catalog-total>{products.length}</span> devices by task, brand or model.</p>
+        <p class="catalog-description">Choose a task or search <span data-catalog-total>{products.length}</span> devices by name.</p>
       </div>
       <nav class="catalog-tools" aria-label="Shopping tools">
         <a href="/quiz/" data-catalog-quiz>
@@ -104,7 +104,7 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
     <div class="catalog-result-heading">
       <p id="catalog-count" role="status" class="text-sm font-bold">{products.length} products</p>
       <a class="min-h-11 inline-flex items-center font-bold text-teal-800 underline" href="#directory" id="return-filters">Change filters ↑</a>
-      <p class="catalog-commerce-note">Confirm fit and price with the seller.<span> Setup labels are estimates, not compatibility guarantees.</span></p>
+      <p class="catalog-commerce-note">Check what fits first. Confirm the price with the seller.<span> Setup labels are estimates.</span></p>
       <p id="catalog-order-label" class="text-sm text-slate-600">A–Z · Not a rating-based ranking</p>
     </div>
     <p id="catalog-active" hidden></p>
@@ -244,10 +244,16 @@ const quickCategories = (['smart-blinds', 'smart-lighting', 'security-camera', '
       }
       const powerButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-porch-power]')];
       const powerTip = document.querySelector<HTMLElement>('[data-need-tip="porch"]');
+      const porchCheck=document.querySelector<HTMLAnchorElement>('[data-task-compare="porch"]');
       const currentPower = () => powerButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.porchPower ?? '';
       const selectPower = (value='') => {
         for (const button of powerButtons) button.setAttribute('aria-pressed', String(button.dataset.porchPower===value));
         const tip = powerChoices.find(choice=>choice.key===value)?.note ?? powerTip?.dataset.defaultTip;
+        if(porchCheck){
+          const wired=value==='outlet';
+          porchCheck.href=wired?'/product/tapo-c120-security-camera/#installation-checks':'/compare/blink-outdoor-4-vs-arlo-essential-outdoor-camera/';
+          porchCheck.textContent=wired?'Check outdoor installation →':'Compare battery cameras →';
+        }
         if (powerTip && tip && powerTip.textContent!==tip) powerTip.textContent=tip;
       };
       const selectNeed = (key:string, power='') => {

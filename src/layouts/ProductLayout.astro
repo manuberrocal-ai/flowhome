@@ -9,7 +9,7 @@ import BaseLayout from './BaseLayout.astro';
 import { generateProductSchema, generateBreadcrumbSchema, profileSchema } from '../lib/seo';
 import { serializeJsonLd } from '../lib/json-ld.js';
 import { getProductImage, getProductImageAlt, getProductImageKind, getProductImageSourceLabel, getProductFallbackImage } from '../lib/product-art';
-import { getProductThumbnailSet } from '../lib/product-thumbnails.js';
+import { getProductDetailSet, getProductThumbnailSet } from '../lib/product-thumbnails.js';
 import { getCommerceData } from '../lib/commerce-data';
 import CommerceObservation from '../components/CommerceObservation.astro';
 
@@ -58,6 +58,9 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbs);
   title={productMeta?.title ?? `${product.name} - Specs & Setup | FlowHome`}
   description={productMeta?.description ?? `${product.name}: buying considerations, setup requirements and model-specific sources. Check current pricing on Amazon.`}
   image={productImage}
+  preloadImage={productImage}
+  preloadImageSrcset={getProductDetailSet(product)}
+  preloadImageSizes="(min-width: 1100px) 440px, (min-width: 768px) 40vw, 210px"
   shareCard={cameraPage === c120Models.tapo ? cameraCards.nest : undefined}
   type="product"
   hasPageAffiliateDisclosure={true}

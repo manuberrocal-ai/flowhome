@@ -72,3 +72,9 @@ Do not emit a browser purchase. The private report reconciles CJ postings for th
 Implementation references: [Google privacy parameters and immediate opt-out](https://developers.google.com/tag-platform/security/guides/privacy), [consent initialization before GTM](https://developers.google.com/tag-platform/security/guides/consent). Consulted 2026-09-12; these describe provider mechanisms, not evidence of FlowHome production activation.
 
 Lifecycle email consent is a separate, explicit preference and is never an analytics event or analytics-consent signal. Lifecycle addresses, unsubscribe tokens, and preference payloads are excluded from analytics, logs, and URLs; one-click tokens live only in a URL fragment and the browser removes it before the request. Delivery, open, click, and conversion values are **Unknown** until an approved provider supplies lawful source evidence.
+
+## V24 · Buyer decisions
+
+The consent-gated fit_decision event takes page_type, a fixed cta_position and an optional product_slug for the garage controller or Blind Tilt. The positions are floor_mop, floor_vacuum, motor_direct, motor_accessory, motor_confirmed, motor_unclear, motor_clear, blind_nearby, blind_remote, blind_owned and quiz_saved_setup. It fires on an explicit change or successful setup save. Restoring a page or reading an existing choice does not generate an event. Never send a model label typed by a user, measurements, search text or an exact budget.
+
+The reviewed GTM draft builder reads the shared event contract. Generate and review a fresh draft before any external activation. Verify the tag, consent, existing cta_position mapping and data receipt separately. The income reader counts actions, not unique visitors, from this event in its own section. Missing, sampled, thresholded or unmapped reports do not imply zero. Returning to the prior site version ends new emissions. Roll back the GTM version separately if deployed.

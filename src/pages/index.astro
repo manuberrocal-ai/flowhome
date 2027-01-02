@@ -62,7 +62,6 @@ const needs = [
 ---
 <BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy.">
   <RecentSetup />
-  <FeatureStories />
   <nav aria-label="Quick setup checks" class="quick-setup">
     <a href="/plans/front-door/" data-fh-track="compare_open" data-cta-position="home_porch_check">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11l3 3v8H4zM7 15v5h10M8 9h3"/><circle cx="15" cy="10" r="1"/></svg>
@@ -73,6 +72,7 @@ const needs = [
       Check my garage
     </a>
   </nav>
+  <FeatureStories />
   <style>
     .quick-setup{display:none}
     @media(max-width:760px){
@@ -125,7 +125,7 @@ const needs = [
               <p>{item.tip}</p>
             </div>
             <a class="v4-model-preview" href={'/product/'+item.slug+'/'} aria-label={'View details for '+item.model}>
-              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading={item===first?'eager':'lazy'} decoding="async" />
+              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading="lazy" fetchpriority="low" decoding="async" />
               <span data-plan-icon aria-hidden="true"></span><span class="room-detail-label">View details →</span>
             </a>
             <button type="button" class="room-save" data-flow-cart-add data-asin={model.asin} data-slug={item.slug} data-product-slug={item.slug} data-category={model.category} data-cta-position="home_room" data-fh-track="list_add" data-name={model.name} data-image={art} data-url={'/product/'+item.slug+'/'} aria-label={'Add to list: '+item.model} aria-pressed="false" hidden>
@@ -159,7 +159,7 @@ const needs = [
     <div class="v4-room-stage">
       <figure class="editorial-room v4-room-figure" id="scene">
         <div class="v4-scene">
-          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="lazy" decoding="async" />
+          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="lazy" fetchpriority="low" decoding="async" />
           {rooms.slice(1).map(room => <img data-photo={room.id} src={'/images/editorial/'+room.id+'-1200.webp'} srcset={'/images/editorial/'+room.id+'-640.webp 640w, /images/editorial/'+room.id+'-1200.webp 1200w'} sizes="(max-width: 767px) 100vw, 58vw" alt={room.alt} width="1200" height="800" loading="lazy" decoding="async" hidden />)}
           <RoomEffects />
           {rooms.map(room => <div data-objects={room.id} aria-hidden="true" hidden>

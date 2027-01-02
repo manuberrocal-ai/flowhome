@@ -81,11 +81,10 @@ export function groupCJ(records,cj,tracked){
   return {sales,rows};
 }
 
-export async function googleClicks(period,env,request=fetch,axis='product_slug'){
+async function eventCounts(period,env,request,axis,events){
   check(['product_slug','cta_position'].includes(axis));
   const field='customEvent:'+axis;
   if(env.FLOWHOME_GA4_PROPERTY_ID!==property||!env.FLOWHOME_GA4_ACCESS_TOKEN)return null;
-  const events=['affiliate_click','cj_click'];
   const response=await request('https://analyticsdata.googleapis.com/v1beta/properties/'+property+':runReport',{
     method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
     headers:{Authorization:'Bearer '+env.FLOWHOME_GA4_ACCESS_TOKEN,'Content-Type':'application/json'},
@@ -98,11 +97,34 @@ export async function googleClicks(period,env,request=fetch,axis='product_slug')
   check([zone,'America/Buenos_Aires'].includes(m?.timeZone)&&!m.subjectToThresholding&&!m.dataLossFromOtherRow&&
     !m.samplingMetadatas?.length&&d?.map(x=>x.name).join()==='eventName,'+field&&
     h?.map(x=>x.name).join()==='eventCount'&&Array.isArray(rows)&&rowCount===rows.length);
-  return clickRows(rows.map(row=>{
+  return rows.map(row=>{
     const [event,slug]=row.dimensionValues.map(v=>v.value),value=row.metricValues[0].value;
     check(/^\d+$/.test(value));
     return {event,[axis==='product_slug'?'slug':'position']:slug,clicks:Number(value)};
-  }),axis==='product_slug'?'slug':'position');
+  });
+}
+export async function googleClicks(period,env,request=fetch,axis='product_slug'){
+  const rows=await eventCounts(period,env,request,axis,['affiliate_click','cj_click']);
+  return rows && clickRows(rows,axis==='product_slug'?'slug':'position');
+}
+
+// Keep fit checks out of retailer exits, revenue and priority scores. Missing
+// mappings and low-volume reports must not be interpreted as zero decisions.
+export const fitLabels=Object.freeze({
+  floor_mop:'Necesita fregado',floor_vacuum:'Solo aspirado',
+  blind_nearby:'Control cercano',blind_remote:'Control remoto',blind_owned:'Hub propio',
+  motor_direct:'Motor compatible',motor_accessory:'Necesita accesorio',motor_confirmed:'Accesorio confirmado',
+  motor_unclear:'Motor en duda',motor_clear:'Comprobación reiniciada',quiz_saved_setup:'Perfil guardado'
+});
+export async function googleDecisions(period,env,request=fetch){
+  const rows=await eventCounts(period,env,request,'cta_position',['fit_decision']);
+  if(!rows?.length)return null;
+  const seen=new Set();
+  return rows.map(({event,position,clicks})=>{
+    check(event==='fit_decision' && Object.hasOwn(fitLabels,position) && count(clicks) && !seen.has(position));
+    seen.add(position);
+    return {decision:position,count:clicks};
+  }).sort((a,b)=>b.count-a.count);
 }
 export function clickRows(rows,field='slug'){
   const seen=new Set();

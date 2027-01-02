@@ -5,6 +5,14 @@ import { homeNeeds, powerChoices } from '../lib/catalog-needs';
 import '../styles/catalog-needs.css';
 interface Props { products: Array<{ data: { slug: string; image?: string } }> }
 const { products } = Astro.props;
+const compare = {
+  porch:['Compare battery cameras','/compare/blink-outdoor-4-vs-arlo-essential-outdoor-camera/'],
+  lighting:['Plug or bulb?','/compare/smart-plug-vs-smart-bulb/'],
+  floors:['Check mopping & dock space','/compare/roborock-q5-plus-vs-irobot-roomba-j7-plus/#floor-check'],
+  blinds:['Check your window','/plans/automate-blinds/#window-types'],
+  entry:['Compare lock types','/compare/august-wifi-smart-lock-vs-schlage-encode-smart-wifi-deadbolt-vs-yale-assure-lock-2-wifi/'],
+  climate:['Compare thermostat requirements','/compare/amazon-smart-thermostat-vs-ecobee-smart-thermostat-premium/']
+};
 const choices = homeNeeds.map(need => {
   const product = products.find(product => product.data.slug === need.image);
   const image = product ? thumbnailPath(getProductImage(product.data),240) : undefined;
@@ -42,6 +50,7 @@ const choices = homeNeeds.map(need => {
         </div>
       </div>}
       <p data-need-tip={need.key} data-default-tip={need.tip} aria-live="polite">{need.tip}</p>
+      <a href={compare[need.key][1]} data-task-compare={need.key}>{compare[need.key][0]} →</a>
       <a href="#catalog-results">See results <span aria-hidden="true">↓</span></a>
       <a href="/products/#directory" data-need-remove aria-label={'Remove task filter, '+need.label}>Remove task <span aria-hidden="true">×</span></a>
     </div>

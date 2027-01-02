@@ -15,6 +15,7 @@ export const ANALYTICS_EVENT_FIELDS = Object.freeze(Object.fromEntries(Object.en
   setup_complete: ['page_type','setup_task'],
   setup_no_fit: ['page_type','setup_task'],
   affiliate_click: ['page_type', 'cta_position', 'product_slug', 'category', 'discount'],
+  fit_decision: ['page_type','product_slug','cta_position'],
   list_add: ['page_type', 'cta_position', 'product_slug', 'category'],
   search_empty: ['page_type'],
   quiz_no_match: ['page_type','result_count'],

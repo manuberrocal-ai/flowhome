@@ -39,11 +39,14 @@ test('quiz saves report only a confirmed addition and never an attempted save or
   const events = [];
   const product = { slug: 'demo-vacuum', category: 'cleaning', name: 'Demo', asin: 'B012345678' };
   let saved = false, writable = false, press, focusCount = 0;
+  const limits=[],limitError={};
   const button = { dataset: { slug: product.slug }, addEventListener: (type, fn) => { if (type === 'click') press = fn; } };
   runInNewContext(ts.transpileModule(handler[0], { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, {
     cards: { querySelectorAll: () => [button], querySelector: () => ({focus:()=>{focusCount++;}}) },
     CSS: {escape: value => value}, recommendations: [product],
-    store: { hasItem: () => saved, toggle: () => { if (writable) saved = !saved; } },
+    limitError, document:new EventTarget(), Event, quizLimits:()=>({cap:50}),
+    saveLimits:(namespace,value)=>{limits.push([namespace,value.cap]);return true;},
+    store: { getNamespace:()=> 'guest', hasItem: () => saved, toggle: () => { if (writable) saved = !saved; } },
     trackEvent: (name, details) => events.push([name, { ...details }]),
   });
   press();
@@ -53,6 +56,8 @@ test('quiz saves report only a confirmed addition and never an attempted save or
   press();
   assert.equal(saved, false);
   assert.equal(focusCount, 3);
+  assert.deepEqual(limits,[['guest',50]]);
+  assert.equal(limitError.hidden,true);
   assert.deepEqual(events, [['list_add', { page_type: 'quiz', product_slug: product.slug, category: 'cleaning', cta_position: 'quiz_result' }]]);
   button.dataset.slug = 'missing';
   press();

@@ -6,7 +6,7 @@ export const homeNeeds = [
   { key:'lighting', label:'Control lights', image:'philips-hue-white-color-starter-kit', goal:'comfort', space:'',
     tip:'Use a plug for on/off control of a compatible lamp. For dimming, check the bulb or wall switch.' },
   { key:'floors', label:'Vacuum floors', image:'roborock-q5-plus', goal:'cleaning', space:'',
-    tip:'Measure clearance around the dock and check for a nearby outlet.' },
+    tip:'Both models only vacuum. Need mopping too? Check before comparing dock sizes.' },
   { key:'blinds', label:'Tilt blinds', image:'switchbot-blind-tilt', goal:'comfort', space:'blinds',
     tip:'Check the tilt wand first. Blind Tilt turns the slats but doesn’t raise the blinds.' },
   { key:'entry', label:'Manage entry', image:'yale-assure-lock-2-wifi', goal:'security', space:'',

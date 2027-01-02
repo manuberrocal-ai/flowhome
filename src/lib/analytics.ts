@@ -170,6 +170,9 @@ export function clearAnalyticsSession() {
 }
 
 export function sanitizeEvent(name: string, parameters: Record<string, unknown> = {}) {
+  if (name==='fit_decision' && (typeof parameters?.cta_position!=='string' ||
+    (parameters.product_slug!==undefined && parameters.product_slug!=='meross-smart-garage-door-opener' && parameters.product_slug!=='switchbot-blind-tilt') ||
+    !/^(?:floor_(?:mop|vacuum)|blind_(?:nearby|remote|owned)|motor_(?:direct|accessory|confirmed|unclear|clear)|quiz_saved_setup)$/.test(parameters.cta_position))) return null;
   const allowed = Object.prototype.hasOwnProperty.call(EVENT_FIELDS, name) ? EVENT_FIELDS[name] : undefined;
   if (!allowed || !parameters || typeof parameters !== 'object') return null;
   const output: Record<string, string | number> = {};

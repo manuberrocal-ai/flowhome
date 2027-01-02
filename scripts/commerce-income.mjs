@@ -9,7 +9,7 @@ import {recordSignals,signalNote} from './lib/commission-signals.mjs';
 import {loadCommerceConfig} from './lib/commerce-config.mjs';
 import {reportsClient} from './lib/cj-live.mjs';
 import {readSales,gaUsers} from './lib/cj-earnings.mjs';
-import {periodFor,property,amazonObservation,googleObservation,clickRows,googleClicks,groupCJ,combine} from './lib/income.mjs';
+import {periodFor,property,amazonObservation,googleObservation,clickRows,googleClicks,googleDecisions,fitLabels,groupCJ,combine} from './lib/income.mjs';
 import {googlePages,pageFlow,pageFlowText,sitePaths,validatePages} from './lib/page-flow.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -54,6 +54,10 @@ export function markdown(r){
   if(r.previous)lines.push('Último indicador completo disponible · '+money(r.previous.per100)+' por 100 usuarios entre '+r.previous.from+' y '+r.previous.through+'. Se conserva aparte del corte actual.','');
   if(r.positions?.length)lines.push('## Botones con más salidas medidas','',...r.positions.slice(0,10).map(x=>'- '+(x.event==='affiliate_click'?'Amazon':'CJ')+' · '+x.position+' · '+x.clicks+' clics.'),'');
   lines.push(...pageFlowText(r.pageFlow));
+  lines.push('## Decisiones de compra observadas','',
+    ...(r.decisions?.length?r.decisions.map(row=>'- '+fitLabels[row.decision]+' · '+num(row.count)):
+      ['Sin datos verificables de decisiones. Revisar acceso a GA4 y la asignación de fit_decision.']),
+    '', 'Son acciones con consentimiento. Una persona puede cambiar su elección. Se cuentan aparte de las salidas y las ventas.','');
   lines.push('## Productos vendidos y señales de interés','',
     'La venta se asigna por ASIN o SKU comprado. Los clics de GA4 corresponden al producto enlazado. Un comprador puede elegir otro.','');
   if(!a?.hasDetail)lines.push('Sin desglose de Amazon conciliado por ASIN.','');
@@ -114,6 +118,7 @@ async function refresh(now){
     const data=await attempt(async()=>googlePages(period,env,await publicPaths()))??ui?.pages;
     r.pageFlow=pageFlow(data,clicks,positions);
   }
+  r.decisions=google && period.eligible ? await attempt(()=>googleDecisions(period,env))??null : null;
   const ledger=local('income-history.local.json');
   let history=[];
   try{history=await get(ledger);}catch(e){if(e.code!=='ENOENT')throw e;}

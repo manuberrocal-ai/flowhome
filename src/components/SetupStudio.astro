@@ -149,7 +149,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
               target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">
               Check {id==='camera'?'Blink Outdoor 4':'Tapo C120'} on Amazon ↗
             </a>)}
-          <a data-camera-guide target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
+          <a data-camera-guide href="/compare/eufy-security-indoor-cam-c120-vs-tapo-c120-security-camera/" target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
         </div>
         <p data-system-check hidden></p>
         <p class="studio-prompt" data-limit-warning role="status" hidden></p>
@@ -274,7 +274,25 @@ const rows = Object.entries(devices).map(([id,slug])=>{
   .storage-card :global(svg){width:19px;height:19px;color:#00675f}
 </style>
 <script>
-  import { initStudio } from '../lib/setup-studio';
   const studio=document.querySelector<HTMLElement>('#studio');
-  if (studio) initStudio(studio);
+  if(studio){
+    // Keep deep links synchronous with navigation. For a new visit, let the
+    // cover paint before loading the configurator and its gesture handlers.
+    let started=false;
+    const launch=()=>{
+      if(started)return;
+      started=true;
+      window.removeEventListener('hashchange',launch);
+      studio.closest('details')?.removeEventListener('toggle',launch);
+      void import('../lib/setup-studio').then(({initStudio})=>initStudio(studio));
+    };
+    if(location.hash || studio.closest('details')?.open)launch();
+    else {
+      window.addEventListener('hashchange',launch);
+      studio.closest('details')?.addEventListener('toggle',launch);
+      if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(launch,{timeout:600});
+      else if(document.readyState==='complete')launch();
+      else window.addEventListener('load',launch,{once:true});
+    }
+  }
 </script>

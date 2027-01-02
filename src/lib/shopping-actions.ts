@@ -1,6 +1,6 @@
 import { getCartStore } from './cart-store.js';
 import { checkModel, currentLimits } from './shopping-guard.ts';
-import { fitHold, watchFitStorage, wandSlug } from './fit-memory.ts';
+import { fitHold, floorKey, readFit, watchFitStorage, wandSlug } from './fit-memory.ts';
 import { garage } from './garage-fit.ts';
 import type { Limits } from './shopping-limits.ts';
 
@@ -74,7 +74,7 @@ export function bindShoppingActions() {
   let active=false;
   function refresh() {
     const limits=currentLimits();
-    const needed=!!(limits||fitHold(garage.slug)||fitHold(wandSlug));
+    const needed=!!(limits||readFit(floorKey)||fitHold(garage.slug)||fitHold(wandSlug));
     if(!active && !needed)return;
     active=needed;
     // Studio controls are reused when a seller link becomes an internal

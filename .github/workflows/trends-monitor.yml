@@ -13,6 +13,7 @@ jobs:
     if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_SCOUT_ENABLED == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
     outputs:
       snapshot: ${{ steps.select.outputs.snapshot }}
+      candidates: ${{ steps.select.outputs.candidates }}
     permissions:
       contents: read
       id-token: write
@@ -48,10 +49,48 @@ jobs:
       - name: Validate the online catalog
         run: node --test test/us-scout.test.mjs test/online-catalog.test.mjs
       - id: select
+        env:
+          FLOWHOME_AMAZON_PICKS: ${{ vars.FLOWHOME_AMAZON_PICKS }}
         run: node scripts/discovery/cloud-run.mjs
-  publish:
+  offers:
     needs: trends
-    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_ONLINE == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
+    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_AMAZON_PICKS == 'true' && vars.FLOWHOME_READ_AMAZON == 'true' && vars.FLOWHOME_SEARCH_ENABLED == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
+    environment: flowhome-commercial
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      snapshot: ${{ steps.quote.outputs.snapshot }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test test/v24-commerce.test.mjs
+      - id: quote
+        env:
+          CANDIDATES: ${{ needs.trends.outputs.candidates }}
+          SNAPSHOT: ${{ needs.trends.outputs.snapshot }}
+          FLOWHOME_DAILY_KILL_SWITCH: ${{ vars.FLOWHOME_DAILY_KILL_SWITCH }}
+          FLOWHOME_AMAZON_PICKS: ${{ vars.FLOWHOME_AMAZON_PICKS }}
+          FLOWHOME_READ_AMAZON: ${{ vars.FLOWHOME_READ_AMAZON }}
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+          AMAZON_CREATORS_VERSION: '3.1'
+          AMAZON_PARTNER_TAG: flowhomedev-20
+          AMAZON_US_VERIFIED_RULES: ${{ secrets.AMAZON_US_VERIFIED_RULES }}
+        run: node scripts/cloud/amazon-picks.mjs
+  publish:
+    needs: [trends, offers]
+    if: >-
+      !cancelled() && github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' &&
+      vars.FLOWHOME_ONLINE == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true' && needs.trends.result == 'success' &&
+      ((vars.FLOWHOME_AMAZON_PICKS != 'true' && needs.offers.result == 'skipped') ||
+      (vars.FLOWHOME_AMAZON_PICKS == 'true' && needs.offers.result == 'success' && needs.offers.outputs.snapshot != ''))
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -68,7 +107,7 @@ jobs:
       - name: Replace only catalog-data/us.json
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SNAPSHOT: ${{ needs.trends.outputs.snapshot }}
+          SNAPSHOT: ${{ needs.offers.outputs.snapshot || needs.trends.outputs.snapshot }}
           FLOWHOME_ONLINE: ${{ vars.FLOWHOME_ONLINE }}
           FLOWHOME_DAILY_KILL_SWITCH: ${{ vars.FLOWHOME_DAILY_KILL_SWITCH }}
         run: node scripts/cloud/release-snapshot.mjs

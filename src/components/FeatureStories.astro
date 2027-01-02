@@ -48,7 +48,7 @@ const stories=editorialStories.slice().sort((a,b)=>order.indexOf(a.slug)-order.i
       <article class="story" data-story={i} role="group" aria-roledescription="slide"
         aria-label={(i+1)+' of '+stories.length+' · '+story.model} aria-hidden={i!==0?'true':'false'} inert={i!==0}>
         <div class="story-art">
-          <Image src={story.image} alt={story.alt} widths={[660,960,1280,story.image.width]} sizes="(max-width: 660px) 130vw, 100vw"
+          <Image src={story.image} alt={story.alt} widths={[480,660,828,960,1280,story.image.width]} sizes="(max-width: 660px) 104vw, 100vw"
             format="webp" quality={83} loading={i===0?'eager':'lazy'} decoding="async" fetchpriority={i===0?'high':'low'} />
         </div>
         <div class="story-inner">
