@@ -2,6 +2,7 @@
 import sitemap from '@astrojs/sitemap';
 import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
+import { homeStartup } from './scripts/config/home-startup.mjs';
 import { flowhomeEnvironment } from './scripts/config/astro-environment.mjs';
 import { serializeSitemapEntry } from './scripts/config/sitemap-updates.mjs';
 
@@ -11,6 +12,7 @@ export default defineConfig({
   site: 'https://flowhome.dev',
   integrations: [
     flowhomeEnvironment(),
+    homeStartup(),
     sitemap({
       serialize: serializeSitemapEntry,
       filter: (page) => !sitemapExcludedPaths.has(new URL(page).pathname.replace(/\/+$/, '') || '/'),
