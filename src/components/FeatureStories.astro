@@ -18,7 +18,7 @@ import RoomIcon from './RoomIcon.astro';
         aria-label={(i+1)+' of '+stories.length+' · '+story.model} aria-hidden={i!==0?'true':'false'} inert={i!==0}>
         <div class="story-art">
           <Image src={story.image} alt={story.alt} widths={coverWidths(story.image)} sizes={coverSizes}
-            format="avif" quality={47} loading={i===0?'eager':'lazy'} decoding={i===0?'sync':'async'} fetchpriority={i===0?'high':'low'} />
+            format="webp" quality={76} loading={i===0?'eager':'lazy'} decoding="async" fetchpriority={i===0?'high':'low'} />
         </div>
         <div class="story-inner">
           <div class="story-copy">

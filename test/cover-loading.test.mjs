@@ -28,8 +28,8 @@ test('the bottom room and collapsed studio keep native lazy loading on first vis
 });
 
 test('show the ranked hero immediately and load scene artwork when the shopper reaches it', () => {
-  assert.match(page, /format: 'avif', quality: 47/);
-  assert.match(stories, /format="avif" quality=\{47\} loading=\{i===0\?'eager':'lazy'\} decoding=\{i===0\?'sync':'async'\}/);
+  assert.match(page, /format: 'webp', quality: 76/);
+  assert.match(stories, /format="webp" quality=\{76\} loading=\{i===0\?'eager':'lazy'\} decoding="async"/);
   assert.match(source('components/SetupStudio.astro'), /<template data-studio-scene><StudioScene \/><\/template>/);
   assert.match(source('lib/setup-studio.ts'), /data-studio-scene/);
   assert.match(page, /data-photos-ready|photosReady/);

@@ -36,7 +36,7 @@ import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
 const firstCover = stories[0].image;
-const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'avif', quality: 47 });
+const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'webp', quality: 76 });
 const products = await getCollection('products');
 const picks = rooms.flatMap(room => room.items);
 const first = picks[0];
