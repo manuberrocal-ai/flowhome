@@ -90,3 +90,17 @@ test('a garage query can omit smart without discarding model or ecosystem constr
   assert.equal(decisionPath('wireless outdoor camera'),undefined);
   assert.deepEqual(recoveryQueries([], 'wireless outdoor camera'),[]);
 });
+
+test('a floor decision blocks both dry models across surfaces but never blocks an unrelated item', t=>{
+  browser(t);
+  const pair=['roborock-q5-plus','irobot-roomba-j7-plus'];
+  writeFit('floor-pair','mop');
+  for(const slug of pair){
+    assert.equal(checkModel(slug).blocked,true);
+    assert.match(fitHold(slug).path,/#floor-check$/);
+    assert.equal(canTransferModels(['echo-dot-5th-gen',slug]),false);
+  }
+  assert.equal(canTransferModels(['echo-dot-5th-gen']),true);
+  writeFit('floor-pair','');
+  assert.equal(canTransferModels(pair),true);
+});

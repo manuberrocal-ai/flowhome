@@ -1,8 +1,9 @@
 import { canTransferAmazonAsin, completeAmazonSelection, getUniqueItemCount, getCartStore } from './cart-store.js';
 import { restoreDraft, reviewedDraft, saveDraft, restoreSource, copiedPlan, changedPlan } from './transfer-draft.js';
 import { getProductThumbnailSet } from './product-thumbnails.js';
-import { fitHold } from './fit-memory.ts';
-import { checkModel } from './shopping-guard.ts';
+import { blindReminder, fitHold, wandSlug } from './fit-memory.ts';
+import { savedSetup } from './saved-setup.ts';
+import { checkModel, currentLimits } from './shopping-guard.ts';
 import { isSearchOnly } from './amazon-options.ts';
 
 import { getLocalProductIllustration, getIllustrationCaption, getIllustrationAlt } from './product-image-policy.js';
@@ -117,6 +118,7 @@ export function setupCartPage() {
   const count = document.querySelector('[data-cart-page-count]');
   const total = document.querySelector('[data-cart-page-total]');
   const buy = document.querySelector('[data-cart-page-buy]');
+  const priceCheck = document.querySelector('[data-cart-price-check]');
   const transfer = document.querySelector('[data-cart-page-transfer]');
   const help = document.querySelector('[data-transfer-help]');
   const clear = document.querySelector('[data-cart-page-clear]');
@@ -174,6 +176,17 @@ export function setupCartPage() {
     if (feedback) feedback.textContent = units
       ? selected.map(i=>choice.get(i.asin)+' × '+briefs.get(i.asin).name).join(' · ')
       : items.length ? 'Select a model and quantity to continue.' : '';
+    if (priceCheck) {
+      const active=currentLimits();
+      const savedCap=active?undefined:savedSetup(activeSpace)?.cap;
+      const cap=active?.cap || savedCap;
+      priceCheck.hidden=!units;
+      const revisit=document.querySelector('[data-cart-budget-review]');
+      if(revisit)revisit.hidden=!units || Boolean(active) || Boolean(savedCap);
+      priceCheck.textContent=!units?'':cap
+        ? (savedCap?'Saved setup · ':'')+'Check each Amazon price against $'+cap+' per item. Confirm the total before ordering.'
+        : 'Check the price of each item against your budget on Amazon before ordering.';
+    }
     if (buy instanceof HTMLAnchorElement) {
       const destination = completeAmazonSelection(selected.map(i=>({asin:i.asin,count:choice.get(i.asin)})));
       if (destination && !pendingReview) {
@@ -239,6 +252,7 @@ export function setupCartPage() {
           <p class="text-xs text-slate-600" data-image-source-caption>${escapeHtml(getIllustrationCaption(item))}</p>
           <a href="${escapeHtml(productUrl)}" class="flow-cart-page-item__name">${escapeHtml(item.name)}</a>
           <p class="my-2 text-sm text-slate-700">${knownModel(item) ? escapeHtml(briefs.get(item.asin).pack) : isSearchOnly(item) ? 'Choose a seller before buying. This display stays on your list and won’t transfer to Amazon. <a class="font-bold underline" href="/product/google-nest-hub-2nd-gen/#store-choices">See Nest Hub options →</a>' : 'Model unavailable. Check your saved reference before buying.'}</p>
+          ${item.slug===wandSlug ? '<p class="my-2 text-sm font-semibold text-teal-900">'+escapeHtml(blindReminder())+'</p>':''}
           ${notice}
           ${valid(item) ? `<div class="transfer-line"><label><input type="checkbox" data-select-transfer ${choice.has(item.asin)?'checked':''} aria-label="Select ${escapeHtml(item.name)} for Amazon"> Include</label>
           <label>Qty <select aria-label="Quantity for ${escapeHtml(item.name)}" ${choice.has(item.asin)?'':'disabled'}>${Array.from({length:9},(_,i)=>`<option ${choice.get(item.asin)===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>` : ''}
@@ -326,10 +340,17 @@ export function setupCartPage() {
     if (items.some(i=>choice.has(i.asin) && !valid(i))) pendingReview = true;
     render(items);
   };
+  const onSetupStorage=event=>{
+    if(!event.key || event.key==='flowhome:setup:v1:'+activeSpace) updateTransfer(store.getItems());
+  };
+  window.addEventListener('storage',onSetupStorage);
+  document.addEventListener?.('flowhome:setup', recheckLimits);
   document.addEventListener?.('flowhome:fit', recheckLimits);
   document.addEventListener?.('flowhome:limits', recheckLimits);
   document.addEventListener?.('flowhome:offers', recheckLimits);
   const cleanup = () => {
+    window.removeEventListener('storage',onSetupStorage);
+    document.removeEventListener?.('flowhome:setup', recheckLimits);
     document.removeEventListener?.('flowhome:fit', recheckLimits);
     document.removeEventListener?.('flowhome:limits', recheckLimits);
     document.removeEventListener?.('flowhome:offers', recheckLimits);

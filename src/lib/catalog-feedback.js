@@ -48,7 +48,13 @@ export function decisionPath(query){
     return ['The brand alone can’t confirm a fit. Find the model on your opener.','Check my garage motor','/product/meross-smart-garage-door-opener/#garage-check'];
   if(/garage/.test(q) && /home ?kit/.test(q))
     return ['Only the HomeKit version supports Apple Home. Check the logo on the box.','Check the US kit','/product/meross-smart-garage-door-opener/#garage-setup'];
-  if(/vacuum/.test(q) && /\b(?:pet|pets|hair|fur|mop|mopping)\b/.test(q))
+  if(/\b(?:smart home )?starter kits?\b/.test(q) && !/\b(?:hue|lighting|bulbs?)\b/.test(q))
+    return ['Start with one room. Check what you already own before buying a hub.','Plan your first smart home kit','/best/best-smart-home-starter-kit/'];
+  if(/\bdeadbolts?\b/.test(q) && /\b(?:keep|keeping|without|existing|retrofit)\b/.test(q))
+    return ['August fits over certain existing deadbolts. Check the inside hardware before replacing anything.','Compare retrofit and replacement locks','/compare/august-wifi-smart-lock-vs-schlage-encode-smart-wifi-deadbolt-vs-yale-assure-lock-2-wifi/'];
+  if(/vacuum/.test(q) && /\b(?:mop|mopping)\b/.test(q) && !/\b(?:without|no|not)\b/.test(q))
+    return ['The Q5+ and j7+ only vacuum. Neither can mop.','Review models with mopping required','/best/best-robot-vacuums-for-smart-homes/?floor=mop#floor-check'];
+  if(/vacuum/.test(q) && /\b(?:pet|pets|hair|fur)\b/.test(q))
     return ['We haven’t verified pet hair pickup. Compare dock space, navigation and whether you need a mop.','Compare vacuum setups','/best/best-robot-vacuums-for-smart-homes/#floor-check'];
   if(/thermostat/.test(q) && /\bc ?wire\b/.test(q))
     return ['Confirm wiring and power requirements for your HVAC system before choosing a model.','Review thermostat requirements','/compare/amazon-smart-thermostat-vs-ecobee-smart-thermostat-premium/'];

@@ -1,0 +1,55 @@
+/* Let mobile browsers skip offscreen layout. Each section reserves its
+   own space until measured. The footer, store pages and links targeted
+   by navigation stay in normal flow, including without JavaScript. */
+@media screen and (max-width: 767px) {
+  @supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 1px) {
+    .home-shop > :is(#explore-rooms, #room-picks, .guide-library, .home-method, .editorial-return):not(:target, :has(:target), :focus-within) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--mobile-section-size);
+      overflow-clip-margin: 18px;
+    }
+    .home-shop > #explore-rooms { --mobile-section-size: calc(25rem + 68vw); }
+    .home-shop > #room-picks { --mobile-section-size: 27rem; }
+    .home-shop > .guide-library { --mobile-section-size: 42rem; }
+    .home-shop > .home-method { --mobile-section-size: 27rem; }
+    .home-shop > .editorial-return { --mobile-section-size: 34rem; }
+  }
+  @media (max-width: 389px) {
+    .home-shop > #room-picks, .home-shop > .home-method { --mobile-section-size: 31rem; }
+    .home-shop > .guide-library { --mobile-section-size: 43rem; }
+  }
+  @media (min-width: 480px) {
+    .home-shop > #room-picks, .home-shop > .home-method { --mobile-section-size: 25rem; }
+  }
+}
+
+@media screen and (scripting: enabled) {
+  [data-room-explorer]:not([data-photos-ready]):not(:target, :has(:target)) img[data-photo] {
+    display: none;
+  }
+}
+
+/* Match the small-screen type scale already used in the consent bar and cards. */
+@media screen and (max-width: 639px) {
+  .home-shop .decision-title h2,
+  .home-shop[data-v20] .family-index .decision-title h2 { font-size: 1.25rem; }
+  .home-shop .pair-copy h3 { font-size: 1.5rem; }
+  .home-shop .decision-more strong { font-size: 1rem; }
+  .home-shop .scene-grid .scene-dial { font-size: 1.25rem; }
+  .home-shop .choice-bar :is(button,label) { font-weight: 700; }
+  .home-shop .decision-source { font-size: .8125rem; }
+  .feature-stories .story-track [aria-pressed] { font-weight: 700; }
+  .feature-stories .story-copy p { font-size: 1rem; }
+}
+
+@media screen and (max-width: 767px) {
+  /* Do not animate text into the initial viewport. Later slides retain motion. */
+  #featured-stories:not([data-changed]) :is(.story-copy,.story-model path) {
+    animation: none;
+  }
+  .feature-stories .story-copy :is(.story-model,.story-actions a),
+  .decision-shelf :is(.decision-title a, .pair-copy a, .pair-models span, .decision-source) {
+    font-size: .875rem;
+    letter-spacing: normal;
+  }
+}

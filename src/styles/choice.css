@@ -2,9 +2,9 @@
 .pack-note, main .pack-note { display:block; font-size: .8125rem; line-height:1.45; font-weight:600; color:#405267; margin:.5rem 0; overflow-wrap:anywhere; }
 .profile-shortcut { display:none; }
 .device-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr)); gap:1rem; }
-.device-pair article { background:white; border:1px solid #c9dce3; box-shadow:var(--fh-card-depth); padding:1.1rem; border-radius:18px; font-size:.925rem; line-height:1.55; }
+.device-pair article { background:white; border:1px solid #c9dce3; box-shadow:var(--fh-card-depth); padding:1.1rem; border-radius:18px; font-size:.9375rem; line-height:1.55; }
 .device-pair img { float:right; margin-left:8px; object-fit:contain; }
-.transfer-line { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:#102f4d; font-size:14px; font-weight:650; }
+.transfer-line { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:#102f4d; font-size:14px; font-weight:600; }
 .transfer-line label { display:inline-flex; align-items:center; gap:7px; min-height:44px; }
 .transfer-line input { accent-color:#006862; width:21px; height:21px; }
 .transfer-line select { border:1px solid #879eab; padding:.5rem; border-radius:8px; min-height:44px; }
@@ -21,7 +21,7 @@ main .catalog-field { background:white; }
 #quiz-route a { text-underline-offset:4px; }
 #quiz-results:focus-visible { outline:2px solid #6aaea9; outline-offset:6px; border-radius:10px; }
 #quiz-results-title { color:#0b3657; }
-#quiz-revert:not([hidden]) {display:flex;align-items:center;gap:12px;justify-content:space-between;color:#114453;background:#e3f4f2;padding:4px 12px;border-radius:12px;font-size:.87rem;margin-top:10px;}
+#quiz-revert:not([hidden]) {display:flex;align-items:center;gap:12px;justify-content:space-between;color:#114453;background:#e3f4f2;padding:4px 12px;border-radius:12px;font-size:.875rem;margin-top:10px;}
 #quiz-revert button,.quiz-fit-detail {min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;}
 #quiz-revert button {flex:none;min-width:52px;}
 #quiz-route:has(.quiz-price-list,.quiz-setup-choice) {padding:0;border:none;}
@@ -30,23 +30,23 @@ main .catalog-field { background:white; }
 .quiz-price-check img {float:right;margin-left:8px;}
 .quiz-price-check h3 {font-size:1.05rem;line-height:1.25;font-weight:800;color:#0b3657;}
 .quiz-price-check p {margin-top:7px;}
-.quiz-price-check .quiz-price-note {clear:both;color:#864412;font-weight:650;font-size:.82rem;}
+.quiz-price-check .quiz-price-note {clear:both;color:#864412;font-weight:600;font-size:.8125rem;}
 .quiz-setup-choice {width:100%;max-width:35rem;}
-.quiz-docks {border-collapse:collapse;width:100%;color:#0b3657;font-size:.82rem;line-height:1.25;margin:10px 0;clear:both;}
-.quiz-docks caption {text-align:left;color:#0b3657;font-weight:800;font-size:.94rem;background:#e3f4f2;padding:10px;border-radius:12px 12px 0 0;}
+.quiz-docks {border-collapse:collapse;width:100%;color:#0b3657;font-size:.8125rem;line-height:1.25;margin:10px 0;clear:both;}
+.quiz-docks caption {text-align:left;color:#0b3657;font-weight:800;font-size:.9375rem;background:#e3f4f2;padding:10px;border-radius:12px 12px 0 0;}
 .quiz-docks th,.quiz-docks td {text-align:right;font-variant-numeric:tabular-nums;padding:10px 5px;border-bottom:1px solid #c3d7de;}
 .quiz-docks th:first-child {text-align:left;}
 .quiz-docks td {white-space:nowrap;}
-.quiz-docks thead th {font-size:.76rem;color:#405267;}
+.quiz-docks thead th {font-size:.75rem;color:#405267;}
 .quiz-allow,#quiz-route .quiz-check-now,.quiz-fit-detail {display:flex;align-items:center;justify-content:center;width:100%;text-align:center;line-height:1.35;text-wrap:balance;}
-.quiz-allow,#quiz-route .quiz-check-now {min-height:48px;padding:10px;border-radius:12px;background:#00665e;color:white;font-size:.94rem;font-weight:750;margin-top:10px;}
+.quiz-allow,#quiz-route .quiz-check-now {min-height:48px;padding:10px;border-radius:12px;background:#00665e;color:white;font-size:.9375rem;font-weight:700;margin-top:10px;}
 .quiz-allow:hover,#quiz-route .quiz-check-now:hover {background:#08453f;}
 #quiz-results :is(a,button,summary):focus-visible {outline:3px solid #1268bf;outline-offset:3px;}
 @media(min-width:760px){.quiz-price-list {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:480px){
   #quiz-results .quiz-result-card > div:has(a[data-fh-amazon-cta]) {display:grid;grid-template-columns:1fr 1fr;}
-  #quiz-results .quiz-result-card a[data-fh-amazon-cta] {grid-column:1/-1;min-height:48px;font-size:.96rem;}
-  .quiz-docks {font-size:.77rem;}
+  #quiz-results .quiz-result-card a[data-fh-amazon-cta] {grid-column:1/-1;min-height:48px;font-size:.9375rem;}
+  .quiz-docks {font-size:.75rem;}
   .quiz-docks td,.quiz-docks th {padding:9px 3px;}
 }
 /* Keep the next answer stationary while moving between steps or editing a limit. */
@@ -57,14 +57,14 @@ html:has(#quiz-form) {scroll-behavior:auto}
 @media(max-width:400px) {
   #quiz-results .quiz-result-card {padding:14px}
   #quiz-results .quiz-result-card img {width:72px;height:72px}
-  #quiz-results .store-check-only .editorial-button {font-size:.9rem;padding-inline:8px;text-wrap:balance}
+  #quiz-results .store-check-only .editorial-button {font-size:.875rem;padding-inline:8px;text-wrap:balance}
 }
 @media(max-width:359px) {
   #quiz-results .quiz-result-card {padding:12px;}
   #quiz-results .quiz-result-card img {width:54px;height:54px;}
   #quiz-results .quiz-result-card > p {margin-top:6px;line-height:1.36;}
   #quiz-results .quiz-result-card > div:has(a[data-fh-amazon-cta]) {padding-top:9px;}
-  #quiz-results .quiz-docks caption {font-size:.85rem;padding:7px;}
+  #quiz-results .quiz-docks caption {font-size:.875rem;padding:7px;}
   #quiz-results .quiz-docks {margin-block:7px;}
 }
 #quiz-steps button:focus-visible, #quiz-steps button:hover { background:#c8f2eb; }
@@ -129,8 +129,8 @@ body[data-flow-cart-dock-visible=true] :is(a,button,summary,input,select) { scro
 #quiz-results .quiz-result-card:has([data-price-check] a) a[data-fh-amazon-cta]:hover {background:#082f54;}
 @media(max-width:30rem) {
   #quiz-results {margin-inline:-12px;}
-  #quiz-results-title {font-size:1.23rem;}
-  #quiz-edit {padding-inline:9px;font-size:.82rem;}
+  #quiz-results-title {font-size:1.25rem;}
+  #quiz-edit {padding-inline:9px;font-size:.8125rem;}
   #quiz-route .quiz-price-check {padding:12px 12px 4px;line-height:1.42;}
   #quiz-route .quiz-price-check img {width:56px;height:56px;}
   #quiz-results .quiz-price-list {margin-top:9px;}
@@ -150,7 +150,7 @@ body[data-flow-cart-dock-visible=true] :is(a,button,summary,input,select) { scro
   #quiz-results .quiz-price-check:only-child > img {
     display:block;float:none;width:12rem;height:12rem;margin:0 auto 1rem;border-radius:20px;
   }
-  #quiz-results .quiz-result-card:only-child h3,#quiz-route .quiz-price-check:only-child h3 {font-size:1.35rem;}
+  #quiz-results .quiz-result-card:only-child h3,#quiz-route .quiz-price-check:only-child h3 {font-size:1.375rem;}
   #quiz-results .quiz-result-card:only-child a[data-fh-amazon-cta] {flex:1;font-size:1rem;min-height:48px;}
   #quiz-results .quiz-result-card:only-child > a {width:fit-content;display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;}
 }
@@ -171,8 +171,8 @@ body[data-flow-cart-dock-visible="true"]:has(> .site-end) { padding-bottom:0; }
 .flow-cart-dock .flow-cart-dock__summary span {color:#99f1df}
 @media (max-width:640px) {
   body .flow-cart-dock:not([hidden]) {flex-flow:row wrap; align-items:center; padding:7px 9px; gap:6px; border-radius:18px; background:#0a2739; bottom:max(.5rem,env(safe-area-inset-bottom))}
-  .flow-cart-dock .flow-cart-dock__summary {flex:1 1 91px; font-size:.8rem; font-weight:630; padding-left:3px}
+  .flow-cart-dock .flow-cart-dock__summary {flex:1 1 91px; font-size:.8125rem; font-weight:600; padding-left:3px}
   .flow-cart-dock .flow-cart-dock__actions {width:auto; flex-wrap:wrap; gap:6px}
-  .flow-cart-dock :is(.flow-cart-dock__review,.flow-cart-dock__clear) {min-width:0; padding:.5rem .67rem; flex:0 1 auto; font-weight:690; min-height:44px}
+  .flow-cart-dock :is(.flow-cart-dock__review,.flow-cart-dock__clear) {min-width:0; padding:.5rem .67rem; flex:0 1 auto; font-weight:700; min-height:44px}
   .flow-cart-dock .flow-cart-dock__clear {color:white}
 }

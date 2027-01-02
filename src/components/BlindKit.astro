@@ -10,21 +10,44 @@
   <a href="/product/switchbot-hub-2/" hidden>Check Hub 2 requirements →</a>
 </details>
 <script>
+  import { readBlindChoice, saveBlindChoice, wandSlug } from '../lib/fit-memory';
+  import { trackEvent } from '../lib/analytics';
   const kit=document.querySelector<HTMLDetailsElement>('.blind-kit');
   if(kit){
     const owned=kit.querySelector<HTMLLabelElement>('[data-owns-hub]')!;
     const note=kit.querySelector('p')!;
     const next=kit.querySelector('a')!;
+    const check=owned.querySelector('input')!;
+    const title=kit.querySelector('summary')!;
+    const original=title.textContent;
+    const initial=note.textContent;
     const update=()=>{
       const choice=kit.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value;
       owned.hidden=choice!=='remote';
-      next.hidden=owned.hidden||owned.querySelector('input')!.checked;
+      if(owned.hidden)check.checked=false;
+      next.hidden=owned.hidden||check.checked;
+      title.textContent=choice==='nearby'?'Phone nearby · No hub needed':choice==='remote'
+        ?check.checked?'Remote control · Keep your hub':'Remote control · Check the hub':original;
+      note.textContent=initial;
       if(choice)note.textContent='One motor per blind. '+(choice==='nearby'
         ?'Use Bluetooth on your phone nearby. No hub needed for this control.'
         : next.hidden?'Keep your hub. Confirm it supports Blind Tilt and the control you want.':'Include a compatible hub. Check the bundle before adding a separate Hub 2.');
     };
-    kit.addEventListener('change',update);
-    window.addEventListener('pageshow',update);
+    const restore=()=>{
+      const choice=readBlindChoice();
+      for(const radio of kit.querySelectorAll<HTMLInputElement>('input[type=radio]'))
+        radio.checked=radio.value===(choice==='owned'?'remote':choice);
+      check.checked=choice==='owned';
+      update();
+    };
+    kit.addEventListener('change',()=>{
+      update();
+      const choice=owned.hidden?'nearby':check.checked?'owned':'remote';
+      saveBlindChoice(choice);
+      trackEvent('fit_decision',{page_type:'product',product_slug:wandSlug,cta_position:'blind_'+choice});
+    });
+    window.addEventListener('pageshow',restore);
+    restore();
   }
 </script>
 <style>

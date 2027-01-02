@@ -8,10 +8,7 @@ import RoomIcon from './RoomIcon.astro';
 import LockFit from './LockFit.astro';
 import StudioScene from './StudioScene.astro';
 import SwitchBotViewer from './SwitchBotViewer.astro';
-import '../styles/setup-studio.css';
-import '../styles/studio-shopping.css';
-import '../styles/room-shopping.css';
-import '../styles/purchase-path.css';
+import '../styles/studio-entry.css';
 import { accessories } from '../lib/home-plans';
 import { cameraId } from '../lib/camera-kit';
 import { documentedRole } from '../lib/buying-fit';
@@ -57,7 +54,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
       </button>)}
     </div>
     <div class="studio-grid">
-      <div class="studio-visual"><StudioScene /></div>
+      <div class="studio-visual"><template data-studio-scene><StudioScene /></template></div>
       <div class="studio-console">
         <h3 data-studio-title tabindex="-1">Tilt your existing blinds</h3>
         <div class="window-picker" role="group" aria-label="Choose the type of window covering">
@@ -137,7 +134,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
         </div>
         <div class="room-current" hidden>
           <span class="room-picked"><span data-room-art aria-hidden="true"></span><span data-room-current></span></span>
-          <a data-room-spec target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
+          <a data-room-spec href="/products/" target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
           <small data-room-disclosure hidden>FlowHome may earn a commission from this link.</small>
         </div>
         <p class="studio-advice" data-advice aria-live="polite"></p>
@@ -149,7 +146,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
               target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin">
               Check {id==='camera'?'Blink Outdoor 4':'Tapo C120'} on Amazon ↗
             </a>)}
-          <a data-camera-guide target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
+          <a data-camera-guide href="/compare/eufy-security-indoor-cam-c120-vs-tapo-c120-security-camera/" target="_blank" rel="noopener noreferrer">Recording requirements ↗</a>
         </div>
         <p data-system-check hidden></p>
         <p class="studio-prompt" data-limit-warning role="status" hidden></p>
@@ -274,7 +271,8 @@ const rows = Object.entries(devices).map(([id,slug])=>{
   .storage-card :global(svg){width:19px;height:19px;color:#00675f}
 </style>
 <script>
-  import { initStudio } from '../lib/setup-studio';
-  const studio=document.querySelector<HTMLElement>('#studio');
-  if (studio) initStudio(studio);
+  import plannerStyles from '../styles/studio-planner.css?url';
+  import { prepareStudio } from '../lib/studio-entry';
+  const studio = document.querySelector<HTMLElement>('#studio');
+  if (studio) prepareStudio(studio, plannerStyles, () => import('../lib/setup-studio'));
 </script>

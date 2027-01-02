@@ -5,7 +5,7 @@ import { getProductImage, getProductImageAlt } from '../lib/product-art';
 import { thumbnailPath } from '../lib/product-thumbnails.js';
 import { Image } from 'astro:assets';
 import camera from '../assets/covers/camera.png';
-const lamp = '/images/editorial/living-room-640.webp';
+const lamp = '/images/editorial/living-room-288.webp';
 import floor from '../assets/covers/floor.png';
 import { homeNeeds, powerChoices } from '../lib/catalog-needs';
 import RoomIcon from './RoomIcon.astro';
@@ -19,9 +19,9 @@ function model(slug: string) {
 }
 const scenes={
   porch:{art:camera,icon:'camera'},lighting:{art:lamp,icon:'lighting'},floors:{art:floor,icon:'cleaning'},
-  blinds:{art:'/images/editorial/bedroom-640.webp',icon:'blinds'},
-  entry:{art:'/images/editorial/entryway-640.webp',icon:'lock'},
-  climate:{art:'/images/editorial/entryway-640.webp',icon:'thermometer'}
+  blinds:{art:'/images/editorial/bedroom-288.webp',icon:'blinds'},
+  entry:{art:'/images/editorial/entryway-288.webp',icon:'lock'},
+  climate:{art:'/images/editorial/entryway-288.webp',icon:'thermometer'}
 };
 const topics = [
   ['Cameras', 'eufy-security-indoor-cam-c120'],
@@ -83,8 +83,8 @@ const choices = [
         {homeNeeds.map(({key,label})=>{
           const {art,icon}=scenes[key];
           return <a class="scene-tile" href={'/products/#need-'+key} data-task-path={key}>
-            {typeof art==='string'?<img src={art} alt="" width="640" height="427" loading="lazy" />:
-              <Image src={art} width={396} format="webp" quality={81} loading="lazy" alt=""/>}
+            {typeof art==='string'?<img src={art} alt="" width="288" height="192" loading="lazy" decoding="async" fetchpriority="low" />:
+              <Image src={art} width={320} format="webp" quality={76} loading="lazy" decoding="async" fetchpriority="low" alt=""/>}
             {key==='climate' && <span class="scene-dial" aria-hidden="true">72°</span>}
             <RoomIcon name={icon}/><strong>{label}</strong>
           </a>
@@ -160,13 +160,13 @@ const choices = [
 </script>
 <style>
   .choice-bar:not([hidden]) { display:flex; gap:6px 18px; align-items:center; flex-wrap:wrap; margin:12px 0 -4px; color:#365361; font-size:.91rem; }
-  .choice-bar label { display:flex; gap:12px; align-items:center; color:#0a2739; font-weight:660; }
+  .choice-bar label { display:flex; gap:12px; align-items:center; color:#0a2739; font-weight:700; }
   .choice-bar select { cursor:pointer; padding:0 12px; color:#07564f; font:inherit; background:#e6f5f1; border:1px solid #abccc8; min-height:44px; border-radius:11px; }
   .choice-bar button { min-height:44px; font:inherit; font-weight:650; color:#00675e; text-decoration:underline; text-underline-offset:4px; cursor:pointer; border:0; padding:0 4px; background:none; }
   .choice-bar :is(button,select):focus-visible { outline:3px solid #008475; outline-offset:3px; }
   .choice-bar span:empty { display:none; }
   @media(max-width:560px){
-    .choice-bar:not([hidden]) { font-size:.87rem; gap:4px 10px; }
+    .choice-bar:not([hidden]) { font-size:.875rem; gap:4px 10px; }
     .choice-bar label { gap:7px; }
     .choice-bar select { padding:0 7px; }
     .choice-bar span { width:100%; }

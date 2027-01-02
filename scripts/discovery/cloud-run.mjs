@@ -1,6 +1,7 @@
 import {runCommerceCycle} from '../commerce-cycle.mjs';
 import {readFile,appendFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {eligibleTrials} from '../cloud/amazon-picks.mjs';
 import {onlineBatch} from '../cloud/online-catalog.mjs';
 import {readProducts} from '../lib/content-utils.mjs';
 const start=Date.now();
@@ -17,6 +18,11 @@ try{
   const products=readProducts(fileURLToPath(new URL('../../',import.meta.url)));
   const clean=onlineBatch({scout,report,products,now:new Date()});
   console.log('Qualified for the public file:',clean.items.length);
+  const candidates=eligibleTrials({scout,report,products,now:new Date()});
+  console.log('US profiles with enough search evidence for a fresh quote:',candidates.items.length);
+  if(!clean.items.length)console.warn('::notice::No qualified offers. Review seller access, verified terms and US demand.');
+  if(process.env.FLOWHOME_AMAZON_PICKS==='true'&&process.env.GITHUB_OUTPUT)
+    await appendFile(process.env.GITHUB_OUTPUT,'candidates='+Buffer.from(JSON.stringify(candidates)).toString('base64')+'\n');
   if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'snapshot='+Buffer.from(JSON.stringify(clean)).toString('base64')+'\n');
 }catch{
   console.error('Research cycle failed. No accounts or personal data needed for discovery.');

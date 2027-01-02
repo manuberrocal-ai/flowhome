@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { stories, coverSizes, coverWidths } from '../lib/cover-stories';
 import '../styles/v4-room.css';
 import '../styles/room-depth.css';
 import '../styles/v8.css';
@@ -29,9 +31,12 @@ import DecisionShelf from '../components/DecisionShelf.astro';
 import '../styles/v16-order.css';
 import '../styles/v18-guides.css';
 import '../styles/v20-home.css';
+import '../styles/home-layout.css';
 import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
+const firstCover = stories[0].image;
+const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'webp', quality: 76 });
 const products = await getCollection('products');
 const picks = rooms.flatMap(room => room.items);
 const first = picks[0];
@@ -60,9 +65,9 @@ const needs = [
   { label: 'Control a room by voice', href: '/best/best-alexa-smart-home-devices/', icon: 'voice' },
 ];
 ---
-<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy.">
+<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy."
+  preloadImage={cover.src} preloadImageSrcset={cover.srcSet.attribute} preloadImageSizes={coverSizes}>
   <RecentSetup />
-  <FeatureStories />
   <nav aria-label="Quick setup checks" class="quick-setup">
     <a href="/plans/front-door/" data-fh-track="compare_open" data-cta-position="home_porch_check">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h11l3 3v8H4zM7 15v5h10M8 9h3"/><circle cx="15" cy="10" r="1"/></svg>
@@ -73,11 +78,12 @@ const needs = [
       Check my garage
     </a>
   </nav>
+  <FeatureStories />
   <style>
     .quick-setup{display:none}
     @media(max-width:760px){
       .quick-setup{display:flex;background:#e1f5f0;border-bottom:1px solid #a9d4ce}
-      .quick-setup a{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:4px;color:#00544f;font-size:clamp(.77rem,3.6vw,.96rem);font-weight:740}
+      .quick-setup a{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:4px;color:#00544f;font-size:.875rem;font-weight:700}
       .quick-setup a+a{border-left:1px solid #a9d4ce}
       .quick-setup svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
       .quick-setup a:focus-visible{outline:3px solid #00665c;outline-offset:-4px}
@@ -93,7 +99,7 @@ const needs = [
     </div>
       <div class="room-picker" role="group" aria-label="Choose a room" hidden>
         {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
-          <img src={'/images/editorial/'+room.id+'-640.webp'} width="640" height="427" loading="lazy" decoding="async" alt="" />
+          <img src={'/images/editorial/'+room.id+'-288.webp'} width="288" height="192" loading="lazy" decoding="async" fetchpriority="low" alt="" />
           <span><RoomIcon name={room.id} />{room.name}</span>
           <svg class="room-corner" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
         </button>)}
@@ -125,7 +131,7 @@ const needs = [
               <p>{item.tip}</p>
             </div>
             <a class="v4-model-preview" href={'/product/'+item.slug+'/'} aria-label={'View details for '+item.model}>
-              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading={item===first?'eager':'lazy'} decoding="async" />
+              <img src={thumbnailPath(art, 240)} srcset={getProductThumbnailSet(model)} sizes="(max-width: 767px) 92px, 124px" alt={getProductImageAlt(model)} width="124" height="124" loading="lazy" fetchpriority="low" decoding="async" />
               <span data-plan-icon aria-hidden="true"></span><span class="room-detail-label">View details →</span>
             </a>
             <button type="button" class="room-save" data-flow-cart-add data-asin={model.asin} data-slug={item.slug} data-product-slug={item.slug} data-category={model.category} data-cta-position="home_room" data-fh-track="list_add" data-name={model.name} data-image={art} data-url={'/product/'+item.slug+'/'} aria-label={'Add to list: '+item.model} aria-pressed="false" hidden>
@@ -159,7 +165,7 @@ const needs = [
     <div class="v4-room-stage">
       <figure class="editorial-room v4-room-figure" id="scene">
         <div class="v4-scene">
-          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="lazy" decoding="async" />
+          <img src="/images/editorial/living-room-1200.webp" data-photo="living-room" srcset="/images/editorial/living-room-640.webp 640w, /images/editorial/living-room-1200.webp 1200w" sizes="(max-width: 767px) 100vw, 58vw" alt="Illustrative living room with a table lamp, smart speaker and robot vacuum." width="1200" height="800" loading="lazy" fetchpriority="low" decoding="async" />
           {rooms.slice(1).map(room => <img data-photo={room.id} src={'/images/editorial/'+room.id+'-1200.webp'} srcset={'/images/editorial/'+room.id+'-640.webp 640w, /images/editorial/'+room.id+'-1200.webp 1200w'} sizes="(max-width: 767px) 100vw, 58vw" alt={room.alt} width="1200" height="800" loading="lazy" decoding="async" hidden />)}
           <RoomEffects />
           {rooms.map(room => <div data-objects={room.id} aria-hidden="true" hidden>
@@ -233,7 +239,7 @@ const needs = [
   </details>
   <details class="lamp-fold" id="lamp-demo">
     <summary>
-      <img src="/images/editorial/bedroom-640.webp" alt="" width="104" height="72" loading="lazy" decoding="async" />
+      <img src="/images/editorial/bedroom-288.webp" alt="" width="104" height="72" loading="lazy" decoding="async" />
       <span><strong>Smart plug or smart bulb?</strong><small>Try the lamp demo and compare both options.</small></span>
     </summary>
   <section class="editorial-section lamp-choice" aria-labelledby="lamp-heading">
@@ -331,6 +337,25 @@ const needs = [
     preference.addEventListener('change', stopMotion);
     const note = explorer.querySelector<HTMLElement>('.room-load')!;
     const photos = explorer.querySelectorAll<HTMLImageElement>('[data-photo]');
+    // The native lazy-loading distance can include this entire room gallery.
+    // Keep its dimensions and the text controls while waiting for intent.
+    const gallery = explorer;
+    let nearRoom: IntersectionObserver | undefined;
+    function revealPhotos() {
+      nearRoom?.disconnect();
+      nearRoom = undefined;
+      if (gallery.dataset.photosReady) return;
+      gallery.dataset.photosReady = 'true';
+    }
+    if (!('IntersectionObserver' in window) || location.hash) revealPhotos();
+    else {
+      nearRoom = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) revealPhotos();
+      }, { rootMargin: '650px 0px' });
+      nearRoom.observe(gallery);
+      gallery.addEventListener('focusin', revealPhotos, { once: true });
+      gallery.addEventListener('pointerdown', revealPhotos, { once: true });
+    }
     let pinsVisible = true;
     function showPins(visible:boolean) {
       pinsVisible = visible;
@@ -395,7 +420,9 @@ const needs = [
       all('[data-tasks]').forEach(el => el.hidden = el !== group);
       photos.forEach(el => {
         el.hidden = el.dataset.photo !== id;
-        if (!el.hidden) el.loading = 'eager';
+        // The initial selection is below the fold. A direct visit or an
+        // explicit choice gets priority without competing with the cover.
+        if (!el.hidden && (announce || location.hash === '#explore-rooms')) el.loading = 'eager';
       });
       photoState();
       tasks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roomChoice === key)));

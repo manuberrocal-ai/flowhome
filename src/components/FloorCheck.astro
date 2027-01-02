@@ -5,9 +5,37 @@
     <label><input type="radio" name="floors" value="mop" />I need both</label>
   </div>
   <p class="floor-info" role="status">The original Q5+ and j7+ only vacuum. Check the exact model and dock.</p>
-  <p class="floor-skip"><strong>Skip both models.</strong> Neither mops. Check for a separate mopping system in the exact model you choose. Similar names can mean different hardware.</p>
+  <p class="floor-skip"><strong>Skip both models.</strong> Neither mops. We’ll keep this requirement on this browser until you choose “Vacuum only”. Check for a separate mopping system in the exact model you choose. Similar names can mean different hardware.</p>
   <p class="floor-ok">For laser mapping, consider Q5+. For camera-based obstacle detection, consider j7+. Measure the dock space near an outlet first.</p>
 </fieldset>
+<script>
+  import { floorKey, readFit, writeFit } from '../lib/fit-memory';
+  import { trackEvent } from '../lib/analytics';
+  const field=document.querySelector<HTMLFieldSetElement>('#floor-check');
+  if(field){
+    const both=field.querySelector<HTMLInputElement>('[value=mop]')!;
+    const dry=field.querySelector<HTMLInputElement>('[value=vacuum]')!;
+    const sync=()=>{
+      const hold=readFit(floorKey)==='mop';
+      if(hold)dry.checked=false;
+      both.checked=hold;
+    };
+    const entry=new URL(location.href);
+    if(entry.searchParams.get('floor')==='mop'){
+      writeFit(floorKey,'mop');
+      entry.searchParams.delete('floor');
+      history.replaceState(history.state,'',entry);
+    }
+    field.addEventListener('change',()=>{
+      const mop=both.checked;
+      writeFit(floorKey,mop?'mop':'');
+      trackEvent('fit_decision',{page_type:document.body.dataset.pageType||'guide',cta_position:mop?'floor_mop':'floor_vacuum'});
+    });
+    document.addEventListener('flowhome:fit',sync);
+    window.addEventListener('pageshow',sync);
+    sync();
+  }
+</script>
 <style>
   #floor-check{scroll-margin-top:100px;max-width:42rem;background:#ebf7f4;color:#15384c;border-radius:12px;padding:14px;margin:20px 0 10px}
   legend{font-weight:740;background:#ebf7f4;border-radius:8px;padding:4px 8px}

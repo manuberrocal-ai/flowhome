@@ -460,3 +460,11 @@ test('a held, disabled or canceled retailer control cannot count as a store visi
   assert.equal(browser.dataLayer.at(-1).product_slug,'blink-outdoor-4');
   assert.equal(browser.listeners.filter(e=>e.name==='click').length,1);
 });
+
+test('fit decisions accept only known interactions and never raw answers',()=>{
+  const params={page_type:'product',product_slug:'switchbot-blind-tilt',cta_position:'blind_owned'};
+  assert.deepEqual(analytics.sanitizeEvent('fit_decision',params),params);
+  for(const other of [{cta_position:'unclear free text'},{product_slug:'unknown'},{cap:50},{measurement:8.5},{cta_position:null}]){
+    assert.equal(analytics.sanitizeEvent('fit_decision',{...params,...other}),null);
+  }
+});

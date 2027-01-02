@@ -4,9 +4,9 @@
 .home-shop [data-resuming=single] .decision-columns{grid-template-columns:1fr}
 .home-shop [data-resuming=pair] .decision-pair{grid-area:1/1}
 .home-shop .resume-decision {border:1px solid #b2d7ce;background:linear-gradient(140deg,#e2f5ef,#f1f5f1);border-radius:18px;padding:clamp(16px,2vw,26px)}
-.home-shop .resume-decision span{display:block;font-size:.77rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#08645d}
+.home-shop .resume-decision span{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#08645d}
 .home-shop .resume-decision strong{display:block;font-size:clamp(1.2rem,1.6vw,1.5rem);line-height:1.15;letter-spacing:-.033em;margin:.55em 0}
-.home-shop .resume-decision p{font-size:.96rem;max-width:66ch;line-height:1.48}
+.home-shop .resume-decision p{font-size:.9375rem;max-width:66ch;line-height:1.48}
 .home-shop .resume-decision a {color:#00645a;font-weight:700;display:inline-flex;align-items:center;min-height:44px; margin:8px 14px 0 0}
 .home-shop .resume-decision a:first-of-type{color:#fff;background:#00665d;padding:.5em 1em;border-radius:30px}
 @media(max-width:840px){
@@ -17,7 +17,7 @@
    the three slide targets stay in the same place as the story changes. */
 .feature-stories[data-v20] .story-purpose {
   position:absolute; z-index:2; left:var(--edge); top:32px; pointer-events:none;
-  font-size:clamp(1.12rem,1.56vw,1.4rem); font-weight:560; letter-spacing:-.035em;
+  font-size:clamp(1.12rem,1.56vw,1.4rem); font-weight:600; letter-spacing:-.035em;
   line-height:1.18; color:#fff; text-shadow:0 1px 10px #001323b3;
 }
 .story-purpose em {font:italic 1.09em Georgia,serif;color:var(--foam)}
@@ -71,6 +71,6 @@
   .home-shop[data-v20] .family-index{padding-top:13px}
   .home-shop[data-v20] .path-toggle {margin:0 0 9px}
   .home-shop[data-v20] .family-index .decision-title h2{font-size:clamp(1.16rem,5.15vw,1.6rem);max-width:none}
-  .home-shop[data-v20] .family-index .decision-title a{font-size:.86rem}
+  .home-shop[data-v20] .family-index .decision-title a{font-size:.875rem}
 }
-@media(max-width:350px){.feature-stories[data-v20] .story-purpose{font-size:.88rem}}
+@media(max-width:350px){.feature-stories[data-v20] .story-purpose{font-size:.875rem}}

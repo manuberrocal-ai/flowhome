@@ -1,6 +1,4 @@
 /* The first store action and the full estimate travel together on small screens. */
-/* Keep the next target still when the browser brings a control into view. */
-html:has(.setup-studio) {scroll-behavior:auto}
 .setup-studio :is(button,input,select,a) {scroll-margin-block:88px 24px}
 .setup-studio :is([data-air-interest],[data-hub-toggle],.studio-products a):focus-visible {
   outline:3px solid #1264a7;outline-offset:3px;

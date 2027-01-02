@@ -37,8 +37,8 @@ test('brand restoration preloads swapped Latin-only self-hosted fonts and preser
   assert.match(layout, /import ['"]\.\.\/styles\/global\.css['"]/);
   assert.match(layout, /import interLatinUrl from ['"]@fontsource-variable\/inter\/files\/inter-latin-wght-normal\.woff2\?url['"]/);
   assert.match(layout, /import plusJakartaLatinUrl from ['"]@fontsource-variable\/plus-jakarta-sans\/files\/plus-jakarta-sans-latin-wght-normal\.woff2\?url['"]/);
-  assert.match(layout, /<link rel="preload" as="font" href=\{interLatinUrl\} type="font\/woff2" crossorigin \/>/);
-  assert.match(layout, /<link rel="preload" as="font" href=\{plusJakartaLatinUrl\} type="font\/woff2" crossorigin \/>/);
+  assert.match(layout, /<link rel="preload" as="font" href=\{interLatinUrl\} type="font\/woff2" crossorigin media="\(min-width: 768px\)" \/>/);
+  assert.match(layout, /<link rel="preload" as="font" href=\{plusJakartaLatinUrl\} type="font\/woff2" crossorigin media="\(min-width: 768px\)" \/>/);
   assert.doesNotMatch(layout, /fonts\.(?:googleapis|gstatic)\.com|GoogleTranslate/);
   assert.match(pkg, /"@fontsource-variable\/inter": "\^5\.3\.0"/);
   assert.match(pkg, /"@fontsource-variable\/plus-jakarta-sans": "\^5\.3\.0"/);
@@ -46,6 +46,7 @@ test('brand restoration preloads swapped Latin-only self-hosted fonts and preser
   assert.match(css, /@font-face\s*\{[\s\S]*font-family:\s*"Plus Jakarta Sans Variable"[\s\S]*font-display:\s*swap[\s\S]*font-weight:\s*200 800[\s\S]*url\(@fontsource-variable\/plus-jakarta-sans\/files\/plus-jakarta-sans-latin-wght-normal\.woff2\)[\s\S]*unicode-range:\s*U\+0000-00FF/);
   assert.match(css, /--font-sans:\s*"Inter Variable"/);
   assert.match(css, /--font-heading:\s*"Plus Jakarta Sans Variable"/);
+  assert.match(css, /@media screen and \(max-width: 767px\)\s*\{\s*:root\s*\{\s*--font-sans: Arial, sans-serif;\s*--font-heading: Arial, sans-serif;/);
   for (const sourceText of [css, layout, header, footer, seo]) assert.doesNotMatch(sourceText, /fonts\.(?:googleapis|gstatic)\.com|GoogleTranslate/);
   for (const sourceText of [header, footer]) {
     assert.match(sourceText, /src="\/images\/flowhome-logo\.png"/);

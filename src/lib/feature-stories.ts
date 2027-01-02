@@ -9,6 +9,13 @@ export function setupStories(root:HTMLElement){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   if(slides.length<2 || slides.length!==choices.length)return;
 
+  const prepareArt = (index: number) => {
+    const slide = slides[index];
+    if (slide.dataset.artReady) return;
+    slide.dataset.artReady = 'true';
+    slide.querySelector('img')!.loading = 'eager';
+  };
+  slides[0].dataset.artReady = 'true';
   let current=0;
   let timer:number|undefined;
   let visible=false,hover=false,finished=0;
@@ -23,11 +30,12 @@ export function setupStories(root:HTMLElement){
   function schedule(){
     window.clearTimeout(timer);
     progress?.cancel();
-    const run=playing && visible && !hover && !document.hidden && !consentBanner?.offsetHeight;
+    const run=playing && visible && !hover && !document.hidden && (!consentBanner || consentBanner.hidden);
     toggle.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
     toggle.dataset.paused=String(!playing);
     root.dataset.running=String(run);
     if(!run)return;
+    prepareArt((current + 1) % slides.length);
     if(!reduce.matches)progress=choices[current].querySelector('i')?.animate(
       [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration,fill:'forwards'});
     timer=window.setTimeout(()=>{
@@ -42,8 +50,10 @@ export function setupStories(root:HTMLElement){
   function display(next:number,user=true){
     if(user)playing=false;
     const index=(next+slides.length)%slides.length;
+    prepareArt(index);
     const previous=slides[current];
     if(current!==index && (user || available(index))){
+      root.dataset.changed = 'true';
       current=index;
       const slide=slides[current];
       previous.inert=true;
@@ -55,7 +65,11 @@ export function setupStories(root:HTMLElement){
     }else if(!available(index))playing=false;
     schedule();
   }
-  choices.forEach((b,i)=>b.addEventListener('click',()=>display(i)));
+  choices.forEach((b,i)=>{
+    b.addEventListener('pointerenter',()=>prepareArt(i),{once:true});
+    b.addEventListener('focus',()=>prepareArt(i),{once:true});
+    b.addEventListener('click',()=>display(i));
+  });
   for(const arrow of root.querySelectorAll<HTMLButtonElement>('[data-step]')){
     arrow.addEventListener('click',()=>display(current+Number(arrow.dataset.step)));
   }

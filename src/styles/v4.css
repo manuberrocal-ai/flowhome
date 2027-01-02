@@ -37,7 +37,7 @@ main .existing-echo { background:#e5f1ed !important; border-left:4px solid var(-
 .editorial-return { padding:22px; }
 main .catalog-intro,main .alexa-guide-intro,main .editorial-compare-hero { padding:20px; border-radius:12px; }
 main .editorial-compare-hero h1 { font-size:2rem; }
-main .editorial-compare-hero > p { font-size:.94rem; }
+main .editorial-compare-hero > p { font-size:.9375rem; }
 }
 
 main :is(.product-card,.premium-card) { box-shadow:var(--fh-card-depth); }
