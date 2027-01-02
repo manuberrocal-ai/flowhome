@@ -1,0 +1,43 @@
+name: Commercial source checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 12 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: flowhome-commercial-access
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'manuberrocal-ai/flowhome' && github.ref == 'refs/heads/main' && vars.FLOWHOME_COMMERCE_CHECKS == 'true' && vars.FLOWHOME_DAILY_KILL_SWITCH != 'true'
+    environment: flowhome-commercial
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check source boundaries offline
+        run: node --test test/commercial-access.test.mjs
+      - name: Check feed readiness without publishing product data
+        env:
+          FLOWHOME_READ_CJ: ${{ vars.FLOWHOME_READ_CJ }}
+          CJ_COMPANY_ID: ${{ secrets.CJ_COMPANY_ID }}
+          CJ_WEBSITE_ID: ${{ secrets.CJ_WEBSITE_ID }}
+          CJ_REPORT_TOKEN: ${{ secrets.CJ_REPORT_TOKEN }}
+          FLOWHOME_READ_AMAZON: ${{ vars.FLOWHOME_READ_AMAZON }}
+          AMAZON_CREATORS_CLIENT_ID: ${{ secrets.AMAZON_CREATORS_CLIENT_ID }}
+          AMAZON_CREATORS_CLIENT_SECRET: ${{ secrets.AMAZON_CREATORS_CLIENT_SECRET }}
+          AMAZON_CREATORS_VERSION: '3.1'
+          AMAZON_PARTNER_TAG: flowhomedev-20
+          AMAZON_US_VERIFIED_RULES: ${{ secrets.AMAZON_US_VERIFIED_RULES }}
+          FLOWHOME_READ_IMPACT: ${{ vars.FLOWHOME_READ_IMPACT }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          IMPACT_US_VERIFIED_RULES: ${{ secrets.IMPACT_US_VERIFIED_RULES }}
+        run: node scripts/cloud/commercial-access.mjs
