@@ -7,7 +7,7 @@ const devices = ['voice','bedside','air','lock','doorbell'];
 <div class="studio-stage">
   <div class="studio-photo">
     {rooms.map(room=><img data-studio-photo={room}
-      loading={room==='bedroom'?'eager':'lazy'} fetchpriority="low" decoding="async" width="1200" height="800" draggable="false"
+      loading="lazy" fetchpriority="low" decoding="async" width="1200" height="800" draggable="false"
       sizes="(min-width: 940px) 56vw, 100vw"
       srcset={'/images/editorial/'+room+'-640.webp 640w, /images/editorial/'+room+'-1200.webp 1200w'}
       src={'/images/editorial/'+room+'-1200.webp'} alt="" hidden={room!=='bedroom'}/>)}

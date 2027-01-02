@@ -1,5 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import { stories, coverSizes, coverWidths } from '../lib/cover-stories';
 import '../styles/v4-room.css';
 import '../styles/room-depth.css';
 import '../styles/v8.css';
@@ -32,6 +34,8 @@ import '../styles/v20-home.css';
 import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
+const firstCover = stories[0].image;
+const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'webp', quality: 83 });
 const products = await getCollection('products');
 const picks = rooms.flatMap(room => room.items);
 const first = picks[0];
@@ -60,7 +64,8 @@ const needs = [
   { label: 'Control a room by voice', href: '/best/best-alexa-smart-home-devices/', icon: 'voice' },
 ];
 ---
-<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy.">
+<BaseLayout title="Choose Smart Home Devices for Your Needs | FlowHome" description="Explore smart home devices room by room. Compare blind motors, lighting, cameras and robot vacuums, then check what fits before you buy."
+  preloadImage={cover.src} preloadImageSrcset={cover.srcSet.attribute} preloadImageSizes={coverSizes}>
   <RecentSetup />
   <nav aria-label="Quick setup checks" class="quick-setup">
     <a href="/plans/front-door/" data-fh-track="compare_open" data-cta-position="home_porch_check">
@@ -395,7 +400,9 @@ const needs = [
       all('[data-tasks]').forEach(el => el.hidden = el !== group);
       photos.forEach(el => {
         el.hidden = el.dataset.photo !== id;
-        if (!el.hidden) el.loading = 'eager';
+        // The initial selection is below the fold. A direct visit or an
+        // explicit choice gets priority without competing with the cover.
+        if (!el.hidden && (announce || location.hash === '#explore-rooms')) el.loading = 'eager';
       });
       photoState();
       tasks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roomChoice === key)));

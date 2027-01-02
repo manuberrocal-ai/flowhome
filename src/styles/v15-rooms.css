@@ -7,15 +7,15 @@
   display:flex; align-items:center; justify-content:space-between; gap:8px;
   grid-column:1/-1; margin:0 0 19px; order:0;
 }
-.home-shop .room-intro h2 { margin:0; font-size:clamp(1.85rem,3.1vw,2.97rem); line-height:1.1; color:#0a2739; font-weight:720; letter-spacing:-.054em; }
+.home-shop .room-intro h2 { margin:0; font-size:clamp(1.85rem,3.1vw,2.97rem); line-height:1.1; color:#0a2739; font-weight:700; letter-spacing:-.054em; }
 .home-shop .room-intro a { display:inline-flex; text-decoration:none; font-size:1rem; align-items:center; gap:12px; min-height:44px; font-weight:700; color:#00675e; }
-.room-intro a span { font-size:1.28rem; }
+.room-intro a span { font-size:1.25rem; }
 .home-shop .v14 .room-picker { grid-column:1/-1; gap:16px; margin:0 0 24px; order:0; }
 .home-shop .v14 .room-picker button {
   isolation:isolate; position:relative; overflow:hidden; border:none; border-radius:12px;
   height:clamp(130px,12vw,180px); justify-content:space-between; flex-direction:row;
   align-items:flex-end; padding:0 20px 19px; color:#fff; font-size:clamp(1.06rem,1.55vw,1.45rem);
-  letter-spacing:-.03em; font-weight:680; background:#0a2030; box-shadow:none; gap:10px;
+  letter-spacing:-.03em; font-weight:700; background:#0a2030; box-shadow:none; gap:10px;
 }
 .home-shop .v14 .room-picker button::before {
   position:absolute; inset:0; z-index:-1; content:"";
@@ -38,10 +38,10 @@
   padding:clamp(18px,2.4vw,36px); justify-content:center; border-radius:14px 0 0 14px;
 }
 .home-shop .v14 .v4-room-stage { border-radius:0 14px 14px 0; overflow:hidden; }
-.home-shop .room-question { font-size:clamp(2rem,3.35vw,3.25rem); font-weight:670; line-height:1.06; letter-spacing:-.05em; color:#fffcf5; margin:0; }
+.home-shop .room-question { font-size:clamp(2rem,3.35vw,3.25rem); font-weight:700; line-height:1.06; letter-spacing:-.05em; color:#fffcf5; margin:0; }
 .home-shop .room-question em { display:block; color:#99f1df; font:italic 1.15em/1.02 Georgia,serif; }
 .home-shop .v14.v4-room-explorer .v4-room-copy .v4-task-picker { margin-block:24px 16px; }
-.home-shop .v14.v4-room-explorer .v4-room-copy .v4-lead { font-size:.93rem; margin-top:16px; }
+.home-shop .v14.v4-room-explorer .v4-room-copy .v4-lead { font-size:.9375rem; margin-top:16px; }
 .home-shop .v14 .v4-decision-dock { border-radius:11px; box-shadow:0 8px 25px #041b2a38; }
 .home-shop .v14 .v4-decision-dock .selection-action a,
 .home-shop .v14 .v4-decision-dock .selection-action .studio-launch:not([hidden]),
@@ -82,7 +82,7 @@
 @media(max-width:600px){
   .home-shop .v4-room-explorer.v14 { margin-top:24px; }
   .home-shop .room-intro h2 { font-size:clamp(1.3rem,6.1vw,1.8rem); }
-  .home-shop .room-intro a { font-size:.8rem; gap:4px; }
+  .home-shop .room-intro a { font-size:.8125rem; gap:4px; }
   .home-shop .v14 .room-picker { gap:6px; }
   .home-shop .v14 .room-picker button { height:104px; justify-content:center; padding:8px 2px 13px; font-size:clamp(.76rem,3.3vw,.96rem); border-radius:9px; }
   .home-shop .v14 .room-picker button span { flex-direction:column; gap:5px; }
@@ -91,5 +91,5 @@
   .home-shop .v14 .room-picker .room-icon { display:block; width:22px; height:22px; }
   .home-shop .guide-links { gap:0 12px; }
   .home-shop .guide-links a { padding-block:11px; }
-  .home-shop .guide-links a strong { font-size:.98rem; }
+  .home-shop .guide-links a strong { font-size:1rem; }
 }
