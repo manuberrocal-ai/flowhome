@@ -161,6 +161,10 @@ const navItems = [
             </button>
             <div class="mobile-submenu" id={`mobile-submenu-${item.label.toLowerCase()}`} inert>
               <a href={item.href} class="mobile-submenu-link font-bold text-slate-900">{item.featured}</a>
+              {item.href==='/products/' && <>
+                <a href="/plans/front-door/" class="mobile-submenu-link">Watch my porch</a>
+                <a href="/product/meross-smart-garage-door-opener/#garage-check" class="mobile-submenu-link">Check my garage</a>
+              </>}
               {item.children.map((child) => <a href={child.href} class="mobile-submenu-link" aria-current={currentPage(child.href)}><svg class="menu-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d={icons[child.label] ?? icons[item.label]} /></svg>{child.label}</a>)}
             </div>
           </div>

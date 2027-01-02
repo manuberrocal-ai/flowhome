@@ -114,16 +114,21 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
           </div>
           {index === 0 && products.some(p => hubChoice(p.data)) &&
             <a class="mt-3 inline-flex min-h-11 items-center font-bold text-teal-800 underline underline-offset-4" href={hubGuidePath+'#hub-picker'}>Already own devices? Choose a hub →</a>}
-          {index === 0 && <label class="block mt-4 font-bold">Your situation (optional)
+          {index === 0 && <label class="block mt-4 font-bold">Room or project (optional)
             <select id="quiz-space" class="block mt-1 rounded-xl border p-3 w-full">
-              <option value="">Any room</option><option value="rental">Rental · no permanent changes</option>
-              <option value="echo">I already own an Echo</option><option value="lamp">Table lamp</option>
+              <option value="">Any room</option><option value="rental" hidden>Rental · no permanent changes</option>
+              <option value="echo" hidden>I already own an Echo</option><option value="lamp">Table lamp</option>
               <option value="blinds">Automate existing blinds</option>
               <option value="movie" data-guide="/best/best-smart-lighting-for-room-control/" data-tip="Ambient light only. Check the bulb socket and bridge.">Movie night lighting</option>
               {products.some(p=>p.data.catalogActive&&garageAvailable(p.data)) &&
                 <option value="garage" data-guide={garagePath} data-tip="Check your garage motor and any required accessory before ordering.">Existing garage door opener</option>}
               {situations.map(([key,label,tip])=><option value={key} data-guide={roomGuides.get(key)} data-tip={tip}>{label}</option>)}
             </select></label>}
+          {index===0 && <div class="setup-facts">
+            <label><input type="checkbox" id="renting" />I rent and need removable devices</label>
+            <label><input type="checkbox" id="own-echo" />I have an Echo and want to use it</label>
+          </div>}
+          {index===2 && <p class="mt-3 text-sm text-teal-900">If we can’t verify a price, you can still save the model and check the store against your limit.</p>}
         </fieldset>
       ))}
       <div class="quiz-navigation mt-6 flex flex-wrap items-center gap-3">
@@ -140,6 +145,10 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       </div>
       <div id="quiz-steps" hidden class="hidden flex-wrap gap-2 my-3"></div>
       <p id="quiz-limits" hidden></p>
+      <div class="setup-facts">
+        <button type="button" id="remember-setup">Save setup on this browser</button>
+        <span role="status" id="setup-note">30 days · You can forget it anytime.</span>
+      </div>
       <p id="quiz-limit-error" hidden role="alert" tabindex="-1" class="mt-2 text-sm font-bold text-amber-900">This tab can’t carry your preferences. Check browser storage or edit your answers before continuing.</p>
       <p id="quiz-results-summary" class="mt-2 max-w-2xl text-sm leading-5 text-slate-600"></p>
       <div id="quiz-revert" hidden><span></span><button type="button">Undo</button></div>
@@ -179,6 +188,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     import { cameraChoices,cameraSummary,fitsCamera } from '../lib/quiz-camera';
     import {comparisonUrl,makeShortlist} from '../lib/compare-scope';
     import { bindQuizHandoff } from '../lib/shopping-limits-bar';
+    import {rememberSetup} from '../lib/saved-setup';
     import { describeLimits,limitsFromQuiz,saveLimits } from '../lib/shopping-limits';
     import { garagePath as motorCheck, isGarageKit } from '../lib/garage-fit';
     import { acceptsQuizSpace, matchesQuizSpace, fitGaps, createInitialQuizState, getExtraPriorityNotice, getQuizEcosystemNotice, getQuizCompatibilitySignals, getRecommendationReasons, isCompleteQuizState, parseQuizState, selectRecommendationResult, serializeQuizState } from '../lib/quiz-recommend';
@@ -249,6 +259,15 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     bindQuizHandoff(()=>store.getNamespace(),()=>!results.hidden && isCompleteQuizState(state),quizLimits,limitError);
     const space = requiredElement<HTMLSelectElement>('#quiz-space');
     const cameraPanel=requiredElement<HTMLDetailsElement>('#camera-requirements');
+    const rentalBox=requiredElement<HTMLInputElement>('#renting');
+    const echoBox=requiredElement<HTMLInputElement>('#own-echo');
+    const facts=()=>[rentalBox.checked?'Rental':'',echoBox.checked?'Own Echo':''].filter(Boolean);
+    const remember=requiredElement<HTMLButtonElement>('#remember-setup');
+    const rememberNote=requiredElement<HTMLElement>('#setup-note');
+    remember.addEventListener('click',()=>{
+      rememberNote.textContent=rememberSetup(store.getNamespace(),answerParams())
+        ?'Saved for 30 days. Resume it from your list.':'Could not save. Check your browser storage.';
+    });
     const cameraPower=requiredElement<HTMLSelectElement>('#camera-power');
     const cameraLocation=requiredElement<HTMLSelectElement>('#camera-location');
     const cameraLocal=requiredElement<HTMLInputElement>('#camera-local');
@@ -266,6 +285,8 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       const params=new URLSearchParams(location.search);
       space.value = params.get('space') ?? '';
       if (space.selectedIndex < 0) space.value = '';
+      rentalBox.checked=params.get('rental')==='yes'||space.value==='rental';
+      echoBox.checked=params.get('echo')==='yes'||space.value==='echo';
       const camera=cameraChoices(params);
       cameraPower.value=camera.power;
       cameraLocation.value=camera.placement;
@@ -278,6 +299,8 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     const contextNotice = requiredElement<HTMLElement>('#quiz-context-notice');
     space.addEventListener('change', () => {
       contextNotice.hidden = true;
+      if(space.value==='rental')rentalBox.checked=true;
+      if(space.value==='echo')echoBox.checked=true;
       syncOptions();
       updateUrl();
     });
@@ -292,10 +315,21 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
     const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => htmlEscapes[character] ?? '');
     const price = (value: unknown) => `$${Number(value || 0).toFixed(2)}`;
-    const updateUrl = () => {
+    const answerParams = () => {
       const params=new URLSearchParams(serializeQuizState(state));
       if(space.value)params.set('space',space.value);
       if(space.value==='camera')for(const [key,value] of Object.entries(preferences()))if(value)params.set(key,value);
+      if(rentalBox.checked)params.set('rental','yes');
+      if(echoBox.checked)params.set('echo','yes');
+      return params;
+    };
+    for(const box of [rentalBox,echoBox])box.addEventListener('change',()=>{
+      if((space.value==='rental'&&!rentalBox.checked)||(space.value==='echo'&&!echoBox.checked))space.value='';
+      syncOptions();updateUrl();
+    });
+    const updateUrl = () => {
+      rememberNote.textContent='30 days · You can forget it anytime.';
+      const params=answerParams();
       history.replaceState({quiz:state},'',location.pathname+(params.size?'?'+params:''));
     };
     cameraPanel.addEventListener('change',()=>{syncCamera();updateUrl()});
@@ -320,13 +354,16 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         budgetChoices.prepend(option);
       }
       if(!state.budget)budgetChoices.querySelector('[data-custom-price]')?.remove();
+      // Keep an existing Echo as equipment when the visitor switches projects.
+      // Entertainment alone defaults to speakers unless the visitor owns one.
+      if(echoBox.checked && state.goal==='entertainment' && (!space.value || space.value==='rental'))space.value='echo';
       const dockSetup=state.goal==='cleaning';
       for(const label of stepEls[3].querySelectorAll('label')){
         const input=label.querySelector('input');
         const title=label.querySelector<HTMLElement>('[data-heading]')!;
         const help=label.querySelector<HTMLElement>('[data-description]')!;
         const dock=dockSetup && input?.value==='light-setup';
-        const rental=space.value==='rental';
+        const rental=rentalBox.checked;
         const guided=rental && input?.value==='light-setup';
         const expanded=rental && input?.value==='advanced';
         title.textContent=dock?'I can set up a charging dock':guided?'Guided setup is OK':expanded?'Any removable setup':title.dataset.heading!;
@@ -380,7 +417,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       const info=dockFit(p);
       const brief=p.brief as ReturnType<typeof buyingBrief>;
       const role=documentedRole(p,state.ecosystem);
-      const rental=space.value==='rental'?rentalFit(p):null;
+      const rental=rentalBox.checked?rentalFit(p):null;
       const detail=isGarageKit(p)?'Check the motor first. Budget for any required accessory and installation.':
         info?'Leave '+info.front+' clear in front. '+info.check:
         rental?.kind==='shelf' && state.ecosystem==='open'?'Use the Tapo app and 2.4 GHz Wi-Fi. Plan storage separately.':
@@ -392,6 +429,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         ${rental && rental.kind!=='basic' && !info?'<p>'+escapeHtml(rental.tip)+'</p>':''}
         <p>${escapeHtml(detail)}</p>
         <p class="quiz-price-note">Price unverified</p>
+        <button type="button" data-quiz-save data-pending="yes" class="pending-save" data-slug="${slug}" aria-pressed="${store.hasItem(p.slug)}" aria-label="Save for a price check · ${escapeHtml(p.name)}">${store.hasItem(p.slug)?'Saved · Remove':'Save to check later'}</button>
         ${p.brand==='SwitchBot'?`<div data-price-check="${slug}"></div>`:''}
         ${link?`<a class="quiz-check-now" href="${escapeHtml(p.amazonUrl)}" target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" data-fh-amazon-cta data-product-slug="${slug}" data-category="${escapeHtml(p.category)}" data-cta-position="quiz_price_check" aria-label="${isSearchOnly(p)?'Search Amazon':'Check price on Amazon'} for ${escapeHtml(p.name)}">${isSearchOnly(p)?'Search Amazon':'Check price on Amazon'} ↗</a>`:''}
         <a class="quiz-fit-detail" href="${isGarageKit(p)?motorCheck:camera || '/product/'+encodeURIComponent(p.slug)+'/#installation-checks'}">${isGarageKit(p)?'Check my garage motor':camera?'Plan power and recording':'Check setup and package'}</a>
@@ -409,7 +447,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         const productUrl = `/product/${encodeURIComponent(product.slug)}/`;
         const saved = store.hasItem(product.slug);
         const dock=dockFit(product);
-        const rental=space.value==='rental'?rentalFit(product):null;
+        const rental=rentalBox.checked?rentalFit(product):null;
         const camera=cameraLink(product,state.ecosystem);
         return `<article class="quiz-result-card flex h-full flex-col rounded-[1.6rem] border border-slate-200 bg-slate-50 p-4 shadow-sm">
           <a href="${productUrl}" class="block"><img loading="lazy" decoding="async" src="${escapeHtml(product.thumb)}" width="92" height="92" class="float-right ml-2 rounded-xl" alt="Model illustration" /><p class="text-[11px] font-black uppercase tracking-[0.18em] text-blue-700">${escapeHtml(product.brand)}</p><h3 class="mt-1 text-base font-black leading-snug text-slate-950">${escapeHtml(product.name)}</h3></a>
@@ -433,13 +471,16 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         </article>`;
       }).join('');
       showPriceChecks(cards);
+      bindSave(cards,recommendations);
+    }
+    function bindSave(cards:HTMLElement,recommendations:QuizProduct[]){
       cards.querySelectorAll<HTMLButtonElement>('[data-quiz-save]').forEach((button) => button.addEventListener('click', () => {
         const product = recommendations.find((item) => item.slug === button.dataset.slug);
         if (!product) return;
         const existed = store.hasItem(product.slug);
         store.toggle({ asin: product.asin, slug: product.slug, name: product.name, image: product.image, url: `/product/${product.slug}/` });
-        if (!existed && store.hasItem(product.slug)) trackEvent('list_add',{product_slug:product.slug,category:product.category,page_type:'quiz',cta_position:'quiz_result'});
-        cards.querySelector<HTMLButtonElement>(`[data-slug="${CSS.escape(product.slug)}"]`)?.focus({preventScroll:true});
+        if (!existed && store.hasItem(product.slug)) trackEvent('list_add',{product_slug:product.slug,category:product.category,page_type:'quiz',cta_position:button.dataset.pending?'quiz_price_check':'quiz_result'});
+        (cards.isConnected===false?results:cards).querySelector<HTMLButtonElement>(`[data-slug="${CSS.escape(product.slug)}"]`)?.focus({preventScroll:true});
       }));
     }
     document.addEventListener('flowhome:retail-rendered',()=>{
@@ -454,6 +495,8 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       const goal = state.goal;
       const poolFor = (context:string) => liveCatalog.read()
         .filter(p=>matchesQuizSpace(p,goal,context))
+        .filter(p=>!rentalBox.checked || !!rentalFit(p))
+        .filter(p=>!echoBox.checked || matchesQuizSpace(p,goal,'echo'))
         .filter(p=>context!=='camera'||fitsCamera(p,preferences()))
         .map(p=>({...p,retailerOffer:offerFor(p)}));
       const pool = poolFor(space.value);
@@ -463,7 +506,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
       const limits=quizLimits();
       const active=requiredElement<HTMLElement>('#quiz-limits');
       const cameraLabel=space.value==='camera'?cameraSummary(preferences()):'';
-      active.textContent=[cameraLabel,limits?describeLimits(limits):''].filter(Boolean).join(' · ');
+      active.textContent=[...facts(),space.value==='lamp'?'Table lamp':'',cameraLabel,limits?describeLimits(limits):''].filter(Boolean).join(' · ');
       active.hidden=!active.textContent;
       limitError.hidden=true;
       requiredElement<HTMLElement>('#quiz-follow-up').hidden=!count;
@@ -580,6 +623,23 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
         const priceList=document.createElement('div');
         priceList.className='quiz-price-list';
         priceList.innerHTML=checks.map(priceCard).join('');
+        bindSave(priceList,checks);
+        if(checks.length>1){
+          const comparison=document.createElement('details');
+          comparison.className='pending-compare';
+          const header=document.createElement('summary');
+          header.textContent='Compare setup requirements';
+          comparison.append(header);
+          for(const candidate of checks as QuizProduct[]){
+            const brief=candidate.brief as ReturnType<typeof buyingBrief>;
+            const name=document.createElement('strong');
+            name.textContent=String(candidate.name);
+            const info=document.createElement('p');
+            info.textContent=[brief.effort,brief.pack,brief.skip].filter(Boolean).join(' ');
+            comparison.append(name,info);
+          }
+          priceList.append(comparison);
+        }
         showPriceChecks(priceList);
         route.prepend(priceList);
       }
@@ -720,6 +780,7 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     });
     requiredElement<HTMLDetailsElement>('#quiz-more').addEventListener('toggle', e=>{if ((e.target as HTMLDetailsElement).open) trackEvent('quiz_expand',{page_type:'quiz'});});
     requiredElement('#quiz-restart').addEventListener('click',()=>{
+      rentalBox.checked=echoBox.checked=false;
       if(saveLimits(store.getNamespace()))document.dispatchEvent(new Event('flowhome:limits'));
     });
     requiredElement<HTMLButtonElement>('#quiz-restart').addEventListener('click', () => { undo=null; resetQuizCompletionDedupe(); space.value=''; contextNotice.hidden=true; state = createInitialQuizState(); step = 1; quizStarted = false; results.hidden = true; results.classList.add('hidden'); form.hidden = false; form.classList.remove('hidden'); syncOptions(); showStep(true); updateUrl(); });
@@ -747,10 +808,20 @@ const inputNames = ['quiz-goal', 'quiz-ecosystem', 'quiz-budget', 'quiz-installa
     window.addEventListener('pageshow',checkExpiry);
     setInterval(checkExpiry,1000);
     syncOptions();
-    if (isCompleteQuizState(state)) renderResults(false);
+    if (isCompleteQuizState(state)) renderResults(false,true,new URLSearchParams(location.search).get('resume')==='1');
     else showStep();
   </script>
   <style>
+    .setup-facts{display:flex;align-items:center;flex-wrap:wrap;gap:0 16px;margin-top:8px;font-size:.9rem;color:#174257}
+    .setup-facts label,.setup-facts button{display:flex;align-items:center;min-height:44px;gap:9px;cursor:pointer}
+    .setup-facts input{width:18px;height:18px;accent-color:#00665c}
+    .setup-facts button{color:#006157;text-decoration:underline;font-weight:700}
+    #setup-note{font-size:.82rem}
+    :global(.pending-save){min-height:44px;width:100%;color:#00584f;font-weight:700;cursor:pointer;text-decoration:underline}
+    :global(.pending-save[aria-pressed=true]){background:#e4f6f2;border-radius:9px}
+    :global(.pending-compare){grid-column:1/-1;padding:4px 14px;background:#edf6f5;border-radius:10px}
+    :global(.pending-compare summary){min-height:44px;padding:12px 0;font-weight:700;cursor:pointer}
+    :global(.pending-compare p){margin:4px 0 16px}
     #camera-requirements{padding:0 .9rem;margin:0 0 1rem;background:#e8f5f3;border:1px solid #b4d9d5;border-radius:12px;color:#084c48;font-size:.91rem}
     #camera-requirements summary{font-weight:700;padding:.8rem 0;min-height:46px;cursor:pointer}
     #camera-requirements>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}

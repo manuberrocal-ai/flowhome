@@ -7,7 +7,8 @@ export { normalizeCatalogText };
 const aliases = new Map(Object.entries({
   'alexa speaker':'echo dot', 'alexa display':'echo show','echp':'echo',
   'vacuum cleaner':'robot vacuum', 'vacuum robot':'robot vacuum',
-  'light bulb':'bulb','smartplug':'smart plug','thermostat control':'thermostat',
+  'light bulb':'bulb','smart garage door opener':'garage door opener',
+  'smartplug':'smart plug','thermostat control':'thermostat',
   'turn on a lamp':'lamp','lamp timer':'lamp','ep 10':'ep10','apple home':'apple','home kit':'homekit','zig bee':'zigbee',
   'window covering':'window', 'window treatment':'window', 'robot cleaner':'robot vacuum',
   'door bell':'doorbell','doorbell camera':'video doorbell','doorbell with camera':'video doorbell',

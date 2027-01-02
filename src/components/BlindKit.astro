@@ -1,0 +1,39 @@
+<details class="blind-kit" data-package>
+  <summary>Alexa or remote? Hub required.</summary>
+  <fieldset>
+    <legend>How will you tilt the blinds?</legend>
+    <label><input type="radio" name="blind-control" value="nearby"/>Phone nearby</label>
+    <label><input type="radio" name="blind-control" value="remote"/>Alexa or away from home</label>
+    <label hidden data-owns-hub><input type="checkbox"/>I have a compatible hub</label>
+  </fieldset>
+  <p role="status">Allow one motor per blind. Check the kit contents before you order.</p>
+  <a href="/product/switchbot-hub-2/" hidden>Check Hub 2 requirements →</a>
+</details>
+<script>
+  const kit=document.querySelector<HTMLDetailsElement>('.blind-kit');
+  if(kit){
+    const owned=kit.querySelector<HTMLLabelElement>('[data-owns-hub]')!;
+    const note=kit.querySelector('p')!;
+    const next=kit.querySelector('a')!;
+    const update=()=>{
+      const choice=kit.querySelector<HTMLInputElement>('input[type=radio]:checked')?.value;
+      owned.hidden=choice!=='remote';
+      next.hidden=owned.hidden||owned.querySelector('input')!.checked;
+      if(choice)note.textContent='One motor per blind. '+(choice==='nearby'
+        ?'Use Bluetooth on your phone nearby. No hub needed for this control.'
+        : next.hidden?'Keep your hub. Confirm it supports Blind Tilt and the control you want.':'Include a compatible hub. Check the bundle before adding a separate Hub 2.');
+    };
+    kit.addEventListener('change',update);
+    window.addEventListener('pageshow',update);
+  }
+</script>
+<style>
+  .blind-kit{flex-basis:100%;color:#104753;font-size:.9rem;line-height:1.4}
+  summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 0}
+  details[open]{padding-bottom:.7rem}
+  fieldset{padding:.55rem .8rem;background:#ecf7f4;border-radius:10px}
+  legend{font-weight:700}
+  label:not([hidden]),a:not([hidden]){display:flex;align-items:center;gap:.6rem;min-height:44px;cursor:pointer}
+  input{width:18px;height:18px;accent-color:#00665c}
+  p{margin-top:.6rem}a{font-weight:700;text-decoration:underline}
+</style>

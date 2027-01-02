@@ -1,6 +1,7 @@
 import { canTransferAmazonAsin, completeAmazonSelection, getUniqueItemCount, getCartStore } from './cart-store.js';
 import { restoreDraft, reviewedDraft, saveDraft, restoreSource, copiedPlan, changedPlan } from './transfer-draft.js';
 import { getProductThumbnailSet } from './product-thumbnails.js';
+import { fitHold } from './fit-memory.ts';
 import { checkModel } from './shopping-guard.ts';
 import { isSearchOnly } from './amazon-options.ts';
 
@@ -226,7 +227,9 @@ export function setupCartPage() {
     if (!list) return;
     list.innerHTML = items.map((item) => {
       const eligibility = checkModel(item.slug);
-      const notice = eligibility.message ? `<div class="shopping-fit-note" data-saved-fit>
+      const hold=fitHold(item.slug);
+      const notice = hold ? `<div class="shopping-fit-note" data-saved-fit><strong>Saved · Check required</strong>${escapeHtml(hold.message)}
+        <a class="underline" href="${escapeHtml(hold.path)}">${escapeHtml(hold.action)}</a></div>` : eligibility.message ? `<div class="shopping-fit-note" data-saved-fit>
         ${eligibility.blocked ? '<strong>Saved for research · Not selected for checkout</strong> ' : ''}${escapeHtml(eligibility.message)}
         <button type="button" data-review-limits>Edit preferences</button></div>` : '';
       const productUrl = item.url || `/product/${item.slug}/`;
@@ -323,9 +326,11 @@ export function setupCartPage() {
     if (items.some(i=>choice.has(i.asin) && !valid(i))) pendingReview = true;
     render(items);
   };
+  document.addEventListener?.('flowhome:fit', recheckLimits);
   document.addEventListener?.('flowhome:limits', recheckLimits);
   document.addEventListener?.('flowhome:offers', recheckLimits);
   const cleanup = () => {
+    document.removeEventListener?.('flowhome:fit', recheckLimits);
     document.removeEventListener?.('flowhome:limits', recheckLimits);
     document.removeEventListener?.('flowhome:offers', recheckLimits);
     document.removeEventListener?.('flowhome:plan-copies',onPlanChange);

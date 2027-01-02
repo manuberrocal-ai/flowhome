@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import QuickModels from '../components/QuickModels.astro';
 import CompareTable from '../components/CompareTable.astro';
+import FloorCheck from '../components/FloorCheck.astro';
 import C120Choice from '../components/C120Choice.astro';
 import HubShortcuts from '../components/HubShortcuts.astro';
 import {hubComparison} from '../lib/hub-picker';
@@ -69,6 +70,7 @@ const breadcrumbSchema = generateBreadcrumbSchema(breadcrumbItems.map(({ name, u
     {pair ? <C120Choice pair={pair} title={title} /> : hubs ? <HubShortcuts choices={hubs} title={title} /> : <div class="editorial-compare-hero">
       <p class="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-100">FlowHome Compare</p>
       <h1 class="mt-3 break-words text-3xl font-extrabold sm:text-4xl md:text-5xl">{title}</h1>
+      {comparisonSlug==='roborock-q5-plus-vs-irobot-roomba-j7-plus' && <FloorCheck />}
       <p class="mt-4 max-w-3xl text-lg text-blue-50" data-quick-verdict>{takeaways[products[0].slug] || description}</p>
       <QuickModels products={orderedProducts} />
       <a class="inline-flex min-h-11 items-center mt-2 underline underline-offset-4 font-bold text-white" href="#comparison-table">Compare setup requirements ↓</a>

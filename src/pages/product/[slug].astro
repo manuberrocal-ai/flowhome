@@ -29,6 +29,7 @@ import RoomLink from '../../components/RoomLink.astro';
 import {roomDestination} from '../../lib/room-routes';
 import {isGarageKit} from '../../lib/garage-fit';
 import {lampFit, lampGuide} from '../../lib/lamp-fit';
+import BlindKit from '../../components/BlindKit.astro';
 import GarageCheck from '../../components/GarageCheck.astro';
 import { hubChoice, hubGuidePath } from '../../lib/hub-picker';
 import GarageGuide from '../../components/GarageGuide.astro';
@@ -161,7 +162,7 @@ const verifiedNotices = verifiedCompatibility.notices;
           <a href="/plans/automate-blinds/#window-types">Compare window types →</a>
         </div>}
         <div class="profile-shortcut">
-          <p class="pack-note" data-package>{brief.pack}</p>
+          {wandSource ? <BlindKit /> : <p class="pack-note" data-package>{brief.pack}</p>}
           <a class="editorial-button" href={data.affiliateUrl} target="_blank" rel="nofollow sponsored noopener" referrerpolicy="strict-origin" data-fh-amazon-cta data-product-slug={data.slug} data-category={data.category} data-cta-position="profile_first" aria-label={isSearchOnly(data)?'Search Amazon for Google Nest Hub (2nd gen)':undefined}>{isSearchOnly(data)?'Search Amazon':'Check price on Amazon'} ↗</a>
            <button type="button" class="model-save inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 hover:bg-slate-50"
              data-flow-cart-add data-asin={data.asin} data-slug={data.slug} data-product-slug={data.slug}
@@ -372,6 +373,7 @@ const verifiedNotices = verifiedCompatibility.notices;
   </article>
   <StickyCTA product={data} />
   <script>
+    import {readFit,writeFit,wandSlug} from '../../lib/fit-memory';
     import {compareReturn,wandResult} from './_buying-path';
     const profile=document.querySelector<HTMLElement>('.v9-profile')!;
     const compare=profile.querySelector<HTMLAnchorElement>('[data-compare-return]')!;
@@ -402,13 +404,14 @@ const verifiedNotices = verifiedCompatibility.notices;
       };
       function checkWand(){
         const status=wandResult(field.value);
-        note.textContent=messages[status];
+        const previous=status==='empty' && !!readFit(wandSlug);
+        note.textContent=previous?'Recheck the wand size to finish your setup.':messages[status];
         note.dataset.match=status;
-        const hold=status==='unlisted'||status==='invalid';
+        const hold=previous||status==='unlisted'||status==='invalid';
         plan.hidden=hold;
         document.body.toggleAttribute('data-wand-hold',hold);
         caution.hidden=!hold;
-        caution.querySelector('p')!.textContent=status==='unlisted'
+        caution.querySelector('p')!.textContent=previous?'Your last size needs checking.':status==='unlisted'
           ? field.value.trim().replace(',','.')+' mm isn’t a listed size.'
           : status==='invalid' ? 'Enter a valid diameter in mm.' : '';
         field.setAttribute('aria-invalid',String(status==='invalid'));
@@ -419,7 +422,12 @@ const verifiedNotices = verifiedCompatibility.notices;
         field.select();
       });
       wand.querySelector<HTMLElement>('[data-wand-field]')!.hidden=false;
-      field.addEventListener('input',checkWand);
+      field.addEventListener('input',()=>{
+        const state=wandResult(field.value);
+        writeFit(wandSlug,state==='invalid'||state==='unlisted'?state:'');
+        checkWand();
+      });
+      document.addEventListener('flowhome:fit',checkWand);
       window.addEventListener('pageshow',checkWand);
       checkWand();
     }

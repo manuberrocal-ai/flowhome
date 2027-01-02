@@ -135,6 +135,7 @@ const choices = p.mode==='camera'
 </BaseLayout>
 <script>
   import {wandResult} from '../product/_buying-path';
+  import {writeFit,readFit,wandSlug} from '../../lib/fit-memory';
   const input=document.querySelector<HTMLInputElement>('#diameter');
   const result=document.getElementById('fit-result');
   const offer=document.querySelector<HTMLElement>('#wand [data-plan-price="wand"]');
@@ -148,7 +149,8 @@ const choices = p.mode==='camera'
     const update=()=>{
       const status=wandResult(input.value);
       offer.hidden=status!=='listed';
-      result.textContent=messages[status];
+      if(status!=='empty')writeFit(wandSlug,status==='listed'?'':status);
+      result.textContent=status==='empty' && readFit(wandSlug)?'Recheck your previous measurement before ordering.':messages[status];
       input.setAttribute('aria-invalid',String(status==='invalid'||status==='unlisted'));
     };
     input.closest<HTMLElement>('[data-wand-input]')!.hidden=false;
