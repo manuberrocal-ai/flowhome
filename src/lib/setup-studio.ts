@@ -636,26 +636,22 @@ export function initStudio(root:HTMLElement) {
     el('h2').focus({preventScroll:true});
     root.scrollIntoView({block:'start',behavior:'instant'});
   }
-  document.querySelectorAll<HTMLElement>('[data-open-studio]').forEach(button=>{
-    button.hidden=false;
-    button.addEventListener('click',e=>{
-      e.preventDefault();
-      if(button.closest('.selection-action') && openFit(button.dataset.openStudio)){
-        button.querySelector('[data-launch-label]')!.textContent='Full setup';
-        return;
-      }
-      show(button.dataset.openStudio);
-      if(button.closest('.selection-action') && state.mode==='blinds'){
-        const options=el<HTMLElement>('[data-studio-title]');
-        options.scrollIntoView({block:'center',behavior:'instant'});
-        options.focus({preventScroll:true});
-      }
-    });
-  });
-  document.addEventListener('flowhome:lamp-choice',e=>{
+  function openFrom(button: HTMLElement) {
+    if(button.closest('.selection-action') && openFit(button.dataset.openStudio)){
+      button.querySelector('[data-launch-label]')!.textContent='Full setup';
+      return;
+    }
+    show(button.dataset.openStudio);
+    if(button.closest('.selection-action') && state.mode==='blinds'){
+      const options=el<HTMLElement>('[data-studio-title]');
+      options.scrollIntoView({block:'center',behavior:'instant'});
+      options.focus({preventScroll:true});
+    }
+  }
+  function setLamp(value: string) {
     Object.assign(state,switchTask(state,'lighting',drafts));
-    choose('lamp',(e as CustomEvent).detail);
-  });
+    choose('lamp',value);
+  }
   document.addEventListener('flowhome:offers',syncList);
   document.addEventListener('flowhome:limits',()=>{
     if(!limits)return;
@@ -780,4 +776,5 @@ export function initStudio(root:HTMLElement) {
   }
   window.addEventListener('hashchange',fromHash);
   fromHash();
+  return { openFrom, setLamp };
 }

@@ -1,7 +1,7 @@
 /* V19. The first choice is a household task. Browsing by model stays one tap away. */
 main .family-index [hidden] { display:none; }
 .family-index .path-toggle {display:flex;gap:1.35rem; margin-block:6px 16px; border-bottom:1px solid #cadad8;}
-.path-toggle button {min-height:44px;cursor:pointer; border-bottom:3px solid transparent; color:#476073;font-weight:640;font-size:.94rem}
+.path-toggle button {min-height:44px;cursor:pointer; border-bottom:3px solid transparent; color:#476073;font-weight:700;font-size:.9375rem}
 .path-toggle button[aria-pressed=true] {color:#006860; border-color:currentColor}
 .scene-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(7px,1vw,16px);}
 .family-index a.scene-tile {position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:start;justify-content:space-between;
@@ -20,7 +20,7 @@ main .family-index [hidden] { display:none; }
 @media(max-width:840px){
  .scene-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  .family-index a.scene-tile {min-height:113px;padding:10px;}
- .family-index .scene-tile strong {font-size:clamp(.82rem,3.64vw,1.05rem)}
+ .family-index .scene-tile strong {font-size:1rem}
  #home-power {padding:10px;gap:6px;}
  #home-power p {width:100%;font-size:.92rem}
  #home-power a {flex:1;font-size:.86rem;line-height:1.15;padding:6px;gap:5px}
@@ -29,6 +29,7 @@ main .family-index [hidden] { display:none; }
 @media(max-width:460px){
  .family-index .decision-title a {flex-shrink:0}
  .family-index .path-toggle {margin-block:2px 12px}
+ .family-index .scene-tile strong {font-size:.875rem}
  #home-power a {flex-direction:column}
  .family-index .scene-tile svg {width:27px;height:27px;padding:4px}
 }

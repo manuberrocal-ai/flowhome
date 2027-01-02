@@ -8,10 +8,7 @@ import RoomIcon from './RoomIcon.astro';
 import LockFit from './LockFit.astro';
 import StudioScene from './StudioScene.astro';
 import SwitchBotViewer from './SwitchBotViewer.astro';
-import '../styles/setup-studio.css';
-import '../styles/studio-shopping.css';
-import '../styles/room-shopping.css';
-import '../styles/purchase-path.css';
+import '../styles/studio-entry.css';
 import { accessories } from '../lib/home-plans';
 import { cameraId } from '../lib/camera-kit';
 import { documentedRole } from '../lib/buying-fit';
@@ -137,7 +134,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
         </div>
         <div class="room-current" hidden>
           <span class="room-picked"><span data-room-art aria-hidden="true"></span><span data-room-current></span></span>
-          <a data-room-spec target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
+          <a data-room-spec href="/products/" target="_blank" rel="noopener noreferrer nofollow">Check fit ↗</a>
           <small data-room-disclosure hidden>FlowHome may earn a commission from this link.</small>
         </div>
         <p class="studio-advice" data-advice aria-live="polite"></p>
@@ -274,25 +271,8 @@ const rows = Object.entries(devices).map(([id,slug])=>{
   .storage-card :global(svg){width:19px;height:19px;color:#00675f}
 </style>
 <script>
-  const studio=document.querySelector<HTMLElement>('#studio');
-  if(studio){
-    // Keep deep links synchronous with navigation. For a new visit, let the
-    // cover paint before loading the configurator and its gesture handlers.
-    let started=false;
-    const launch=()=>{
-      if(started)return;
-      started=true;
-      window.removeEventListener('hashchange',launch);
-      studio.closest('details')?.removeEventListener('toggle',launch);
-      void import('../lib/setup-studio').then(({initStudio})=>initStudio(studio));
-    };
-    if(location.hash || studio.closest('details')?.open)launch();
-    else {
-      window.addEventListener('hashchange',launch);
-      studio.closest('details')?.addEventListener('toggle',launch);
-      if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(launch,{timeout:600});
-      else if(document.readyState==='complete')launch();
-      else window.addEventListener('load',launch,{once:true});
-    }
-  }
+  import plannerStyles from '../styles/studio-planner.css?url';
+  import { prepareStudio } from '../lib/studio-entry';
+  const studio = document.querySelector<HTMLElement>('#studio');
+  if (studio) prepareStudio(studio, plannerStyles, () => import('../lib/setup-studio'));
 </script>

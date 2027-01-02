@@ -76,7 +76,9 @@
   .family-index li a { font-size:clamp(.78rem,3.52vw,.97rem); gap:5px; padding:0 0 6px; }
   .family-index img { height:clamp(67px,19vw,92px); }
   .decision-title h2 { font-size:clamp(1.2rem,5.65vw,1.65rem); }
-  .decision-title a { font-size:clamp(.75rem,3.33vw,.91rem); gap:5px; }
+  .decision-title a span { font-size:1rem; }
+  .decision-more a span { font-size:.875rem; }
+  .decision-title a { font-size:.8125rem; gap:5px; }
   .decision-feature { padding-top:17px; }
   .decision-columns { margin-top:10px; gap:6px; }
   .decision-pair { grid-template-columns:1fr; padding:22px 18px 18px; }
@@ -92,7 +94,7 @@
   .decision-more a { grid-template-columns:20% 1fr auto; gap:13px; padding:10px 0; }
   .decision-more img { max-height:72px; }
   .decision-more a+a { border-top:1px solid #c4d1d1; }
-  .decision-more strong { font-size:1.07rem; margin-bottom:4px; }
+  .decision-more strong { font-size:1.0625rem; margin-bottom:4px; }
   .decision-source { font-size:.75rem; }
   .decision-source { align-items:end; margin:12px 0 0; position:relative; }
   .decision-source span a { display:flex; width:max-content; }

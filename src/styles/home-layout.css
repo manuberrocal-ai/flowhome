@@ -1,0 +1,24 @@
+/* Let mobile browsers skip offscreen layout. Each section reserves its
+   own space until measured. The footer, store pages and links targeted
+   by navigation stay in normal flow, including without JavaScript. */
+@media screen and (max-width: 767px) {
+  @supports (content-visibility: auto) and (contain-intrinsic-block-size: auto 1px) {
+    .home-shop > :is(#explore-rooms, #room-picks, .guide-library, .home-method, .editorial-return):not(:target, :has(:target), :focus-within) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--mobile-section-size);
+      overflow-clip-margin: 18px;
+    }
+    .home-shop > #explore-rooms { --mobile-section-size: calc(25rem + 68vw); }
+    .home-shop > #room-picks { --mobile-section-size: 27rem; }
+    .home-shop > .guide-library { --mobile-section-size: 42rem; }
+    .home-shop > .home-method { --mobile-section-size: 27rem; }
+    .home-shop > .editorial-return { --mobile-section-size: 34rem; }
+  }
+  @media (max-width: 389px) {
+    .home-shop > #room-picks, .home-shop > .home-method { --mobile-section-size: 31rem; }
+    .home-shop > .guide-library { --mobile-section-size: 43rem; }
+  }
+  @media (min-width: 480px) {
+    .home-shop > #room-picks, .home-shop > .home-method { --mobile-section-size: 25rem; }
+  }
+}

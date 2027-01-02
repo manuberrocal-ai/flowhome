@@ -31,6 +31,7 @@ import DecisionShelf from '../components/DecisionShelf.astro';
 import '../styles/v16-order.css';
 import '../styles/v18-guides.css';
 import '../styles/v20-home.css';
+import '../styles/home-layout.css';
 import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
@@ -82,7 +83,7 @@ const needs = [
     .quick-setup{display:none}
     @media(max-width:760px){
       .quick-setup{display:flex;background:#e1f5f0;border-bottom:1px solid #a9d4ce}
-      .quick-setup a{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:4px;color:#00544f;font-size:clamp(.77rem,3.6vw,.96rem);font-weight:740}
+      .quick-setup a{display:flex;flex:1;min-width:0;align-items:center;justify-content:center;gap:6px;min-height:49px;padding:4px;color:#00544f;font-size:.875rem;font-weight:700}
       .quick-setup a+a{border-left:1px solid #a9d4ce}
       .quick-setup svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
       .quick-setup a:focus-visible{outline:3px solid #00665c;outline-offset:-4px}
