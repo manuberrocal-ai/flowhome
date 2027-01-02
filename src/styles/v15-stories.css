@@ -26,6 +26,8 @@ body main#main-content:has(>.feature-stories) { max-width:none; padding:0 0 34px
 }
 .story[aria-hidden="true"] { pointer-events:none; opacity:0; visibility:hidden; }
 .story[aria-hidden="false"] { z-index:1; }
+/* Reserve every slide's copy height, but only decode art for slides in use. */
+.story[aria-hidden="true"]:not([data-art-ready]) .story-art img { display:none; }
 .story-art,.story-art::after,.story-art img { position:absolute; inset:0; height:100%; width:100%; }
 .story-art { z-index:-1; overflow:hidden; pointer-events:none; }
 .story-art img { object-fit:cover; object-position:62% 52%; max-width:none; }

@@ -54,7 +54,7 @@ const rows = Object.entries(devices).map(([id,slug])=>{
       </button>)}
     </div>
     <div class="studio-grid">
-      <div class="studio-visual"><StudioScene /></div>
+      <div class="studio-visual"><template data-studio-scene><StudioScene /></template></div>
       <div class="studio-console">
         <h3 data-studio-title tabindex="-1">Tilt your existing blinds</h3>
         <div class="window-picker" role="group" aria-label="Choose the type of window covering">

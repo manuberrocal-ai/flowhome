@@ -22,6 +22,20 @@ export default defineConfig({
     build: {
       assetsInlineLimit: 0,
     },
+    environments: { client: { build: {
+      // Keep the shared browser helpers in one cacheable request. Page entry
+      // points, consent initialization and the optional planner stay separate.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{
+              name: 'buyer-tools',
+              test: /\/src\/lib\/(?:amazon|amazon-options|buyer-budget|camera-intent|camera-kit|cart-client|cart-store|catalog-needs|cj-switchbot-link|compare-scope|fit-memory|garage-fit|local-offers|product-installation|product-thumbnails|room-index|room-routes|saved-setup|setup-plan|shopping-guard|shopping-limits|shopping-limits-bar|transfer-draft)\.(?:ts|js)$/,
+            }],
+          },
+        },
+      },
+    } } },
   },
   i18n: {
     defaultLocale: 'en',

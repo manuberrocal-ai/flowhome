@@ -36,7 +36,7 @@ import LiveCatalog from '../components/LiveCatalog.astro';
 import { getProductThumbnailSet, thumbnailPath } from '../lib/product-thumbnails.js';
 import { getProductImage, getProductImageAlt } from '../lib/product-art';
 const firstCover = stories[0].image;
-const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'webp', quality: 83 });
+const cover = await getImage({ src: firstCover, widths: coverWidths(firstCover), sizes: coverSizes, format: 'avif', quality: 47 });
 const products = await getCollection('products');
 const picks = rooms.flatMap(room => room.items);
 const first = picks[0];
@@ -99,7 +99,7 @@ const needs = [
     </div>
       <div class="room-picker" role="group" aria-label="Choose a room" hidden>
         {rooms.map((room,i) => <button type="button" data-scene-choice={room.id} aria-pressed={i===0 ? "true" : "false"} aria-controls="scene">
-          <img src={'/images/editorial/'+room.id+'-640.webp'} width="640" height="427" loading="lazy" decoding="async" alt="" />
+          <img src={'/images/editorial/'+room.id+'-288.webp'} width="288" height="192" loading="lazy" decoding="async" fetchpriority="low" alt="" />
           <span><RoomIcon name={room.id} />{room.name}</span>
           <svg class="room-corner" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
         </button>)}
@@ -239,7 +239,7 @@ const needs = [
   </details>
   <details class="lamp-fold" id="lamp-demo">
     <summary>
-      <img src="/images/editorial/bedroom-640.webp" alt="" width="104" height="72" loading="lazy" decoding="async" />
+      <img src="/images/editorial/bedroom-288.webp" alt="" width="104" height="72" loading="lazy" decoding="async" />
       <span><strong>Smart plug or smart bulb?</strong><small>Try the lamp demo and compare both options.</small></span>
     </summary>
   <section class="editorial-section lamp-choice" aria-labelledby="lamp-heading">
@@ -337,6 +337,25 @@ const needs = [
     preference.addEventListener('change', stopMotion);
     const note = explorer.querySelector<HTMLElement>('.room-load')!;
     const photos = explorer.querySelectorAll<HTMLImageElement>('[data-photo]');
+    // The native lazy-loading distance can include this entire room gallery.
+    // Keep its dimensions and the text controls while waiting for intent.
+    const gallery = explorer;
+    let nearRoom: IntersectionObserver | undefined;
+    function revealPhotos() {
+      nearRoom?.disconnect();
+      nearRoom = undefined;
+      if (gallery.dataset.photosReady) return;
+      gallery.dataset.photosReady = 'true';
+    }
+    if (!('IntersectionObserver' in window) || location.hash) revealPhotos();
+    else {
+      nearRoom = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) revealPhotos();
+      }, { rootMargin: '650px 0px' });
+      nearRoom.observe(gallery);
+      gallery.addEventListener('focusin', revealPhotos, { once: true });
+      gallery.addEventListener('pointerdown', revealPhotos, { once: true });
+    }
     let pinsVisible = true;
     function showPins(visible:boolean) {
       pinsVisible = visible;

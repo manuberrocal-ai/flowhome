@@ -228,3 +228,12 @@ body[data-flow-cart-dock-visible="true"] { padding-bottom: calc(6.5rem + env(saf
   .product-card.is-image-zooming .product-card-image, .product-card-side-action--list[aria-pressed="true"] svg { transform: none; }
   .hero-star { animation: none !important; }
 }
+
+/* Match the preload breakpoint. Small screens can render text without a
+   second layout for web fonts. The wordmark is always the original asset. */
+@media screen and (max-width: 767px) {
+  :root {
+    --font-sans: Arial, sans-serif;
+    --font-heading: Arial, sans-serif;
+  }
+}

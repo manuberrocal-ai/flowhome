@@ -20,6 +20,9 @@ import { limitsBar } from './shopping-limits-bar';
 import { roomCardView } from './room-card-view';
 
 export function initStudio(root:HTMLElement) {
+  // The stage's room images and SVG layers are inert until the planner is needed.
+  const sceneTemplate = root.querySelector<HTMLTemplateElement>('template[data-studio-scene]');
+  sceneTemplate?.replaceWith(sceneTemplate.content);
   const store=getCartStore();
   let namespace=store.getNamespace();
   const key=()=> 'flowhome:studio:v1:'+namespace;
